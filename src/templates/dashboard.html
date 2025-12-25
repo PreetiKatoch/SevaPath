@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - NGO Donation Platform</title>
+    <link rel="stylesheet" href="/static/css/main.css">
+</head>
+<body>
+    <header class="header">
+        <div class="container header-content">
+            <a href="/" class="logo">NGO Donation Platform</a>
+            <nav class="nav">
+                <a href="/search">Find NGOs</a>
+                <a href="/dashboard">Dashboard</a>
+                <a href="/receipts">Receipts</a>
+                <a href="/recurring">Recurring</a>
+                <a href="/scheduled">Scheduled</a>
+                <a href="/privacy">Privacy</a>
+                <span id="user-display"></span>
+                <a href="#" id="logout-btn">Logout</a>
+            </nav>
+        </div>
+    </header>
+
+    <main class="container" style="padding: 2rem 0;">
+        <h1 style="margin-bottom: 2rem;">My Dashboard</h1>
+
+        <div class="grid grid-2">
+            <div class="card">
+                <h2 class="card-header">Total Donations</h2>
+                <p style="font-size: 2rem; font-weight: bold; color: var(--primary-color);" id="total-amount">₹0</p>
+                <p style="color: var(--text-secondary);" id="donation-count">0 donations</p>
+            </div>
+
+            <div class="card">
+                <h2 class="card-header">Recurring Donations</h2>
+                <p style="font-size: 2rem; font-weight: bold; color: var(--success-color);" id="recurring-count">0</p>
+                <p style="color: var(--text-secondary);">Active subscriptions</p>
+            </div>
+        </div>
+
+        <!-- Vedic Astrology Section -->
+        <div id="vedic-astrology-section">
+            <!-- Placeholder for birth details prompt or dasha overview -->
+            <div id="birth-details-prompt" class="card mt-3" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white;">
+                <div style="display: flex; justify-content: space-between; align-items: center;">
+                    <div>
+                        <h2 style="margin: 0 0 0.5rem 0; color: white;">Vedic Astrology Recommendations</h2>
+                        <p style="margin: 0; opacity: 0.9;">Get personalized donation suggestions based on your planetary periods</p>
+                    </div>
+                    <a href="/birth-details" class="btn" style="background-color: white; color: #667eea;">
+                        Add Birth Details
+                    </a>
+                </div>
+            </div>
+
+            <!-- Dasha Overview Card (shown when birth details exist) -->
+            <div id="dasha-overview-card" class="card mt-3 hidden" style="border-left: 4px solid #667eea;">
+                <h2 class="card-header">Your Current Dasha Periods</h2>
+                <div class="grid grid-2" style="gap: 1rem; margin-top: 1rem;">
+                    <div style="padding: 1rem; background-color: #f3f4f6; border-radius: 0.5rem;">
+                        <h3 style="margin: 0 0 0.5rem 0; font-size: 0.875rem; color: var(--text-secondary); text-transform: uppercase;">Mahadasha</h3>
+                        <p id="mahadasha-planet" style="margin: 0 0 0.25rem 0; font-size: 1.5rem; font-weight: 600; color: #667eea;">-</p>
+                        <p id="mahadasha-period" style="margin: 0; font-size: 0.875rem; color: var(--text-secondary);">-</p>
+                    </div>
+                    <div style="padding: 1rem; background-color: #f3f4f6; border-radius: 0.5rem;">
+                        <h3 style="margin: 0 0 0.5rem 0; font-size: 0.875rem; color: var(--text-secondary); text-transform: uppercase;">Antardasha</h3>
+                        <p id="antardasha-planet" style="margin: 0 0 0.25rem 0; font-size: 1.5rem; font-weight: 600; color: #764ba2;">-</p>
+                        <p id="antardasha-period" style="margin: 0; font-size: 0.875rem; color: var(--text-secondary);">-</p>
+                    </div>
+                </div>
+                <div style="margin-top: 1rem; text-align: center;">
+                    <a href="/dasha" class="btn btn-outline">View Full Details</a>
+                </div>
+            </div>
+
+            <!-- Remedy Recommendations Widget (shown when recommendations exist) -->
+            <div id="remedy-recommendations-widget" class="card mt-3 hidden">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+                    <h2 class="card-header" style="margin: 0;">Recommended Remedies</h2>
+                    <a href="/recommendations" class="btn btn-outline" style="font-size: 0.875rem;">View All</a>
+                </div>
+                <div id="remedy-recommendations-list">
+                    <!-- Recommendations will be loaded here -->
+                </div>
+            </div>
+
+            <!-- Remedy Progress Tracker (shown when dasha remedy donations exist) -->
+            <div id="remedy-progress-tracker" class="card mt-3 hidden">
+                <h2 class="card-header">Remedy Donation Progress</h2>
+                <div id="remedy-progress-content">
+                    <!-- Progress will be loaded here -->
+                </div>
+            </div>
+        </div>
+
+        <div class="card mt-3">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+                <h2 class="card-header" style="margin: 0;">Recent Donations</h2>
+                <div>
+                    <select id="filter-ngo" class="form-select" style="width: auto; display: inline-block; margin-right: 0.5rem;">
+                        <option value="">All NGOs</option>
+                    </select>
+                    <input type="date" id="filter-from" class="form-input" style="width: auto; display: inline-block; margin-right: 0.5rem;">
+                    <input type="date" id="filter-to" class="form-input" style="width: auto; display: inline-block;">
+                </div>
+            </div>
+
+            <div id="donations-loading" class="text-center p-3">
+                <div class="loading" style="width: 40px; height: 40px; border-width: 4px;"></div>
+            </div>
+
+            <div id="donations-list"></div>
+        </div>
+    </main>
+
+    <script src="/static/js/api.js"></script>
+    <script src="/static/js/app.js"></script>
+    <script>
+        let allDonations = [];
+        let allNGOs = new Map();
+
+        async function loadVedicAstrologyData() {
+            try {
+                // Try to load birth details
+                const birthDetails = await api.getBirthDetails();
+                
+                if (birthDetails && birthDetails.date_of_birth) {
+                    // Birth details exist, hide prompt and show dasha overview
+                    document.getElementById('birth-details-prompt').classList.add('hidden');
+                    document.getElementById('dasha-overview-card').classList.remove('hidden');
+                    
+                    // Load dasha information
+                    try {
+                        const dasha = await api.getDasha();
+                        
+                        if (dasha && dasha.mahadasha && dasha.antardasha) {
+                            // Update Mahadasha
+                            document.getElementById('mahadasha-planet').textContent = dasha.mahadasha.planet;
+                            document.getElementById('mahadasha-period').textContent = 
+                                `${formatDate(dasha.mahadasha.start_date)} - ${formatDate(dasha.mahadasha.end_date)}`;
+                            
+                            // Update Antardasha
+                            document.getElementById('antardasha-planet').textContent = dasha.antardasha.planet;
+                            document.getElementById('antardasha-period').textContent = 
+                                `${formatDate(dasha.antardasha.start_date)} - ${formatDate(dasha.antardasha.end_date)}`;
+                        }
+                    } catch (dashaError) {
+                        console.error('Failed to load dasha:', dashaError);
+                    }
+                    
+                    // Load recommendations
+                    try {
+                        const recommendations = await api.getRecommendations();
+                        
+                        if (recommendations && recommendations.length > 0) {
+                            document.getElementById('remedy-recommendations-widget').classList.remove('hidden');
+                            displayRecommendations(recommendations.slice(0, 3)); // Show top 3
+                        }
+                    } catch (recError) {
+                        console.error('Failed to load recommendations:', recError);
+                    }
+                    
+                    // Load remedy progress
+                    loadRemedyProgress();
+                }
+            } catch (error) {
+                // Birth details don't exist or error occurred, show prompt
+                console.log('No birth details found or error:', error);
+                document.getElementById('birth-details-prompt').classList.remove('hidden');
+                document.getElementById('dasha-overview-card').classList.add('hidden');
+            }
+        }
+
+        function displayRecommendations(recommendations) {
+            const listDiv = document.getElementById('remedy-recommendations-list');
+            
+            listDiv.innerHTML = recommendations.map(rec => `
+                <div style="padding: 1rem; background-color: #f9fafb; border-radius: 0.5rem; margin-bottom: 0.75rem; border-left: 3px solid #667eea;">
+                    <div style="display: flex; justify-content: space-between; align-items: start;">
+                        <div style="flex: 1;">
+                            <h3 style="margin: 0 0 0.25rem 0; font-size: 1rem; font-weight: 600;">
+                                ${rec.remedy_item_name || 'Remedy for ' + rec.mahadasha_planet}
+                            </h3>
+                            <p style="margin: 0 0 0.5rem 0; font-size: 0.875rem; color: var(--text-secondary);">
+                                ${rec.description || 'Recommended for your current planetary period'}
+                            </p>
+                            <p style="margin: 0; font-size: 0.875rem;">
+                                <strong>Amount:</strong> ₹${rec.equivalent_amount} | 
+                                <strong>Cause:</strong> ${rec.recommended_cause}
+                            </p>
+                        </div>
+                        <a href="/donate?recommendation_id=${rec.id}" class="btn btn-primary" style="margin-left: 1rem; white-space: nowrap;">
+                            Donate Now
+                        </a>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function loadRemedyProgress() {
+            // Filter donations that are dasha remedies
+            const dashaRemedyDonations = allDonations.filter(d => d.is_dasha_remedy);
+            
+            if (dashaRemedyDonations.length > 0) {
+                document.getElementById('remedy-progress-tracker').classList.remove('hidden');
+                
+                // Group by planet
+                const byPlanet = {};
+                dashaRemedyDonations.forEach(d => {
+                    const planet = d.dasha_planet || 'Unknown';
+                    if (!byPlanet[planet]) {
+                        byPlanet[planet] = {
+                            count: 0,
+                            total: 0
+                        };
+                    }
+                    byPlanet[planet].count++;
+                    byPlanet[planet].total += d.amount;
+                });
+                
+                const progressDiv = document.getElementById('remedy-progress-content');
+                progressDiv.innerHTML = `
+                    <div style="margin-top: 1rem;">
+                        <p style="margin-bottom: 1rem; color: var(--text-secondary);">
+                            You have made ${dashaRemedyDonations.length} remedy donation(s) for planetary periods.
+                        </p>
+                        ${Object.entries(byPlanet).map(([planet, data]) => `
+                            <div style="padding: 0.75rem; background-color: #f9fafb; border-radius: 0.5rem; margin-bottom: 0.5rem;">
+                                <div style="display: flex; justify-content: space-between; align-items: center;">
+                                    <div>
+                                        <strong>${planet}</strong>
+                                        <span style="color: var(--text-secondary); margin-left: 0.5rem;">
+                                            ${data.count} donation(s)
+                                        </span>
+                                    </div>
+                                    <div style="font-weight: 600; color: #667eea;">
+                                        ₹${data.total.toFixed(2)}
+                                    </div>
+                                </div>
+                            </div>
+                        `).join('')}
+                    </div>
+                `;
+            }
+        }
+
+        async function loadDashboard() {
+            try {
+                // Check authentication
+                if (!isAuthenticated()) {
+                    window.location.href = '/login';
+                    return;
+                }
+
+                // Load donations
+                const donations = await api.getDonations();
+                allDonations = donations.donations || donations;
+
+                // Load recurring donations
+                const recurring = await api.getRecurringDonations();
+                const activeRecurring = (recurring.recurring_donations || recurring).filter(r => r.status === 'active');
+
+                // Update summary
+                const totalAmount = allDonations.reduce((sum, d) => sum + (d.amount || 0), 0);
+                document.getElementById('total-amount').textContent = formatCurrency(totalAmount);
+                document.getElementById('donation-count').textContent = `${allDonations.length} donations`;
+                document.getElementById('recurring-count').textContent = activeRecurring.length;
+
+                // Load Vedic Astrology data
+                await loadVedicAstrologyData();
+
+                // Load NGO names for filter
+                const ngoIds = [...new Set(allDonations.map(d => d.ngo_id))];
+                for (const ngoId of ngoIds) {
+                    try {
+                        const ngo = await api.getNGO(ngoId);
+                        allNGOs.set(ngoId, ngo);
+                    } catch (e) {
+                        console.error('Failed to load NGO:', ngoId);
+                    }
+                }
+
+                // Populate NGO filter
+                const ngoFilter = document.getElementById('filter-ngo');
+                ngoIds.forEach(ngoId => {
+                    const ngo = allNGOs.get(ngoId);
+                    if (ngo) {
+                        const option = document.createElement('option');
+                        option.value = ngoId;
+                        option.textContent = ngo.name;
+                        ngoFilter.appendChild(option);
+                    }
+                });
+
+                displayDonations(allDonations);
+            } catch (error) {
+                showAlert('Failed to load dashboard: ' + error.message, 'error');
+            } finally {
+                document.getElementById('donations-loading').classList.add('hidden');
+            }
+        }
+
+        function displayDonations(donations) {
+            const listDiv = document.getElementById('donations-list');
+            
+            if (!donations || donations.length === 0) {
+                listDiv.innerHTML = '<p class="text-center" style="color: var(--text-secondary);">No donations yet. <a href="/search">Find NGOs to support</a></p>';
+                return;
+            }
+
+            listDiv.innerHTML = `
+                <table style="width: 100%; border-collapse: collapse;">
+                    <thead>
+                        <tr style="border-bottom: 2px solid var(--border-color);">
+                            <th style="text-align: left; padding: 0.75rem;">Date</th>
+                            <th style="text-align: left; padding: 0.75rem;">NGO</th>
+                            <th style="text-align: right; padding: 0.75rem;">Amount</th>
+                            <th style="text-align: center; padding: 0.75rem;">Status</th>
+                            <th style="text-align: center; padding: 0.75rem;">Receipt</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        ${donations.map(donation => {
+                            const ngo = allNGOs.get(donation.ngo_id);
+                            const statusColor = donation.status === 'completed' ? 'success' : 
+                                              donation.status === 'failed' ? 'danger' : 'warning';
+                            return `
+                                <tr style="border-bottom: 1px solid var(--border-color);">
+                                    <td style="padding: 0.75rem;">${formatDate(donation.created_at)}</td>
+                                    <td style="padding: 0.75rem;">${ngo ? ngo.name : 'Unknown'}</td>
+                                    <td style="padding: 0.75rem; text-align: right; font-weight: 600;">${formatCurrency(donation.amount)}</td>
+                                    <td style="padding: 0.75rem; text-align: center;">
+                                        <span class="rating-badge rating-${statusColor === 'success' ? 'excellent' : statusColor === 'danger' ? 'poor' : 'fair'}">
+                                            ${donation.status}
+                                        </span>
+                                    </td>
+                                    <td style="padding: 0.75rem; text-align: center;">
+                                        ${donation.receipt_id ? 
+                                            `<button onclick="downloadReceipt('${donation.receipt_id}')" class="btn btn-outline" style="padding: 0.25rem 0.5rem; font-size: 0.875rem;">Download</button>` : 
+                                            '<span style="color: var(--text-secondary);">-</span>'
+                                        }
+                                    </td>
+                                </tr>
+                            `;
+                        }).join('')}
+                    </tbody>
+                </table>
+            `;
+        }
+
+        async function downloadReceipt(receiptId) {
+            try {
+                await api.downloadReceipt(receiptId);
+                showAlert('Receipt downloaded successfully', 'success');
+            } catch (error) {
+                showAlert('Failed to download receipt: ' + error.message, 'error');
+            }
+        }
+
+        function filterDonations() {
+            const ngoFilter = document.getElementById('filter-ngo').value;
+            const fromDate = document.getElementById('filter-from').value;
+            const toDate = document.getElementById('filter-to').value;
+
+            let filtered = allDonations;
+
+            if (ngoFilter) {
+                filtered = filtered.filter(d => d.ngo_id === ngoFilter);
+            }
+
+            if (fromDate) {
+                filtered = filtered.filter(d => new Date(d.created_at) >= new Date(fromDate));
+            }
+
+            if (toDate) {
+                filtered = filtered.filter(d => new Date(d.created_at) <= new Date(toDate));
+            }
+
+            displayDonations(filtered);
+        }
+
+        // Event listeners
+        document.getElementById('filter-ngo').addEventListener('change', filterDonations);
+        document.getElementById('filter-from').addEventListener('change', filterDonations);
+        document.getElementById('filter-to').addEventListener('change', filterDonations);
+
+        // Load dashboard on page load
+        loadDashboard();
+    </script>
+</body>
+</html>

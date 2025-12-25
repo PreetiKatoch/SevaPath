@@ -1,0 +1,99 @@
+version: '3.8'
+
+# AWS Production Docker Compose Configuration
+# This configuration is optimized for AWS ECS/EC2 deployment
+
+services:
+  # FastAPI Backend
+  backend:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: ${AWS_ECR_REGISTRY}/ngo-backend:${IMAGE_TAG:-latest}
+    environment:
+      # Database (use AWS RDS)
+      DATABASE_URL: ${DATABASE_URL}
+      DATABASE_HOST: ${DATABASE_HOST}
+      DATABASE_PORT: ${DATABASE_PORT:-5432}
+      DATABASE_NAME: ${DATABASE_NAME}
+      DATABASE_USER: ${DATABASE_USER}
+      DATABASE_PASSWORD: ${DATABASE_PASSWORD}
+      
+      # Redis (use AWS ElastiCache)
+      REDIS_HOST: ${REDIS_HOST}
+      REDIS_PORT: ${REDIS_PORT:-6379}
+      REDIS_DB: ${REDIS_DB:-0}
+      
+      # Application
+      SECRET_KEY: ${SECRET_KEY}
+      ENCRYPTION_KEY: ${ENCRYPTION_KEY}
+      DEBUG: false
+      LOG_LEVEL: INFO
+      
+      # CORS
+      ALLOWED_ORIGINS: ${ALLOWED_ORIGINS}
+      
+      # JWT
+      JWT_SECRET_KEY: ${JWT_SECRET_KEY}
+      JWT_ALGORITHM: HS256
+      ACCESS_TOKEN_EXPIRE_MINUTES: 30
+      REFRESH_TOKEN_EXPIRE_DAYS: 7
+      
+      # AWS Services
+      AWS_REGION: ${AWS_REGION}
+      AWS_ACCESS_KEY_ID: ${AWS_ACCESS_KEY_ID}
+      AWS_SECRET_ACCESS_KEY: ${AWS_SECRET_ACCESS_KEY}
+      S3_BUCKET_NAME: ${S3_BUCKET_NAME}
+      
+      # Email (AWS SES)
+      SMTP_HOST: ${SMTP_HOST}
+      SMTP_PORT: ${SMTP_PORT:-587}
+      SMTP_USER: ${SMTP_USER}
+      SMTP_PASSWORD: ${SMTP_PASSWORD}
+      
+      # Payment Gateway
+      PAYMENT_GATEWAY_KEY: ${PAYMENT_GATEWAY_KEY}
+      PAYMENT_GATEWAY_SECRET: ${PAYMENT_GATEWAY_SECRET}
+      
+      # Monitoring
+      SENTRY_DSN: ${SENTRY_DSN:-}
+    ports:
+      - "8000:8000"
+    volumes:
+      # Use EFS or S3 for persistent storage in production
+      - /mnt/efs/storage:/app/storage
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+    restart: always
+    logging:
+      driver: "awslogs"
+      options:
+        awslogs-group: "/ecs/ngo-backend"
+        awslogs-region: "${AWS_REGION}"
+        awslogs-stream-prefix: "backend"
+
+  # Nginx
+  nginx:
+    image: nginx:alpine
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./nginx.aws.conf:/etc/nginx/nginx.conf:ro
+      - ./src/static:/usr/share/nginx/html/static:ro
+      - /mnt/efs/storage:/usr/share/nginx/html/storage:ro
+      # SSL certificates (use AWS Certificate Manager in production)
+      - ./ssl:/etc/nginx/ssl:ro
+    depends_on:
+      - backend
+    restart: always
+    logging:
+      driver: "awslogs"
+      options:
+        awslogs-group: "/ecs/ngo-nginx"
+        awslogs-region: "${AWS_REGION}"
+        awslogs-stream-prefix: "nginx"

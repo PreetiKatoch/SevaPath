@@ -1,0 +1,55 @@
+Summary - Build a website(P0) and an app (P1) which act as interface for donor to give donation to NGO based on their ratings, specific cause for which they want to donate in secure manner with privacy compliance and where Donor has the ability to see the donation and get receipt of donations
+
+Who is customer
+1.	Donor who want to make donations so that it reaches the intended receipient
+2.	NGOs who wants to differentiate from Bad actors
+
+What problem we are trying to solve
+1.	The donors are not sure if the donation are reaching the intended recipient, the funds are getting utilized in efficient manner. They also get spammed almost to harassment point to do repeat donations. So the issue is both trust and privacy
+2.	 Frauds - User sometime get tricked into paying to the similar looking website as original NGOs or lookalike QR Codes, disaster driven spikes to exploit. So Don’t loose money, NGO don’t get money and overall eco system loose the trust and has loss of reputation. In addition certain tainted NGO use this process for circulating black money or money laundering itself. 
+3.	Compliance uncertainty  - Donors expect the tax benefits under section 12A/80G . Current friction point is that the generation of these certificate is not automatic, sometimes need follow up and in some cases is not authentic.
+ 
+
+ 
+What are you proposing - 
+Proposing a platform and an app 
+For the retail Donor  - 
+1.	For a Donor, for a selected or given NGO as input, provide ratings for compliance , efficiency , past legal issues , transparency - this to ensure that the Donor is aware of where he donating - metric conversion for actual donation for a listed NGO with higher rating vs non-listed or lowly rated NGO. 
+2.	Donor get to choose NGO based on type of cause, the NGO or list of NGP where he want to donate.
+3.	We can start with website first and followed by App in android
+4.	For a Donor, based on scanning of QR code or VPA, provide information if this is not a FRAUD and provide mapping to the NGO name else alert the Donor in a subtle way
+
+5.	Provide Donor the option of Keeping his contact private and not shared with other agencies. Must keep only the required personal data for receipt generation
+6.	Provide Donor the option of repeat donations on a monthly or qtrly or yearly basis
+7.	Provide Donor the option of generating tax deduction documents
+8.	Must provide workflow and data/metadata for dispute settlement or recovery mechanism for suspected fraud or misguided to expedite recovery via proper channels
+9.	Must provide language support once Donor login is complete.
+10. 	Must provide ability to generate current and past receipts for a given NGO, list of NGO or all NGO and ability to get receipts to their registered email, whatsapp
+11. Donor is identified using PAN card and aadhaar card
+12. Donor is verified using 4 digit pin code sent to their registered phone number and it will be same number used for password reset.
+ 
+ 
+For the NGO operations -
+1.	Easy to onboard flow with a SLA with information like registration number, PAN, compliance certificates, transparency certificates, bank account number, details of legal disputes
+2.	Platform Must support or be compatible with existing payment systems like google pay, paytm, amazon pay, upi vpa
+3.	Auto generated receipts with configurable templates
+4.	Fraud alert - when someone is using NGO impersonification(VPA/cloned domains) and tools to publish official QR code or VPAs 
+5.	Must provide language support
+6. Once login is complete, NGO should be able to compose a campaign for certain causes with time limits of the campaign. These campaign can run to the people who opt for such campaign.
+7. Once login is complete, NGO should be able to run reports on collection for a given campaign or all campaign based on time windows or amounts or region (Analytics)
+8. Provides option for providing custom receipt templates based on a campaign or choose default receipt template for a given period or default receipt template based on the cause.
+ 
+For the compliance or audit officer persona- 
+1.	Must have easy to verify workflows for regular transactions and exceptions
+2.	Must have proof or logs of key actions - verification lookups, consent capture, receipt issuance , data access
+3.	Must have data required for regulatory mappings or compliance - who NGOs onboarded , their documents, payments etc
+4.	Attestation - must generate periodic compliance attestation for internal external audits
+5.	Exception workflows: Must route donations with missing/ambiguous donor identity into a remediation workflow that aligns with regulatory thresholds for anonymous donations and digital trace acceptance.
+ 
+ 
+ 
+ 
+Cross cutting compliance to build trust as a platform - 
+Data security and privacy  -  RBAC for security. Data encryption for transit and at rest, audit logging , define breach notification process
+Performance-  Must handled payment concurrency issues, and ensure the transaction occur less than 200ms, high available system and easy to view responses or dashboard
+ Interoperability - Must work with Major payment gateways and provide APIs to work accounting system of with popular NGOs 

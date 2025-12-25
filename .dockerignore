@@ -1,0 +1,126 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+MANIFEST
+
+# Virtual environments
+venv/
+ENV/
+env/
+.venv
+
+# Testing
+.pytest_cache/
+.coverage
+htmlcov/
+.hypothesis/
+
+# IDEs
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Environment
+.env
+.env.local
+.env.*.local
+
+# Database
+*.db
+*.db-journal
+*.sqlite
+*.sqlite3
+ngo_donation.db*
+
+# Logs
+*.log
+logs/
+
+# Documentation
+*.md
+!README.md
+docs/
+
+# Git
+.git/
+.gitignore
+.gitattributes
+
+# Docker
+Dockerfile
+docker-compose*.yml
+.dockerignore
+
+# CI/CD
+.github/
+.gitlab-ci.yml
+
+# Temporary files
+tmp/
+temp/
+*.tmp
+
+# Node modules (if any)
+node_modules/
+
+# Test data
+test_*.py
+*_test.py
+populate_*.py
+verify_*.py
+debug_*.py
+check_*.py
+cleanup_*.py
+create_*.py
+fix_*.py
+# force_*.py - ALLOW force_verify_donor.py for testing
+find_*.py
+install_*.py
+manage_*.py
+optimize_*.py
+quick_*.py
+# seed_*.py - ALLOW seed scripts for initial data
+# update_*.py - ALLOW update scripts
+
+# Scripts
+*.ps1
+*.sh
+!scripts/*.sh
+
+# Database dumps
+database_dumps/
+*.json
+
+# Alembic (keep structure but not local data)
+# alembic.ini - NEEDED for migrations in container
+
+# Storage (will be mounted as volume)
+storage/
+
+# Backup files
+*.backup*
+*.bak

@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Receipts - NGO Donation Platform</title>
+    <link rel="stylesheet" href="/static/css/main.css">
+</head>
+<body>
+    <header class="header">
+        <div class="container header-content">
+            <a href="/" class="logo">NGO Donation Platform</a>
+            <nav class="nav">
+                <a href="/search">Find NGOs</a>
+                <a href="/dashboard">Dashboard</a>
+                <a href="/receipts">Receipts</a>
+                <a href="/recurring">Recurring</a>
+                <a href="/scheduled">Scheduled</a>
+                <a href="/privacy">Privacy</a>
+                <a href="#" id="logout-btn">Logout</a>
+            </nav>
+        </div>
+    </header>
+
+    <main class="container" style="padding: 2rem 0;">
+        <h1 style="margin-bottom: 2rem;">Tax Receipts</h1>
+
+        <div class="card mb-3">
+            <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem;">
+                <div style="display: flex; gap: 1rem; flex-wrap: wrap;">
+                    <div class="form-group" style="margin: 0;">
+                        <label class="form-label" for="filter-year">Financial Year</label>
+                        <select id="filter-year" class="form-select" style="width: auto;">
+                            <option value="">All Years</option>
+                        </select>
+                    </div>
+                    <div class="form-group" style="margin: 0;">
+                        <label class="form-label" for="filter-ngo">NGO</label>
+                        <select id="filter-ngo" class="form-select" style="width: auto;">
+                            <option value="">All NGOs</option>
+                        </select>
+                    </div>
+                </div>
+                <div>
+                    <button id="bulk-download-btn" class="btn btn-primary" disabled>
+                        Download Selected (<span id="selected-count">0</span>)
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <div id="loading" class="text-center p-3">
+            <div class="loading" style="width: 40px; height: 40px; border-width: 4px;"></div>
+        </div>
+
+        <div id="receipts-list"></div>
+    </main>
+
+    <script src="/static/js/api.js"></script>
+    <script src="/static/js/app.js"></script>
+    <script>
+        let allReceipts = [];
+        let selectedReceipts = new Set();
+        let ngoCache = new Map();
+
+        async function loadReceipts() {
+            if (!isAuthenticated()) {
+                window.location.href = '/login';
+                return;
+            }
+
+            try {
+                const data = await api.getReceipts();
+                allReceipts = data.receipts || data;
+
+                // Extract unique years and NGOs
+                const years = new Set();
+                const ngoIds = new Set();
+
+                allReceipts.forEach(receipt => {
+                    const date = new Date(receipt.donation_date || receipt.date);
+                    const fy = date.getMonth() >= 3 ? 
+                        `${date.getFullYear()}-${date.getFullYear() + 1}` :
+                        `${date.getFullYear() - 1}-${date.getFullYear()}`;
+                    years.add(fy);
+                    ngoIds.add(receipt.ngo_id);
+                });
+
+                // Populate year filter
+                const yearFilter = document.getElementById('filter-year');
+                Array.from(years).sort().reverse().forEach(year => {
+                    const option = document.createElement('option');
+                    option.value = year;
+                    option.textContent = `FY ${year}`;
+                    yearFilter.appendChild(option);
+                });
+
+                // Load NGO details
+                for (const ngoId of ngoIds) {
+                    if (!ngoCache.has(ngoId)) {
+                        try {
+                            const ngo = await api.getNGO(ngoId);
+                            ngoCache.set(ngoId, ngo);
+                        } catch (e) {
+                            console.error('Failed to load NGO:', ngoId);
+                        }
+                    }
+                }
+
+                // Populate NGO filter
+                const ngoFilter = document.getElementById('filter-ngo');
+                ngoIds.forEach(ngoId => {
+                    const ngo = ngoCache.get(ngoId);
+                    if (ngo) {
+                        const option = document.createElement('option');
+                        option.value = ngoId;
+                        option.textContent = ngo.name;
+                        ngoFilter.appendChild(option);
+                    }
+                });
+
+                displayReceipts(allReceipts);
+            } catch (error) {
+                showAlert('Failed to load receipts: ' + error.message, 'error');
+            } finally {
+                document.getElementById('loading').classList.add('hidden');
+            }
+        }
+
+        function displayReceipts(receipts) {
+            const listDiv = document.getElementById('receipts-list');
+
+            if (!receipts || receipts.length === 0) {
+                listDiv.innerHTML = `
+                    <div class="card text-center">
+                        <p>No receipts available yet.</p>
+                        <a href="/search" class="btn btn-primary mt-2">Make a Donation</a>
+                    </div>
+                `;
+                return;
+            }
+
+            listDiv.innerHTML = `
+                <div class="card">
+                    <table style="width: 100%; border-collapse: collapse;">
+                        <thead>
+                            <tr style="border-bottom: 2px solid var(--border-color);">
+                                <th style="padding: 0.75rem;">
+                                    <input type="checkbox" id="select-all">
+                                </th>
+                                <th style="text-align: left; padding: 0.75rem;">Date</th>
+                                <th style="text-align: left; padding: 0.75rem;">NGO</th>
+                                <th style="text-align: right; padding: 0.75rem;">Amount</th>
+                                <th style="text-align: center; padding: 0.75rem;">Receipt ID</th>
+                                <th style="text-align: center; padding: 0.75rem;">Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            ${receipts.map(receipt => {
+                                const ngo = ngoCache.get(receipt.ngo_id);
+                                return `
+                                    <tr style="border-bottom: 1px solid var(--border-color);">
+                                        <td style="padding: 0.75rem;">
+                                            <input type="checkbox" class="receipt-checkbox" data-id="${receipt.id}" 
+                                                ${selectedReceipts.has(receipt.id) ? 'checked' : ''}>
+                                        </td>
+                                        <td style="padding: 0.75rem;">${formatDate(receipt.donation_date || receipt.date)}</td>
+                                        <td style="padding: 0.75rem;">${ngo ? ngo.name : 'Unknown'}</td>
+                                        <td style="padding: 0.75rem; text-align: right; font-weight: 600;">
+                                            ${formatCurrency(receipt.amount)}
+                                        </td>
+                                        <td style="padding: 0.75rem; text-align: center; font-family: monospace; font-size: 0.875rem;">
+                                            ${receipt.id.substring(0, 8)}...
+                                        </td>
+                                        <td style="padding: 0.75rem; text-align: center;">
+                                            <button onclick="downloadReceipt('${receipt.id}')" class="btn btn-outline" 
+                                                style="padding: 0.25rem 0.5rem; font-size: 0.875rem;">
+                                                Download
+                                            </button>
+                                        </td>
+                                    </tr>
+                                `;
+                            }).join('')}
+                        </tbody>
+                    </table>
+                </div>
+            `;
+
+            // Add event listeners for checkboxes
+            document.getElementById('select-all').addEventListener('change', (e) => {
+                const checkboxes = document.querySelectorAll('.receipt-checkbox');
+                checkboxes.forEach(cb => {
+                    cb.checked = e.target.checked;
+                    if (e.target.checked) {
+                        selectedReceipts.add(cb.dataset.id);
+                    } else {
+                        selectedReceipts.delete(cb.dataset.id);
+                    }
+                });
+                updateBulkDownloadButton();
+            });
+
+            document.querySelectorAll('.receipt-checkbox').forEach(cb => {
+                cb.addEventListener('change', (e) => {
+                    if (e.target.checked) {
+                        selectedReceipts.add(e.target.dataset.id);
+                    } else {
+                        selectedReceipts.delete(e.target.dataset.id);
+                    }
+                    updateBulkDownloadButton();
+                });
+            });
+        }
+
+        function updateBulkDownloadButton() {
+            const btn = document.getElementById('bulk-download-btn');
+            const count = document.getElementById('selected-count');
+            count.textContent = selectedReceipts.size;
+            btn.disabled = selectedReceipts.size === 0;
+        }
+
+        async function downloadReceipt(receiptId) {
+            try {
+                await api.downloadReceipt(receiptId);
+                showAlert('Receipt downloaded successfully', 'success');
+            } catch (error) {
+                showAlert('Failed to download receipt: ' + error.message, 'error');
+            }
+        }
+
+        function filterReceipts() {
+            const year = document.getElementById('filter-year').value;
+            const ngoId = document.getElementById('filter-ngo').value;
+
+            let filtered = allReceipts;
+
+            if (year) {
+                filtered = filtered.filter(receipt => {
+                    const date = new Date(receipt.donation_date || receipt.date);
+                    const fy = date.getMonth() >= 3 ? 
+                        `${date.getFullYear()}-${date.getFullYear() + 1}` :
+                        `${date.getFullYear() - 1}-${date.getFullYear()}`;
+                    return fy === year;
+                });
+            }
+
+            if (ngoId) {
+                filtered = filtered.filter(receipt => receipt.ngo_id === ngoId);
+            }
+
+            displayReceipts(filtered);
+        }
+
+        // Event listeners
+        document.getElementById('filter-year').addEventListener('change', filterReceipts);
+        document.getElementById('filter-ngo').addEventListener('change', filterReceipts);
+
+        document.getElementById('bulk-download-btn').addEventListener('click', async () => {
+            if (selectedReceipts.size === 0) return;
+
+            try {
+                await api.bulkDownloadReceipts(Array.from(selectedReceipts));
+                showAlert('Receipts downloaded successfully', 'success');
+                selectedReceipts.clear();
+                updateBulkDownloadButton();
+            } catch (error) {
+                showAlert('Failed to download receipts: ' + error.message, 'error');
+            }
+        });
+
+        loadReceipts();
+    </script>
+</body>
+</html>

@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Remedy Recommendations - NGO Donation Platform</title>
+    <link rel="stylesheet" href="/static/css/main.css">
+</head>
+<body>
+    <header class="header">
+        <div class="container header-content">
+            <a href="/" class="logo">NGO Donation Platform</a>
+            <nav class="nav">
+                <a href="/search">Find NGOs</a>
+                <a href="/dashboard">Dashboard</a>
+                <a href="/receipts">Receipts</a>
+                <a href="/recurring">Recurring</a>
+                <a href="/scheduled">Scheduled</a>
+                <a href="/privacy">Privacy</a>
+                <span id="user-display"></span>
+                <a href="#" id="logout-btn">Logout</a>
+            </nav>
+        </div>
+    </header>
+
+    <main class="container" style="padding: 3rem 0; max-width: 900px;">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem;">
+            <div>
+                <h1 style="margin-bottom: 0.5rem;">Remedy Recommendations</h1>
+                <p style="color: var(--text-secondary); margin: 0;">
+                    Personalized donation suggestions based on your current planetary periods
+                </p>
+            </div>
+            <button onclick="refreshRecommendations('recommendations-list')" class="btn btn-outline">
+                <svg style="width: 20px; height: 20px; display: inline; vertical-align: text-bottom;" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path>
+                </svg>
+                Refresh
+            </button>
+        </div>
+
+        <!-- Dasha Overview -->
+        <div class="card" style="margin-bottom: 2rem; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white;">
+            <div id="dasha-widget-compact"></div>
+        </div>
+
+        <!-- Recommendations List -->
+        <div id="recommendations-list"></div>
+
+        <!-- Info Section -->
+        <div class="card" style="background-color: #dbeafe; border: 1px solid #3b82f6;">
+            <div style="display: flex; align-items: start;">
+                <svg style="width: 24px; height: 24px; color: #1e40af; margin-right: 1rem; flex-shrink: 0;" fill="currentColor" viewBox="0 0 20 20">
+                    <path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z" clip-rule="evenodd"></path>
+                </svg>
+                <div>
+                    <h3 style="margin: 0 0 0.5rem 0; color: #1e40af;">About Remedy Recommendations</h3>
+                    <p style="margin: 0; color: #1e40af; line-height: 1.6;">
+                        These recommendations are based on your current Mahadasha and Antardasha periods. 
+                        Each planet is associated with specific causes and traditional remedy items. 
+                        The equivalent amounts shown are calculated based on current market prices for the traditional items.
+                        Donations made on auspicious dates are considered especially beneficial in Vedic astrology.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script src="/static/js/api.js"></script>
+    <script src="/static/js/app.js"></script>
+    <script src="/static/js/dasha-display.js"></script>
+    <script src="/static/js/recommendations.js"></script>
+    <script>
+        // Check authentication
+        if (!isAuthenticated()) {
+            window.location.href = '/login';
+        } else {
+            // Load dasha widget
+            displayDashaWidget('dasha-widget-compact');
+            
+            // Load recommendations
+            displayRecommendations('recommendations-list');
+        }
+    </script>
+</body>
+</html>

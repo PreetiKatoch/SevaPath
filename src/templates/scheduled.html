@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Scheduled Donations - NGO Donation Platform</title>
+    <link rel="stylesheet" href="/static/css/main.css">
+</head>
+<body>
+    <header class="header">
+        <div class="container header-content">
+            <a href="/" class="logo">NGO Donation Platform</a>
+            <nav class="nav">
+                <a href="/search">Find NGOs</a>
+                <a href="/dashboard">Dashboard</a>
+                <a href="/receipts">Receipts</a>
+                <a href="/recurring">Recurring</a>
+                <a href="/scheduled">Scheduled</a>
+                <a href="/privacy">Privacy</a>
+                <a href="#" id="logout-btn">Logout</a>
+            </nav>
+        </div>
+    </header>
+
+    <main class="container" style="padding: 2rem 0;">
+        <h1 style="margin-bottom: 2rem;">Scheduled Donations</h1>
+
+        <div style="margin-bottom: 1.5rem;">
+            <label class="form-label" for="status-filter">Filter by Status:</label>
+            <select id="status-filter" class="form-select" style="width: auto; display: inline-block;">
+                <option value="">All</option>
+                <option value="scheduled">Scheduled</option>
+                <option value="processed">Processed</option>
+                <option value="cancelled">Cancelled</option>
+            </select>
+        </div>
+
+        <div id="loading" class="text-center p-3">
+            <div class="loading" style="width: 40px; height: 40px; border-width: 4px;"></div>
+        </div>
+
+        <div id="scheduled-list"></div>
+    </main>
+
+    <script src="/static/js/api.js"></script>
+    <script src="/static/js/app.js"></script>
+    <script>
+        let scheduledDonations = [];
+        let ngoCache = new Map();
+
+        async function loadScheduledDonations() {
+            if (!isAuthenticated()) {
+                window.location.href = '/login';
+                return;
+            }
+
+            try {
+                const data = await api.getScheduledDonations();
+                scheduledDonations = data.scheduled_donations || data;
+
+                // Load NGO details
+                for (const donation of scheduledDonations) {
+                    if (!ngoCache.has(donation.ngo_id)) {
+                        try {
+                            const ngo = await api.getNGO(donation.ngo_id);
+                            ngoCache.set(donation.ngo_id, ngo);
+                        } catch (e) {
+                            console.error('Failed to load NGO:', donation.ngo_id);
+                        }
+                    }
+                }
+
+                displayScheduledDonations();
+            } catch (error) {
+                showAlert('Failed to load scheduled donations: ' + error.message, 'error');
+            } finally {
+                document.getElementById('loading').classList.add('hidden');
+            }
+        }
+
+        function displayScheduledDonations() {
+            const listDiv = document.getElementById('scheduled-list');
+            const statusFilter = document.getElementById('status-filter').value;
+
+            // Filter donations by status
+            let filtered = scheduledDonations;
+            if (statusFilter) {
+                filtered = scheduledDonations.filter(d => d.status === statusFilter);
+            }
+
+            if (!filtered || filtered.length === 0) {
+                listDiv.innerHTML = `
+                    <div class="card text-center">
+                        <p>No scheduled donations found.</p>
+                        <a href="/search" class="btn btn-primary mt-2">Schedule a Donation</a>
+                    </div>
+                `;
+                return;
+            }
+
+            listDiv.innerHTML = filtered.map(donation => {
+                const ngo = ngoCache.get(donation.ngo_id);
+                const statusColor = donation.status === 'scheduled' ? 'warning' : 
+                                  donation.status === 'processed' ? 'success' : 'danger';
+                
+                const scheduledDate = new Date(donation.scheduled_date);
+                const today = new Date();
+                today.setHours(0, 0, 0, 0);
+                const isUpcoming = scheduledDate >= today;
+                
+                return `
+                    <div class="card">
+                        <div style="display: flex; justify-content: space-between; align-items: start;">
+                            <div style="flex: 1;">
+                                <h3 style="margin-bottom: 0.5rem;">${ngo ? ngo.name : 'Unknown NGO'}</h3>
+                                <p style="color: var(--text-secondary); margin-bottom: 0.5rem;">
+                                    <strong>Amount:</strong> ${formatCurrency(donation.amount)}
+                                </p>
+                                <p style="margin-bottom: 0.5rem;">
+                                    <strong>Scheduled Date:</strong> ${formatDate(donation.scheduled_date)}
+                                    ${isUpcoming && donation.status === 'scheduled' ? 
+                                        `<span style="color: var(--primary-color); font-weight: 600;"> (Upcoming)</span>` : 
+                                        ''}
+                                </p>
+                                ${donation.calendar_system && donation.calendar_system !== 'gregorian' ? 
+                                    `<p style="margin-bottom: 0.5rem;">
+                                        <strong>Calendar:</strong> ${donation.calendar_system.charAt(0).toUpperCase() + donation.calendar_system.slice(1)}
+                                    </p>` : 
+                                    ''}
+                                <p style="margin-bottom: 0.5rem;">
+                                    <strong>Payment Method:</strong> ${donation.payment_method}
+                                </p>
+                                <span class="rating-badge rating-${statusColor === 'success' ? 'excellent' : statusColor === 'warning' ? 'fair' : 'poor'}">
+                                    ${donation.status}
+                                </span>
+                            </div>
+                            <div style="display: flex; flex-direction: column; gap: 0.5rem;">
+                                ${donation.status === 'scheduled' ? 
+                                    `<button onclick="cancelScheduled('${donation.id}')" class="btn btn-danger">Cancel</button>` : 
+                                    ''}
+                                ${donation.status === 'processed' && donation.donation_id ? 
+                                    `<button onclick="viewDonation('${donation.donation_id}')" class="btn btn-outline">View Donation</button>` : 
+                                    ''}
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        async function cancelScheduled(id) {
+            if (!confirm('Are you sure you want to cancel this scheduled donation?')) {
+                return;
+            }
+
+            try {
+                await api.cancelScheduledDonation(id);
+                showAlert('Scheduled donation cancelled successfully', 'success');
+                await loadScheduledDonations();
+            } catch (error) {
+                showAlert('Failed to cancel scheduled donation: ' + error.message, 'error');
+            }
+        }
+
+        function viewDonation(donationId) {
+            window.location.href = `/dashboard?donation=${donationId}`;
+        }
+
+        // Event listeners
+        document.getElementById('status-filter').addEventListener('change', displayScheduledDonations);
+
+        // Load scheduled donations on page load
+        loadScheduledDonations();
+    </script>
+</body>
+</html>

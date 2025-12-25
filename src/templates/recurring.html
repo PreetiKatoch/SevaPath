@@ -1,0 +1,768 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Recurring Donations - NGO Donation Platform</title>
+    <link rel="stylesheet" href="/static/css/main.css">
+</head>
+<body>
+    <header class="header">
+        <div class="container header-content">
+            <a href="/" class="logo">NGO Donation Platform</a>
+            <nav class="nav">
+                <a href="/search">Find NGOs</a>
+                <a href="/dashboard">Dashboard</a>
+                <a href="/receipts">Receipts</a>
+                <a href="/recurring">Recurring</a>
+                <a href="/scheduled">Scheduled</a>
+                <a href="/privacy">Privacy</a>
+                <a href="#" id="logout-btn">Logout</a>
+            </nav>
+        </div>
+    </header>
+
+    <main class="container" style="padding: 2rem 0;">
+        <h1 style="margin-bottom: 2rem;">Recurring Donations</h1>
+
+        <div id="loading" class="text-center p-3">
+            <div class="loading" style="width: 40px; height: 40px; border-width: 4px;"></div>
+        </div>
+
+        <div id="recurring-list"></div>
+
+        <!-- Edit Modal -->
+        <div id="edit-modal" class="modal">
+            <div class="modal-content" style="max-width: 600px;">
+                <div class="modal-header">
+                    <h2>Edit Recurring Donation</h2>
+                    <button class="modal-close">&times;</button>
+                </div>
+                <form id="edit-form">
+                    <input type="hidden" id="edit-id">
+                    <div class="form-group">
+                        <label class="form-label" for="edit-amount">Amount (₹)</label>
+                        <input type="number" id="edit-amount" class="form-input" min="100" step="1" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="edit-frequency">Frequency</label>
+                        <select id="edit-frequency" class="form-select">
+                            <option value="weekly">Weekly</option>
+                            <option value="monthly">Monthly</option>
+                            <option value="quarterly">Quarterly</option>
+                            <option value="yearly">Yearly</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="edit-scheduling-type">Scheduling Pattern</label>
+                        <select id="edit-scheduling-type" class="form-select">
+                            <option value="simple">Simple (Use frequency only)</option>
+                            <option value="day_of_month">Specific Day(s) of Month</option>
+                            <option value="day_of_week">Specific Day(s) of Week</option>
+                            <option value="specific_dates">Specific Date(s) in Year</option>
+                        </select>
+                    </div>
+                    
+                    <!-- Calendar System Selection (shown for day_of_month and specific_dates) -->
+                    <div id="edit-calendar-system-group" class="form-group" style="display: none;">
+                        <label class="form-label">Calendar System</label>
+                        <select id="edit-calendar-system" class="form-select">
+                            <option value="gregorian">Gregorian Calendar</option>
+                            <option value="hindu">Hindu Calendar</option>
+                        </select>
+                    </div>
+                    
+                    <!-- Gregorian: Day of Month Selection -->
+                    <div id="edit-day-of-month-group" class="form-group" style="display: none;">
+                        <label class="form-label">Select Day(s) of Month (Gregorian)</label>
+                        <div id="edit-day-of-month-checkboxes" style="display: grid; grid-template-columns: repeat(7, 1fr); gap: 0.5rem;">
+                            <!-- Populated by JavaScript -->
+                        </div>
+                    </div>
+                    
+                    <!-- Hindu: Day of Month Selection -->
+                    <div id="edit-hindu-day-of-month-group" class="form-group" style="display: none;">
+                        <label class="form-label">Select Day of Month (Hindu Calendar)</label>
+                        <div style="margin-bottom: 1rem;">
+                            <label class="form-label">Day (Tithi)</label>
+                            <input type="number" id="edit-hindu-day" class="form-input" min="1" max="31" placeholder="1-31">
+                        </div>
+                        <p style="font-size: 0.875rem; color: var(--text-secondary);">
+                            Note: This will recur on the specified day (tithi) of every Hindu month.
+                        </p>
+                    </div>
+                    
+                    <!-- Day of Week Selection (always Gregorian) -->
+                    <div id="edit-day-of-week-group" class="form-group" style="display: none;">
+                        <label class="form-label">Select Day(s) of Week</label>
+                        <div id="edit-day-of-week-checkboxes" style="display: flex; flex-direction: column; gap: 0.5rem;">
+                            <!-- Populated by JavaScript -->
+                        </div>
+                    </div>
+                    
+                    <!-- Gregorian: Specific Dates Selection -->
+                    <div id="edit-specific-dates-group" class="form-group" style="display: none;">
+                        <label class="form-label">Specific Date(s) in Year (Gregorian)</label>
+                        <div id="edit-specific-dates-list" style="margin-bottom: 1rem;">
+                            <!-- Populated by JavaScript -->
+                        </div>
+                        <button type="button" id="edit-add-specific-date-btn" class="btn btn-outline" style="width: 100%;">
+                            + Add Date
+                        </button>
+                    </div>
+                    
+                    <!-- Hindu: Specific Dates Selection -->
+                    <div id="edit-hindu-specific-dates-group" class="form-group" style="display: none;">
+                        <label class="form-label">Specific Date(s) in Year (Hindu Calendar)</label>
+                        <div id="edit-hindu-specific-dates-list" style="margin-bottom: 1rem;">
+                            <!-- Populated by JavaScript -->
+                        </div>
+                        <button type="button" id="edit-add-hindu-specific-date-btn" class="btn btn-outline" style="width: 100%;">
+                            + Add Date
+                        </button>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label" for="edit-status">Status</label>
+                        <select id="edit-status" class="form-select">
+                            <option value="active">Active</option>
+                            <option value="paused">Paused</option>
+                        </select>
+                    </div>
+                    <button type="submit" class="btn btn-primary" style="width: 100%;">Save Changes</button>
+                </form>
+            </div>
+        </div>
+    </main>
+
+    <script src="/static/js/api.js"></script>
+    <script src="/static/js/app.js"></script>
+    <script>
+        let recurringDonations = [];
+        let ngoCache = new Map();
+        const editModal = new Modal('edit-modal');
+
+        // Initialize day of month checkboxes
+        function initializeDayOfMonthCheckboxes() {
+            const container = document.getElementById('edit-day-of-month-checkboxes');
+            container.innerHTML = Array.from({length: 31}, (_, i) => i + 1).map(day => `
+                <label style="display: flex; align-items: center; gap: 0.25rem; cursor: pointer;">
+                    <input type="checkbox" class="edit-day-of-month" value="${day}">
+                    <span>${day}</span>
+                </label>
+            `).join('');
+        }
+
+        // Initialize day of week checkboxes
+        function initializeDayOfWeekCheckboxes() {
+            const container = document.getElementById('edit-day-of-week-checkboxes');
+            const days = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
+            container.innerHTML = days.map((day, i) => `
+                <label style="display: flex; align-items: center; gap: 0.5rem; cursor: pointer;">
+                    <input type="checkbox" class="edit-day-of-week" value="${i + 1}">
+                    <span>${day}</span>
+                </label>
+            `).join('');
+        }
+
+        // Initialize checkboxes on page load
+        initializeDayOfMonthCheckboxes();
+        initializeDayOfWeekCheckboxes();
+
+        // Specific dates management for Gregorian calendar
+        let editSpecificDates = [];
+        
+        function renderEditSpecificDates() {
+            const container = document.getElementById('edit-specific-dates-list');
+            if (editSpecificDates.length === 0) {
+                container.innerHTML = '<p style="color: var(--text-secondary); font-size: 0.875rem;">No dates added yet.</p>';
+                return;
+            }
+            
+            const monthNames = ['January', 'February', 'March', 'April', 'May', 'June', 
+                              'July', 'August', 'September', 'October', 'November', 'December'];
+            
+            container.innerHTML = editSpecificDates.map((date, index) => `
+                <div style="display: flex; justify-content: space-between; align-items: center; padding: 0.5rem; background: var(--bg-secondary); border-radius: 4px; margin-bottom: 0.5rem;">
+                    <span>${monthNames[date.month - 1]} ${date.day}</span>
+                    <button type="button" onclick="removeEditSpecificDate(${index})" class="btn btn-danger" style="padding: 0.25rem 0.5rem; font-size: 0.875rem;">
+                        Remove
+                    </button>
+                </div>
+            `).join('');
+        }
+        
+        function removeEditSpecificDate(index) {
+            editSpecificDates.splice(index, 1);
+            renderEditSpecificDates();
+        }
+        
+        function addEditSpecificDate() {
+            const monthNames = ['January', 'February', 'March', 'April', 'May', 'June', 
+                              'July', 'August', 'September', 'October', 'November', 'December'];
+            
+            // Create a modal-like prompt
+            const month = prompt('Enter month (1-12 or month name):');
+            if (!month) return;
+            
+            let monthNum;
+            if (isNaN(month)) {
+                // Try to match month name
+                const monthIndex = monthNames.findIndex(m => m.toLowerCase().startsWith(month.toLowerCase()));
+                if (monthIndex === -1) {
+                    showAlert('Invalid month name', 'error');
+                    return;
+                }
+                monthNum = monthIndex + 1;
+            } else {
+                monthNum = parseInt(month);
+                if (monthNum < 1 || monthNum > 12) {
+                    showAlert('Month must be between 1 and 12', 'error');
+                    return;
+                }
+            }
+            
+            const day = prompt('Enter day (1-31):');
+            if (!day) return;
+            
+            const dayNum = parseInt(day);
+            if (isNaN(dayNum) || dayNum < 1 || dayNum > 31) {
+                showAlert('Day must be between 1 and 31', 'error');
+                return;
+            }
+            
+            // Validate month/day combination
+            const daysInMonth = [31, 29, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
+            if (dayNum > daysInMonth[monthNum - 1]) {
+                showAlert(`${monthNames[monthNum - 1]} only has ${daysInMonth[monthNum - 1]} days`, 'error');
+                return;
+            }
+            
+            // Check for duplicates
+            const exists = editSpecificDates.some(d => d.month === monthNum && d.day === dayNum);
+            if (exists) {
+                showAlert('This date is already added', 'error');
+                return;
+            }
+            
+            editSpecificDates.push({ month: monthNum, day: dayNum });
+            // Sort dates chronologically
+            editSpecificDates.sort((a, b) => {
+                if (a.month !== b.month) return a.month - b.month;
+                return a.day - b.day;
+            });
+            renderEditSpecificDates();
+        }
+        
+        document.getElementById('edit-add-specific-date-btn').addEventListener('click', addEditSpecificDate);
+
+        // Hindu specific dates management
+        let editHinduSpecificDates = [];
+        
+        function renderEditHinduSpecificDates() {
+            const container = document.getElementById('edit-hindu-specific-dates-list');
+            if (editHinduSpecificDates.length === 0) {
+                container.innerHTML = '<p style="color: var(--text-secondary); font-size: 0.875rem;">No dates added yet.</p>';
+                return;
+            }
+            
+            const hinduMonths = ['Chaitra', 'Vaishakha', 'Jyeshtha', 'Ashadha', 
+                               'Shravana', 'Bhadrapada', 'Ashwin', 'Kartik', 
+                               'Margashirsha', 'Pausha', 'Magha', 'Phalguna'];
+            
+            container.innerHTML = editHinduSpecificDates.map((date, index) => `
+                <div style="display: flex; justify-content: space-between; align-items: center; padding: 0.5rem; background: var(--bg-secondary); border-radius: 4px; margin-bottom: 0.5rem;">
+                    <div>
+                        <div>${hinduMonths[date.month - 1]} ${date.day}</div>
+                        ${date.gregorian_preview ? 
+                            `<div style="font-size: 0.75rem; color: var(--text-secondary);">≈ ${date.gregorian_preview}</div>` : 
+                            ''}
+                    </div>
+                    <button type="button" onclick="removeEditHinduSpecificDate(${index})" class="btn btn-danger" style="padding: 0.25rem 0.5rem; font-size: 0.875rem;">
+                        Remove
+                    </button>
+                </div>
+            `).join('');
+        }
+        
+        function removeEditHinduSpecificDate(index) {
+            editHinduSpecificDates.splice(index, 1);
+            renderEditHinduSpecificDates();
+        }
+        
+        async function addEditHinduSpecificDate() {
+            const hinduMonths = ['Chaitra', 'Vaishakha', 'Jyeshtha', 'Ashadha', 
+                               'Shravana', 'Bhadrapada', 'Ashwin', 'Kartik', 
+                               'Margashirsha', 'Pausha', 'Magha', 'Phalguna'];
+            
+            const month = prompt('Enter Hindu month (1-12 or month name):');
+            if (!month) return;
+            
+            let monthNum;
+            if (isNaN(month)) {
+                // Try to match month name
+                const monthIndex = hinduMonths.findIndex(m => m.toLowerCase().startsWith(month.toLowerCase()));
+                if (monthIndex === -1) {
+                    showAlert('Invalid Hindu month name', 'error');
+                    return;
+                }
+                monthNum = monthIndex + 1;
+            } else {
+                monthNum = parseInt(month);
+                if (monthNum < 1 || monthNum > 12) {
+                    showAlert('Month must be between 1 and 12', 'error');
+                    return;
+                }
+            }
+            
+            const day = prompt('Enter day/tithi (1-31):');
+            if (!day) return;
+            
+            const dayNum = parseInt(day);
+            if (isNaN(dayNum) || dayNum < 1 || dayNum > 31) {
+                showAlert('Day must be between 1 and 31', 'error');
+                return;
+            }
+            
+            // Check for duplicates
+            const exists = editHinduSpecificDates.some(d => d.month === monthNum && d.day === dayNum);
+            if (exists) {
+                showAlert('This date is already added', 'error');
+                return;
+            }
+            
+            // Try to get Gregorian preview for current year
+            let gregorianPreview = '';
+            try {
+                const currentYear = new Date().getFullYear();
+                const response = await api.convertHinduToGregorian({
+                    hindu_month: monthNum,
+                    hindu_day: dayNum,
+                    hindu_year: currentYear - 1944 // Approximate Hindu year
+                });
+                if (response.gregorian_date) {
+                    gregorianPreview = response.gregorian_date;
+                }
+            } catch (e) {
+                console.error('Failed to get Gregorian preview:', e);
+            }
+            
+            editHinduSpecificDates.push({ 
+                month: monthNum, 
+                day: dayNum,
+                gregorian_preview: gregorianPreview
+            });
+            // Sort dates chronologically
+            editHinduSpecificDates.sort((a, b) => {
+                if (a.month !== b.month) return a.month - b.month;
+                return a.day - b.day;
+            });
+            renderEditHinduSpecificDates();
+        }
+        
+        document.getElementById('edit-add-hindu-specific-date-btn').addEventListener('click', addEditHinduSpecificDate);
+
+
+        async function loadRecurringDonations() {
+            if (!isAuthenticated()) {
+                window.location.href = '/login';
+                return;
+            }
+
+            try {
+                const data = await api.getRecurringDonations();
+                recurringDonations = data.recurring_donations || data;
+
+                // Load NGO details
+                for (const donation of recurringDonations) {
+                    if (!ngoCache.has(donation.ngo_id)) {
+                        try {
+                            const ngo = await api.getNGO(donation.ngo_id);
+                            ngoCache.set(donation.ngo_id, ngo);
+                        } catch (e) {
+                            console.error('Failed to load NGO:', donation.ngo_id);
+                        }
+                    }
+                }
+
+                displayRecurringDonations();
+            } catch (error) {
+                showAlert('Failed to load recurring donations: ' + error.message, 'error');
+            } finally {
+                document.getElementById('loading').classList.add('hidden');
+            }
+        }
+
+        function getSchedulingPatternDescription(donation) {
+            const schedulingType = donation.scheduling_type || 'simple';
+            const config = donation.scheduling_config || {};
+            const calendarSystem = donation.calendar_system || 'gregorian';
+            
+            if (schedulingType === 'simple') {
+                return `Every ${donation.frequency}`;
+            }
+            
+            if (schedulingType === 'day_of_month') {
+                // Handle Hindu calendar
+                if (calendarSystem === 'hindu' && config.hindu_dates && config.hindu_dates.length > 0) {
+                    const hinduDate = config.hindu_dates[0];
+                    return `On day ${hinduDate.day} of every Hindu month`;
+                }
+                
+                // Handle Gregorian calendar
+                const days = config.days_of_month || [];
+                if (days.length === 0) return `Every ${donation.frequency}`;
+                if (days.length === 1) return `Every ${getOrdinal(days[0])} of the month`;
+                const daysList = days.map(d => getOrdinal(d)).join(', ');
+                return `On the ${daysList} of every month`;
+            }
+            
+            if (schedulingType === 'day_of_week') {
+                const days = config.days_of_week || [];
+                if (days.length === 0) return `Every ${donation.frequency}`;
+                const dayNames = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
+                if (days.length === 1) return `Every ${dayNames[days[0] - 1]}`;
+                const daysList = days.map(d => dayNames[d - 1]).join(', ');
+                return `Every ${daysList}`;
+            }
+            
+            if (schedulingType === 'specific_dates') {
+                // Handle Hindu calendar
+                if (calendarSystem === 'hindu' && config.hindu_dates && config.hindu_dates.length > 0) {
+                    const hinduMonths = ['Chaitra', 'Vaishakha', 'Jyeshtha', 'Ashadha', 
+                                       'Shravana', 'Bhadrapada', 'Ashwin', 'Kartik', 
+                                       'Margashirsha', 'Pausha', 'Magha', 'Phalguna'];
+                    const dates = config.hindu_dates;
+                    if (dates.length === 1) {
+                        const d = dates[0];
+                        return `Every ${hinduMonths[d.month - 1]} ${d.day}`;
+                    }
+                    const datesList = dates.map(d => `${hinduMonths[d.month - 1]} ${d.day}`).join(', ');
+                    return `On ${datesList} every year`;
+                }
+                
+                // Handle Gregorian calendar
+                const dates = config.specific_dates || [];
+                if (dates.length === 0) return `Every ${donation.frequency}`;
+                const monthNames = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+                if (dates.length === 1) {
+                    const d = dates[0];
+                    return `Every ${monthNames[d.month - 1]} ${d.day}`;
+                }
+                const datesList = dates.map(d => `${monthNames[d.month - 1]} ${d.day}`).join(', ');
+                return `On ${datesList} every year`;
+            }
+            
+            return `Every ${donation.frequency}`;
+        }
+        
+        function getOrdinal(n) {
+            const s = ["th", "st", "nd", "rd"];
+            const v = n % 100;
+            return n + (s[(v - 20) % 10] || s[v] || s[0]);
+        }
+
+        function displayRecurringDonations() {
+            const listDiv = document.getElementById('recurring-list');
+
+            if (!recurringDonations || recurringDonations.length === 0) {
+                listDiv.innerHTML = `
+                    <div class="card text-center">
+                        <p>No recurring donations set up yet.</p>
+                        <a href="/search" class="btn btn-primary mt-2">Find NGOs to Support</a>
+                    </div>
+                `;
+                return;
+            }
+
+            listDiv.innerHTML = recurringDonations.map(donation => {
+                const ngo = ngoCache.get(donation.ngo_id);
+                const statusColor = donation.status === 'active' ? 'success' : 
+                                  donation.status === 'paused' ? 'warning' : 'danger';
+                
+                const schedulingPattern = getSchedulingPatternDescription(donation);
+                const calendarSystem = donation.calendar_system || 'gregorian';
+                
+                return `
+                    <div class="card">
+                        <div style="display: flex; justify-content: space-between; align-items: start;">
+                            <div style="flex: 1;">
+                                <h3 style="margin-bottom: 0.5rem;">${ngo ? ngo.name : 'Unknown NGO'}</h3>
+                                <p style="color: var(--text-secondary); margin-bottom: 0.5rem;">
+                                    ${formatCurrency(donation.amount)}
+                                </p>
+                                <p style="margin-bottom: 0.5rem;">
+                                    <strong>Schedule:</strong> ${schedulingPattern}
+                                </p>
+                                ${calendarSystem !== 'gregorian' ? 
+                                    `<p style="margin-bottom: 0.5rem;">
+                                        <strong>Calendar:</strong> ${calendarSystem.charAt(0).toUpperCase() + calendarSystem.slice(1)}
+                                    </p>` : 
+                                    ''}
+                                <p style="margin-bottom: 0.5rem;">
+                                    <strong>Next Payment:</strong> ${formatDate(donation.next_payment_date)}
+                                </p>
+                                ${donation.last_payment_date ? 
+                                    `<p style="margin-bottom: 0.5rem;">
+                                        <strong>Last Payment:</strong> ${formatDate(donation.last_payment_date)}
+                                    </p>` : 
+                                    ''}
+                                <span class="rating-badge rating-${statusColor === 'success' ? 'excellent' : statusColor === 'warning' ? 'fair' : 'poor'}">
+                                    ${donation.status}
+                                </span>
+                            </div>
+                            <div style="display: flex; flex-direction: column; gap: 0.5rem;">
+                                <button onclick="editRecurring('${donation.id}')" class="btn btn-outline">Edit</button>
+                                <button onclick="cancelRecurring('${donation.id}')" class="btn btn-danger">Cancel</button>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function editRecurring(id) {
+            const donation = recurringDonations.find(d => d.id === id);
+            if (!donation) return;
+
+            document.getElementById('edit-id').value = id;
+            document.getElementById('edit-amount').value = donation.amount;
+            document.getElementById('edit-frequency').value = donation.frequency;
+            document.getElementById('edit-status').value = donation.status;
+            
+            // Set scheduling type
+            const schedulingType = donation.scheduling_type || 'simple';
+            document.getElementById('edit-scheduling-type').value = schedulingType;
+            
+            // Set calendar system
+            const calendarSystem = donation.calendar_system || 'gregorian';
+            document.getElementById('edit-calendar-system').value = calendarSystem;
+            
+            // Clear all checkboxes
+            document.querySelectorAll('.edit-day-of-month').forEach(cb => cb.checked = false);
+            document.querySelectorAll('.edit-day-of-week').forEach(cb => cb.checked = false);
+            
+            // Clear specific dates arrays
+            editSpecificDates = [];
+            editHinduSpecificDates = [];
+            
+            // Set scheduling config
+            const config = donation.scheduling_config || {};
+            if (schedulingType === 'day_of_month' && config.days_of_month) {
+                config.days_of_month.forEach(day => {
+                    const checkbox = document.querySelector(`.edit-day-of-month[value="${day}"]`);
+                    if (checkbox) checkbox.checked = true;
+                });
+            } else if (schedulingType === 'day_of_week' && config.days_of_week) {
+                config.days_of_week.forEach(day => {
+                    const checkbox = document.querySelector(`.edit-day-of-week[value="${day}"]`);
+                    if (checkbox) checkbox.checked = true;
+                });
+            } else if (schedulingType === 'specific_dates') {
+                // Load specific dates based on calendar system
+                if (calendarSystem === 'hindu' && config.hindu_dates) {
+                    editHinduSpecificDates = config.hindu_dates.map(d => ({
+                        month: d.month,
+                        day: d.day,
+                        gregorian_preview: d.gregorian_preview || ''
+                    }));
+                    renderEditHinduSpecificDates();
+                } else if (config.specific_dates) {
+                    editSpecificDates = config.specific_dates.map(d => ({
+                        month: d.month,
+                        day: d.day
+                    }));
+                    renderEditSpecificDates();
+                }
+            }
+            
+            // Set Hindu calendar fields if applicable
+            if (calendarSystem === 'hindu' && config.hindu_dates && config.hindu_dates.length > 0) {
+                const hinduDate = config.hindu_dates[0];
+                document.getElementById('edit-hindu-day').value = hinduDate.day || '';
+            } else {
+                // Clear Hindu fields
+                document.getElementById('edit-hindu-day').value = '';
+            }
+            
+            // Show/hide relevant fields
+            updateEditSchedulingFields();
+
+            editModal.open();
+        }
+        
+        function updateEditSchedulingFields() {
+            const schedulingType = document.getElementById('edit-scheduling-type').value;
+            const calendarSystem = document.getElementById('edit-calendar-system').value;
+            
+            // Show calendar system selector for day_of_month and specific_dates
+            const showCalendarSystem = ['day_of_month', 'specific_dates'].includes(schedulingType);
+            document.getElementById('edit-calendar-system-group').style.display = 
+                showCalendarSystem ? 'block' : 'none';
+            
+            // For day_of_month: show either Gregorian or Hindu based on calendar selection
+            if (schedulingType === 'day_of_month') {
+                document.getElementById('edit-day-of-month-group').style.display = 
+                    calendarSystem === 'gregorian' ? 'block' : 'none';
+                document.getElementById('edit-hindu-day-of-month-group').style.display = 
+                    calendarSystem === 'hindu' ? 'block' : 'none';
+            } else {
+                document.getElementById('edit-day-of-month-group').style.display = 'none';
+                document.getElementById('edit-hindu-day-of-month-group').style.display = 'none';
+            }
+            
+            // Day of week is always shown for that scheduling type (always Gregorian)
+            document.getElementById('edit-day-of-week-group').style.display = 
+                schedulingType === 'day_of_week' ? 'block' : 'none';
+            
+            // For specific_dates: show either Gregorian or Hindu based on calendar selection
+            if (schedulingType === 'specific_dates') {
+                document.getElementById('edit-specific-dates-group').style.display = 
+                    calendarSystem === 'gregorian' ? 'block' : 'none';
+                document.getElementById('edit-hindu-specific-dates-group').style.display = 
+                    calendarSystem === 'hindu' ? 'block' : 'none';
+            } else {
+                document.getElementById('edit-specific-dates-group').style.display = 'none';
+                document.getElementById('edit-hindu-specific-dates-group').style.display = 'none';
+            }
+        }
+        
+        // Add event listeners for scheduling type and calendar system changes
+        document.getElementById('edit-scheduling-type').addEventListener('change', updateEditSchedulingFields);
+        document.getElementById('edit-calendar-system').addEventListener('change', updateEditSchedulingFields);
+
+        async function cancelRecurring(id) {
+            if (!confirm('Are you sure you want to cancel this recurring donation?')) {
+                return;
+            }
+
+            try {
+                await api.cancelRecurringDonation(id);
+                showAlert('Recurring donation cancelled successfully', 'success');
+                await loadRecurringDonations();
+            } catch (error) {
+                showAlert('Failed to cancel recurring donation: ' + error.message, 'error');
+            }
+        }
+
+        document.getElementById('edit-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+
+            const submitBtn = e.target.querySelector('button[type="submit"]');
+            const hideLoading = showLoading(submitBtn);
+
+            try {
+                const id = document.getElementById('edit-id').value;
+                const schedulingType = document.getElementById('edit-scheduling-type').value;
+                const calendarSystem = document.getElementById('edit-calendar-system').value;
+                
+                const data = {
+                    amount: parseFloat(document.getElementById('edit-amount').value),
+                    frequency: document.getElementById('edit-frequency').value,
+                    status: document.getElementById('edit-status').value,
+                    scheduling_type: schedulingType,
+                    calendar_system: calendarSystem
+                };
+                
+                // Add scheduling config based on type and calendar
+                if (schedulingType === 'day_of_month') {
+                    if (calendarSystem === 'hindu') {
+                        const day = parseInt(document.getElementById('edit-hindu-day').value);
+                        
+                        if (!day || day < 1 || day > 31) {
+                            showAlert('Please enter a valid Hindu calendar day (1-31)', 'error');
+                            hideLoading();
+                            return;
+                        }
+                        
+                        // For recurring day_of_month, we don't specify a month - it recurs every month
+                        data.scheduling_config = {
+                            hindu_dates: [{ day }]
+                        };
+                    } else {
+                        const selectedDays = Array.from(document.querySelectorAll('.edit-day-of-month:checked'))
+                            .map(cb => parseInt(cb.value));
+                        
+                        if (selectedDays.length === 0) {
+                            showAlert('Please select at least one day of the month', 'error');
+                            hideLoading();
+                            return;
+                        }
+                        
+                        data.scheduling_config = { days_of_month: selectedDays };
+                    }
+                } else if (schedulingType === 'day_of_week') {
+                    const selectedDays = Array.from(document.querySelectorAll('.edit-day-of-week:checked'))
+                        .map(cb => parseInt(cb.value));
+                    
+                    if (selectedDays.length === 0) {
+                        showAlert('Please select at least one day of the week', 'error');
+                        hideLoading();
+                        return;
+                    }
+                    
+                    data.scheduling_config = { days_of_week: selectedDays };
+                } else if (schedulingType === 'specific_dates') {
+                    // Handle specific dates based on calendar system
+                    if (calendarSystem === 'hindu') {
+                        if (editHinduSpecificDates.length === 0) {
+                            showAlert('Please add at least one Hindu calendar date', 'error');
+                            hideLoading();
+                            return;
+                        }
+                        
+                        // Format Hindu dates for API submission
+                        data.scheduling_config = {
+                            hindu_dates: editHinduSpecificDates.map(d => ({
+                                month: d.month,
+                                day: d.day
+                            }))
+                        };
+                    } else {
+                        if (editSpecificDates.length === 0) {
+                            showAlert('Please add at least one specific date', 'error');
+                            hideLoading();
+                            return;
+                        }
+                        
+                        // Format Gregorian dates for API submission
+                        data.scheduling_config = {
+                            specific_dates: editSpecificDates.map(d => ({
+                                month: d.month,
+                                day: d.day
+                            }))
+                        };
+                    }
+                } else if (schedulingType === 'simple') {
+                    data.scheduling_config = null;
+                }
+
+                await api.updateRecurringDonation(id, data);
+                showAlert('Recurring donation updated successfully', 'success');
+                editModal.close();
+                await loadRecurringDonations();
+            } catch (error) {
+                console.error('Update error:', error);
+                let errorMessage = 'Failed to update recurring donation: ';
+                
+                // Handle different error formats
+                if (error.message) {
+                    errorMessage += error.message;
+                } else if (typeof error === 'string') {
+                    errorMessage += error;
+                } else if (typeof error === 'object') {
+                    errorMessage += JSON.stringify(error);
+                } else {
+                    errorMessage += 'Unknown error';
+                }
+                
+                showAlert(errorMessage, 'error');
+            } finally {
+                hideLoading();
+            }
+        });
+
+        loadRecurringDonations();
+    </script>
+</body>
+</html>

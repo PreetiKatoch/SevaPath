@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Find NGOs - NGO Donation Platform</title>
+    <link rel="stylesheet" href="/static/css/main.css">
+</head>
+<body>
+    <header class="header">
+        <div class="container header-content">
+            <a href="/" class="logo">NGO Donation Platform</a>
+            <nav class="nav">
+                <a href="/search">Find NGOs</a>
+                <a href="/dashboard" class="auth-required hidden">Dashboard</a>
+                <span id="user-display" class="auth-required hidden"></span>
+                <a href="/login" class="guest-only">Login</a>
+                <a href="/register" class="guest-only">Register</a>
+                <a href="#" id="logout-btn" class="auth-required hidden">Logout</a>
+            </nav>
+        </div>
+    </header>
+
+    <main class="container" style="padding: 2rem 0;">
+        <h1 style="margin-bottom: 2rem;">Find NGOs</h1>
+
+        <!-- Dasha Filter (Vedic Astrology) -->
+        <div id="dasha-filter-container"></div>
+
+        <div class="card">
+            <div class="grid grid-2">
+                <div class="form-group">
+                    <label class="form-label" for="search-query">Search</label>
+                    <input type="text" id="search-query" class="form-input" placeholder="Search by name, cause, or description">
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="cause-filter">Cause</label>
+                    <select id="cause-filter" class="form-select">
+                        <option value="">All Causes</option>
+                        <option value="education">Education</option>
+                        <option value="healthcare">Healthcare</option>
+                        <option value="environment">Environment</option>
+                        <option value="animal_welfare">Animal Welfare</option>
+                        <option value="poverty_alleviation">Poverty Alleviation</option>
+                        <option value="women_empowerment">Women Empowerment</option>
+                        <option value="child_welfare">Child Welfare</option>
+                        <option value="disaster_relief">Disaster Relief</option>
+                        <option value="skill_development">Skill Development</option>
+                        <option value="rural_development">Rural Development</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="state-filter">State</label>
+                    <select id="state-filter" class="form-select">
+                        <option value="">All States</option>
+                        <option value="Maharashtra">Maharashtra</option>
+                        <option value="Karnataka">Karnataka</option>
+                        <option value="Tamil Nadu">Tamil Nadu</option>
+                        <option value="Delhi">Delhi</option>
+                        <option value="Gujarat">Gujarat</option>
+                        <option value="West Bengal">West Bengal</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="city-filter">City</label>
+                    <input type="text" id="city-filter" class="form-input" placeholder="Enter city">
+                </div>
+            </div>
+
+            <button id="search-btn" class="btn btn-primary">Search</button>
+            <button id="clear-btn" class="btn btn-outline" style="margin-left: 0.5rem;">Clear Filters</button>
+        </div>
+
+        <!-- Sort Options -->
+        <div class="card mt-2" style="padding: 1rem;">
+            <div style="display: flex; align-items: center; gap: 1rem;">
+                <label class="form-label" for="sort-by" style="margin: 0;">Sort by:</label>
+                <select id="sort-by" class="form-select" style="max-width: 200px;">
+                    <option value="rating_desc">Rating: High to Low</option>
+                    <option value="rating_asc">Rating: Low to High</option>
+                    <option value="name_asc">Name: A to Z</option>
+                    <option value="name_desc">Name: Z to A</option>
+                </select>
+                <span id="results-count" style="margin-left: auto; color: var(--text-secondary);"></span>
+            </div>
+        </div>
+
+        <div id="results-container" class="mt-3">
+            <div id="loading" class="hidden text-center p-3">
+                <div class="loading" style="width: 40px; height: 40px; border-width: 4px;"></div>
+            </div>
+            <div id="results"></div>
+        </div>
+
+        <!-- QR Scanner Modal -->
+        <div id="qr-scanner-modal" class="modal">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h2>Scan QR Code</h2>
+                    <button class="modal-close">&times;</button>
+                </div>
+                <div style="text-align: center;">
+                    <video id="qr-video" style="max-width: 100%; border-radius: 0.5rem;"></video>
+                    <p class="mt-2">Or enter QR code data manually:</p>
+                    <input type="text" id="qr-manual-input" class="form-input" placeholder="QR code data">
+                    <button id="verify-qr-btn" class="btn btn-primary mt-2">Verify</button>
+                </div>
+                <div id="qr-result" class="mt-2"></div>
+            </div>
+        </div>
+    </main>
+
+    <button id="qr-scan-fab" class="btn btn-primary" style="position: fixed; bottom: 2rem; right: 2rem; border-radius: 50%; width: 60px; height: 60px; font-size: 1.5rem; box-shadow: var(--shadow-lg);">
+        📷
+    </button>
+
+    <script src="/static/js/api.js"></script>
+    <script src="/static/js/app.js"></script>
+    <script src="/static/js/dasha-filter.js"></script>
+    <script>
+        let currentResults = [];
+
+        async function searchNGOs() {
+            const query = document.getElementById('search-query').value;
+            const cause = document.getElementById('cause-filter').value;
+            const state = document.getElementById('state-filter').value;
+            const city = document.getElementById('city-filter').value;
+
+            // Get dasha filter from URL
+            const urlParams = new URLSearchParams(window.location.search);
+            const dashaPlanet = urlParams.get('dasha_planet');
+            const remedyType = urlParams.get('remedy_type');
+
+            const params = {};
+            if (query) params.text = query;  // API expects 'text' not 'query'
+            if (cause) params.causes = [cause];  // API expects 'causes' array
+            if (state) params.state = state;
+            if (city) params.city = city;
+            if (dashaPlanet) params.dasha_planet = dashaPlanet;
+            if (remedyType) params.remedy_type = remedyType;
+
+            document.getElementById('loading').classList.remove('hidden');
+            document.getElementById('results').innerHTML = '';
+
+            try {
+                const data = await api.searchNGOs(params);
+                currentResults = data.results || data;
+                sortAndDisplayResults();
+            } catch (error) {
+                showAlert('Failed to search NGOs: ' + error.message, 'error');
+            } finally {
+                document.getElementById('loading').classList.add('hidden');
+            }
+        }
+
+        function sortAndDisplayResults() {
+            const sortBy = document.getElementById('sort-by').value;
+            let sortedResults = [...currentResults];
+
+            switch(sortBy) {
+                case 'rating_desc':
+                    sortedResults.sort((a, b) => (b.rating_overall || 0) - (a.rating_overall || 0));
+                    break;
+                case 'rating_asc':
+                    sortedResults.sort((a, b) => (a.rating_overall || 0) - (b.rating_overall || 0));
+                    break;
+                case 'name_asc':
+                    sortedResults.sort((a, b) => a.name.localeCompare(b.name));
+                    break;
+                case 'name_desc':
+                    sortedResults.sort((a, b) => b.name.localeCompare(a.name));
+                    break;
+            }
+
+            displayResults(sortedResults);
+        }
+
+        function displayResults(ngos) {
+            const resultsDiv = document.getElementById('results');
+            const resultsCount = document.getElementById('results-count');
+            
+            if (!ngos || ngos.length === 0) {
+                resultsDiv.innerHTML = '<div class="card text-center"><p>No NGOs found. Try adjusting your filters.</p></div>';
+                resultsCount.textContent = '';
+                return;
+            }
+
+            resultsCount.textContent = `${ngos.length} NGO${ngos.length !== 1 ? 's' : ''} found`;
+
+            resultsDiv.innerHTML = ngos.map(ngo => `
+                <div class="card">
+                    <div style="display: flex; justify-content: space-between; align-items: start;">
+                        <div style="flex: 1;">
+                            <h3 style="margin-bottom: 0.5rem;">${ngo.name}</h3>
+                            <p style="color: var(--text-secondary); margin-bottom: 0.5rem;">
+                                ${ngo.city}, ${ngo.state}
+                            </p>
+                            <p style="margin-bottom: 1rem;">${ngo.description || 'No description available'}</p>
+                            <div style="display: flex; gap: 0.5rem; flex-wrap: wrap; margin-bottom: 1rem;">
+                                ${(ngo.causes || []).map(cause => `
+                                    <span style="background: #e0e7ff; color: #3730a3; padding: 0.25rem 0.5rem; border-radius: 0.25rem; font-size: 0.875rem;">
+                                        ${cause}
+                                    </span>
+                                `).join('')}
+                            </div>
+                            ${ngo.rating_overall ? `
+                                <div class="rating">
+                                    <span class="rating-badge ${getRatingBadgeClass(ngo.rating_overall)}">
+                                        ⭐ ${ngo.rating_overall.toFixed(1)} - ${getRatingLabel(ngo.rating_overall)}
+                                    </span>
+                                </div>
+                            ` : ''}
+                        </div>
+                        <div style="display: flex; flex-direction: column; gap: 0.5rem;">
+                            <a href="/donate?ngo=${ngo.id}" class="btn btn-primary">Donate</a>
+                            <button onclick="viewNGODetails('${ngo.id}')" class="btn btn-outline">View Details</button>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function viewNGODetails(ngoId) {
+            window.location.href = `/ngo/${ngoId}`;
+        }
+
+        // Event listeners
+        document.getElementById('search-btn').addEventListener('click', searchNGOs);
+        document.getElementById('clear-btn').addEventListener('click', () => {
+            document.getElementById('search-query').value = '';
+            document.getElementById('cause-filter').value = '';
+            document.getElementById('state-filter').value = '';
+            document.getElementById('city-filter').value = '';
+            document.getElementById('sort-by').value = 'rating_desc';
+            searchNGOs();
+        });
+        document.getElementById('sort-by').addEventListener('change', sortAndDisplayResults);
+
+        // QR Scanner
+        const qrModal = new Modal('qr-scanner-modal');
+        document.getElementById('qr-scan-fab').addEventListener('click', () => {
+            qrModal.open();
+        });
+
+        document.getElementById('verify-qr-btn').addEventListener('click', async () => {
+            const qrData = document.getElementById('qr-manual-input').value;
+            if (!qrData) {
+                showAlert('Please enter QR code data', 'warning');
+                return;
+            }
+
+            try {
+                const result = await api.verifyQRCode(qrData);
+                const resultDiv = document.getElementById('qr-result');
+                
+                if (result.is_valid) {
+                    resultDiv.innerHTML = `
+                        <div class="alert alert-success">
+                            <strong>✓ Verified NGO</strong><br>
+                            ${result.ngo_name}<br>
+                            <a href="/donate?ngo=${result.ngo_id}" class="btn btn-primary mt-1">Donate Now</a>
+                        </div>
+                    `;
+                } else {
+                    resultDiv.innerHTML = `
+                        <div class="alert alert-error">
+                            <strong>⚠ Warning</strong><br>
+                            This QR code is not registered with any verified NGO. Please verify before making any payment.
+                        </div>
+                    `;
+                }
+            } catch (error) {
+                showAlert('Verification failed: ' + error.message, 'error');
+            }
+        });
+
+        // Initial search
+        searchNGOs();
+
+        // Render dasha filter
+        renderCompactDashaFilter('dasha-filter-container');
+    </script>
+</body>
+</html>

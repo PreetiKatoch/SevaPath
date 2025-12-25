@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NGO Profile - NGO Donation Platform</title>
+    <link rel="stylesheet" href="/static/css/main.css">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="container">
+            <div class="nav-brand">
+                <h1>🏛️ NGO Portal</h1>
+            </div>
+            <div class="nav-links">
+                <a href="/ngo-portal/dashboard">Dashboard</a>
+                <a href="/ngo-portal/campaigns">Campaigns</a>
+                <a href="/ngo-portal/analytics">Analytics</a>
+                <a href="/ngo-portal/documents">Documents</a>
+                <a href="/ngo-portal/profile" class="active">Profile</a>
+                <button id="logoutBtn" class="btn btn-outline">Logout</button>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container" style="padding: 2rem 0;">
+        <h1 style="margin-bottom: 2rem;">NGO Profile</h1>
+
+        <!-- Basic Information -->
+        <div class="card mb-3">
+            <h2 class="card-header">Basic Information</h2>
+            <div id="basic-info-loading" class="text-center p-3">
+                <div class="loading" style="width: 40px; height: 40px; border-width: 4px;"></div>
+            </div>
+            <div id="basic-info-content" class="hidden">
+                <div class="form-group">
+                    <label class="form-label">NGO Name</label>
+                    <p id="ngo-name" style="font-weight: 600; margin: 0;"></p>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Registration Number</label>
+                    <p id="ngo-registration" style="margin: 0;"></p>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Location</label>
+                    <p id="ngo-location" style="margin: 0;"></p>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Causes</label>
+                    <div id="ngo-causes" style="display: flex; flex-wrap: wrap; gap: 0.5rem;"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Vedic Astrology Dasha Tags -->
+        <div class="card mb-3" style="border-left: 4px solid #667eea;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+                <div>
+                    <h2 class="card-header" style="margin: 0;">Vedic Astrology Dasha Tags</h2>
+                    <p style="margin: 0.5rem 0 0 0; color: var(--text-secondary); font-size: 0.875rem;">
+                        Tag your NGO with planetary periods to help donors find you for dasha remedy donations
+                    </p>
+                </div>
+            </div>
+
+            <div id="dasha-tags-loading" class="text-center p-3">
+                <div class="loading" style="width: 40px; height: 40px; border-width: 4px;"></div>
+            </div>
+
+            <div id="dasha-tags-content" class="hidden">
+                <!-- Current Tags -->
+                <div id="current-tags-section" class="mb-3">
+                    <h3 style="font-size: 1rem; margin-bottom: 0.75rem;">Current Tags</h3>
+                    <div id="current-tags-list" style="display: flex; flex-wrap: wrap; gap: 0.5rem;">
+                        <p style="color: var(--text-secondary); font-size: 0.875rem;">No dasha tags added yet</p>
+                    </div>
+                </div>
+
+                <!-- Add New Tag Form -->
+                <div style="background-color: #f9fafb; padding: 1.5rem; border-radius: 0.5rem; margin-top: 1.5rem;">
+                    <h3 style="font-size: 1rem; margin-bottom: 1rem;">Add Dasha Tag</h3>
+                    <form id="add-dasha-tag-form">
+                        <div class="form-group">
+                            <label class="form-label" for="tag-planet">Planet (Graha) *</label>
+                            <select id="tag-planet" class="form-select" required>
+                                <option value="">Select Planet</option>
+                                <option value="Sun">☀️ Sun (Surya) - Education, Leadership</option>
+                                <option value="Moon">🌙 Moon (Chandra) - Healthcare, Women's Welfare</option>
+                                <option value="Mars">🔴 Mars (Mangal) - Disaster Relief, Emergency</option>
+                                <option value="Mercury">💚 Mercury (Budh) - Education, Communication</option>
+                                <option value="Jupiter">🟡 Jupiter (Brihaspati) - Education, Child Welfare</option>
+                                <option value="Venus">💗 Venus (Shukra) - Arts, Culture, Women Empowerment</option>
+                                <option value="Saturn">⚫ Saturn (Shani) - Labor Welfare, Elderly Care</option>
+                                <option value="Rahu">🔵 Rahu - Technology, Innovation</option>
+                                <option value="Ketu">🟣 Ketu - Spiritual, Meditation</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label">Remedy Types Supported</label>
+                            <p style="font-size: 0.875rem; color: var(--text-secondary); margin-bottom: 0.75rem;">
+                                Select the types of remedies your NGO can facilitate
+                            </p>
+                            <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 0.5rem;">
+                                <label style="display: flex; align-items: center; gap: 0.5rem;">
+                                    <input type="checkbox" name="remedy-type" value="food_grains"> Food Grains
+                                </label>
+                                <label style="display: flex; align-items: center; gap: 0.5rem;">
+                                    <input type="checkbox" name="remedy-type" value="clothing"> Clothing
+                                </label>
+                                <label style="display: flex; align-items: center; gap: 0.5rem;">
+                                    <input type="checkbox" name="remedy-type" value="education_materials"> Education Materials
+                                </label>
+                                <label style="display: flex; align-items: center; gap: 0.5rem;">
+                                    <input type="checkbox" name="remedy-type" value="medical_supplies"> Medical Supplies
+                                </label>
+                                <label style="display: flex; align-items: center; gap: 0.5rem;">
+                                    <input type="checkbox" name="remedy-type" value="infrastructure"> Infrastructure
+                                </label>
+                                <label style="display: flex; align-items: center; gap: 0.5rem;">
+                                    <input type="checkbox" name="remedy-type" value="general_donation"> General Donation
+                                </label>
+                            </div>
+                        </div>
+
+                        <button type="submit" class="btn btn-primary">Add Dasha Tag</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- Benefits Section -->
+        <div class="card" style="background-color: #f0f9ff; border-left: 4px solid #3b82f6;">
+            <h3 style="margin: 0 0 1rem 0; color: #1e40af;">Benefits of Dasha Tags</h3>
+            <ul style="margin: 0; padding-left: 1.5rem; color: #1e3a8a;">
+                <li style="margin-bottom: 0.5rem;">Donors searching for specific planetary remedies will find your NGO</li>
+                <li style="margin-bottom: 0.5rem;">Appear in personalized recommendations based on donors' dasha periods</li>
+                <li style="margin-bottom: 0.5rem;">Attract donors interested in Vedic astrology-based giving</li>
+                <li style="margin-bottom: 0.5rem;">Increase visibility in the "Donate by Dasha" filter</li>
+            </ul>
+        </div>
+    </div>
+
+    <script src="/static/js/ngo-api.js"></script>
+    <script src="/static/js/ngo-profile.js"></script>
+</body>
+</html>

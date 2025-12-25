@@ -1,0 +1,1137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Make a Donation - NGO Donation Platform</title>
+    <link rel="stylesheet" href="/static/css/main.css">
+</head>
+<body>
+    <header class="header">
+        <div class="container header-content">
+            <a href="/" class="logo">NGO Donation Platform</a>
+            <nav class="nav">
+                <a href="/search">Find NGOs</a>
+                <a href="/dashboard" class="auth-required hidden">Dashboard</a>
+                <span id="user-display" class="auth-required hidden"></span>
+                <a href="/login" class="guest-only">Login</a>
+                <a href="/register" class="guest-only">Register</a>
+                <a href="#" id="logout-btn" class="auth-required hidden">Logout</a>
+            </nav>
+        </div>
+    </header>
+
+    <main class="container" style="padding: 2rem 0;">
+        <div style="max-width: 800px; margin: 0 auto;">
+            <h1 style="margin-bottom: 2rem;">Make a Donation</h1>
+
+            <div id="ngo-info" class="card mb-3">
+                <div id="ngo-loading" class="text-center p-3">
+                    <div class="loading" style="width: 40px; height: 40px; border-width: 4px;"></div>
+                </div>
+            </div>
+
+            <div class="card">
+                <h2 class="card-header">Donation Details</h2>
+                
+                <form id="donation-form">
+                    <div class="form-group">
+                        <label class="form-label">Donation Type</label>
+                        <div style="display: flex; gap: 1rem;">
+                            <label style="display: flex; align-items: center; gap: 0.5rem;">
+                                <input type="radio" name="donation-type" value="one-time" checked>
+                                <span>One-time</span>
+                            </label>
+                            <label style="display: flex; align-items: center; gap: 0.5rem;">
+                                <input type="radio" name="donation-type" value="recurring">
+                                <span>Recurring</span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <div id="one-time-options" class="form-group">
+                        <label class="form-label">Payment Timing</label>
+                        <div style="display: flex; gap: 1rem;">
+                            <label style="display: flex; align-items: center; gap: 0.5rem;">
+                                <input type="radio" name="payment-timing" value="now" checked>
+                                <span>Pay Now</span>
+                            </label>
+                            <label style="display: flex; align-items: center; gap: 0.5rem;">
+                                <input type="radio" name="payment-timing" value="scheduled">
+                                <span>Schedule for Later</span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <div id="scheduled-date-options" class="form-group hidden">
+                        <label class="form-label" for="scheduled-date">Scheduled Date *</label>
+                        <input type="date" id="scheduled-date" class="form-input">
+                        <small style="color: var(--text-secondary); display: block; margin-top: 0.25rem;">
+                            Select a future date for your donation
+                        </small>
+                    </div>
+
+                    <div id="calendar-system-options" class="form-group hidden">
+                        <label class="form-label">Calendar System</label>
+                        <select id="calendar-system" class="form-select">
+                            <option value="gregorian">Gregorian Calendar</option>
+                            <option value="hindu">Hindu Calendar</option>
+                        </select>
+                    </div>
+
+                    <div id="hindu-date-picker" class="form-group hidden">
+                        <label class="form-label">Hindu Calendar Date</label>
+                        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem;">
+                            <div>
+                                <label class="form-label" for="hindu-month">Month</label>
+                                <select id="hindu-month" class="form-select">
+                                    <option value="">Select Month</option>
+                                    <option value="Chaitra">Chaitra</option>
+                                    <option value="Vaishakha">Vaishakha</option>
+                                    <option value="Jyeshtha">Jyeshtha</option>
+                                    <option value="Ashadha">Ashadha</option>
+                                    <option value="Shravana">Shravana</option>
+                                    <option value="Bhadrapada">Bhadrapada</option>
+                                    <option value="Ashwin">Ashwin</option>
+                                    <option value="Kartik">Kartik</option>
+                                    <option value="Margashirsha">Margashirsha</option>
+                                    <option value="Pausha">Pausha</option>
+                                    <option value="Magha">Magha</option>
+                                    <option value="Phalguna">Phalguna</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="form-label" for="hindu-day">Day (Tithi)</label>
+                                <input type="number" id="hindu-day" class="form-input" min="1" max="30" placeholder="1-30">
+                            </div>
+                        </div>
+                        <div id="gregorian-preview" style="margin-top: 0.5rem; padding: 0.5rem; background: var(--bg-secondary); border-radius: 4px; display: none;">
+                            <small style="color: var(--text-secondary);">
+                                <strong>Gregorian Equivalent:</strong> <span id="gregorian-date-preview"></span>
+                            </small>
+                        </div>
+                    </div>
+
+                    <div id="date-preview" class="hidden" style="margin-top: 0.5rem; padding: 1rem; background: var(--bg-secondary); border-radius: 4px; border-left: 3px solid var(--primary);">
+                        <strong>Selected Date:</strong> <span id="date-preview-text"></span>
+                    </div>
+
+                    <div id="scheduling-pattern-preview" class="hidden" style="margin-top: 1rem; padding: 1rem; background: var(--bg-secondary); border-radius: 4px; border-left: 3px solid var(--primary);">
+                        <h4 style="margin-bottom: 0.5rem;">Scheduling Pattern</h4>
+                        <p id="pattern-description" style="margin-bottom: 1rem; color: var(--text-secondary);"></p>
+                        <div id="next-dates-preview" style="display: none;">
+                            <strong>Next Payment Dates:</strong>
+                            <ul id="next-dates-list" style="margin-top: 0.5rem; padding-left: 1.5rem;"></ul>
+                        </div>
+                    </div>
+
+                    <div id="recurring-options" class="form-group hidden">
+                        <label class="form-label">Frequency</label>
+                        <select id="frequency" class="form-select">
+                            <option value="monthly">Monthly</option>
+                            <option value="quarterly">Quarterly</option>
+                            <option value="yearly">Yearly</option>
+                        </select>
+                    </div>
+
+                    <div id="recurring-scheduling-options" class="form-group hidden">
+                        <label class="form-label">Scheduling Type</label>
+                        <select id="scheduling-type" class="form-select">
+                            <option value="simple">Simple (Use current date)</option>
+                            <option value="day_of_month">Specific Day(s) of Month</option>
+                            <option value="day_of_week">Specific Day(s) of Week</option>
+                            <option value="specific_dates">Specific Date(s) in Year</option>
+                        </select>
+                    </div>
+
+                    <div id="day-of-month-options" class="form-group hidden">
+                        <label class="form-label">Select Day(s) of Month</label>
+                        <div style="display: grid; grid-template-columns: repeat(7, 1fr); gap: 0.5rem;">
+                            <label style="display: flex; align-items: center; gap: 0.25rem; font-size: 0.9rem;">
+                                <input type="checkbox" name="day-of-month" value="1"> 1
+                            </label>
+                            <label style="display: flex; align-items: center; gap: 0.25rem; font-size: 0.9rem;">
+                                <input type="checkbox" name="day-of-month" value="2"> 2
+                            </label>
+                            <label style="display: flex; align-items: center; gap: 0.25rem; font-size: 0.9rem;">
+                                <input type="checkbox" name="day-of-month" value="3"> 3
+                            </label>
+                            <label style="display: flex; align-items: center; gap: 0.25rem; font-size: 0.9rem;">
+                                <input type="checkbox" name="day-of-month" value="4"> 4
+                            </label>
+                            <label style="display: flex; align-items: center; gap: 0.25rem; font-size: 0.9rem;">
+                                <input type="checkbox" name="day-of-month" value="5"> 5
+                            </label>
+                            <label style="display: flex; align-items: center; gap: 0.25rem; font-size: 0.9rem;">
+                                <input type="checkbox" name="day-of-month" value="6"> 6
+                            </label>
+                            <label style="display: flex; align-items: center; gap: 0.25rem; font-size: 0.9rem;">
+                                <input type="checkbox" name="day-of-month" value="7"> 7
+                            </label>
+                            <label style="display: flex; align-items: center; gap: 0.25rem; font-size: 0.9rem;">
+                                <input type="checkbox" name="day-of-month" value="8"> 8
+                            </label>
+                            <label style="display: flex; align-items: center; gap: 0.25rem; font-size: 0.9rem;">
+                                <input type="checkbox" name="day-of-month" value="9"> 9
+                            </label>
+                            <label style="display: flex; align-items: center; gap: 0.25rem; font-size: 0.9rem;">
+                                <input type="checkbox" name="day-of-month" value="10"> 10
+                            </label>
+                            <label style="display: flex; align-items: center; gap: 0.25rem; font-size: 0.9rem;">
+                                <input type="checkbox" name="day-of-month" value="11"> 11
+                            </label>
+                            <label style="display: flex; align-items: center; gap: 0.25rem; font-size: 0.9rem;">
+                                <input type="checkbox" name="day-of-month" value="12"> 12
+                            </label>
+                            <label style="display: flex; align-items: center; gap: 0.25rem; font-size: 0.9rem;">
+                                <input type="checkbox" name="day-of-month" value="13"> 13
+                            </label>
+                            <label style="display: flex; align-items: center; gap: 0.25rem; font-size: 0.9rem;">
+                                <input type="checkbox" name="day-of-month" value="14"> 14
+                            </label>
+                            <label style="display: flex; align-items: center; gap: 0.25rem; font-size: 0.9rem;">
+                                <input type="checkbox" name="day-of-month" value="15"> 15
+                            </label>
+                            <label style="display: flex; align-items: center; gap: 0.25rem; font-size: 0.9rem;">
+                                <input type="checkbox" name="day-of-month" value="16"> 16
+                            </label>
+                            <label style="display: flex; align-items: center; gap: 0.25rem; font-size: 0.9rem;">
+                                <input type="checkbox" name="day-of-month" value="17"> 17
+                            </label>
+                            <label style="display: flex; align-items: center; gap: 0.25rem; font-size: 0.9rem;">
+                                <input type="checkbox" name="day-of-month" value="18"> 18
+                            </label>
+                            <label style="display: flex; align-items: center; gap: 0.25rem; font-size: 0.9rem;">
+                                <input type="checkbox" name="day-of-month" value="19"> 19
+                            </label>
+                            <label style="display: flex; align-items: center; gap: 0.25rem; font-size: 0.9rem;">
+                                <input type="checkbox" name="day-of-month" value="20"> 20
+                            </label>
+                            <label style="display: flex; align-items: center; gap: 0.25rem; font-size: 0.9rem;">
+                                <input type="checkbox" name="day-of-month" value="21"> 21
+                            </label>
+                            <label style="display: flex; align-items: center; gap: 0.25rem; font-size: 0.9rem;">
+                                <input type="checkbox" name="day-of-month" value="22"> 22
+                            </label>
+                            <label style="display: flex; align-items: center; gap: 0.25rem; font-size: 0.9rem;">
+                                <input type="checkbox" name="day-of-month" value="23"> 23
+                            </label>
+                            <label style="display: flex; align-items: center; gap: 0.25rem; font-size: 0.9rem;">
+                                <input type="checkbox" name="day-of-month" value="24"> 24
+                            </label>
+                            <label style="display: flex; align-items: center; gap: 0.25rem; font-size: 0.9rem;">
+                                <input type="checkbox" name="day-of-month" value="25"> 25
+                            </label>
+                            <label style="display: flex; align-items: center; gap: 0.25rem; font-size: 0.9rem;">
+                                <input type="checkbox" name="day-of-month" value="26"> 26
+                            </label>
+                            <label style="display: flex; align-items: center; gap: 0.25rem; font-size: 0.9rem;">
+                                <input type="checkbox" name="day-of-month" value="27"> 27
+                            </label>
+                            <label style="display: flex; align-items: center; gap: 0.25rem; font-size: 0.9rem;">
+                                <input type="checkbox" name="day-of-month" value="28"> 28
+                            </label>
+                            <label style="display: flex; align-items: center; gap: 0.25rem; font-size: 0.9rem;">
+                                <input type="checkbox" name="day-of-month" value="29"> 29
+                            </label>
+                            <label style="display: flex; align-items: center; gap: 0.25rem; font-size: 0.9rem;">
+                                <input type="checkbox" name="day-of-month" value="30"> 30
+                            </label>
+                            <label style="display: flex; align-items: center; gap: 0.25rem; font-size: 0.9rem;">
+                                <input type="checkbox" name="day-of-month" value="31"> 31
+                            </label>
+                        </div>
+                        <small style="color: var(--text-secondary); display: block; margin-top: 0.5rem;">
+                            Select one or more days. For months with fewer days, the last day will be used.
+                        </small>
+                    </div>
+
+                    <div id="hindu-day-of-month-options" class="form-group hidden">
+                        <label class="form-label">Hindu Calendar Day of Month</label>
+                        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+                            <div>
+                                <label class="form-label">Month</label>
+                                <select id="recurring-hindu-month" class="form-select">
+                                    <option value="">Select Month</option>
+                                    <option value="Chaitra">Chaitra</option>
+                                    <option value="Vaishakha">Vaishakha</option>
+                                    <option value="Jyeshtha">Jyeshtha</option>
+                                    <option value="Ashadha">Ashadha</option>
+                                    <option value="Shravana">Shravana</option>
+                                    <option value="Bhadrapada">Bhadrapada</option>
+                                    <option value="Ashwin">Ashwin</option>
+                                    <option value="Kartik">Kartik</option>
+                                    <option value="Margashirsha">Margashirsha</option>
+                                    <option value="Pausha">Pausha</option>
+                                    <option value="Magha">Magha</option>
+                                    <option value="Phalguna">Phalguna</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="form-label">Day (Tithi)</label>
+                                <input type="number" id="recurring-hindu-day" class="form-input" min="1" max="31" placeholder="1-31">
+                            </div>
+                        </div>
+                        <small style="color: var(--text-secondary); display: block; margin-top: 0.5rem;">
+                            Specify the day of the month in the Hindu calendar for recurring donations.
+                        </small>
+                    </div>
+
+                    <div id="day-of-week-options" class="form-group hidden">
+                        <label class="form-label">Select Day(s) of Week</label>
+                        <div style="display: flex; flex-wrap: wrap; gap: 0.5rem;">
+                            <label style="display: flex; align-items: center; gap: 0.5rem;">
+                                <input type="checkbox" name="day-of-week" value="1"> Monday
+                            </label>
+                            <label style="display: flex; align-items: center; gap: 0.5rem;">
+                                <input type="checkbox" name="day-of-week" value="2"> Tuesday
+                            </label>
+                            <label style="display: flex; align-items: center; gap: 0.5rem;">
+                                <input type="checkbox" name="day-of-week" value="3"> Wednesday
+                            </label>
+                            <label style="display: flex; align-items: center; gap: 0.5rem;">
+                                <input type="checkbox" name="day-of-week" value="4"> Thursday
+                            </label>
+                            <label style="display: flex; align-items: center; gap: 0.5rem;">
+                                <input type="checkbox" name="day-of-week" value="5"> Friday
+                            </label>
+                            <label style="display: flex; align-items: center; gap: 0.5rem;">
+                                <input type="checkbox" name="day-of-week" value="6"> Saturday
+                            </label>
+                            <label style="display: flex; align-items: center; gap: 0.5rem;">
+                                <input type="checkbox" name="day-of-week" value="7"> Sunday
+                            </label>
+                        </div>
+                    </div>
+
+                    <div id="specific-dates-options" class="form-group hidden">
+                        <label class="form-label">Specific Dates in Year</label>
+                        <div id="specific-dates-list" style="margin-bottom: 0.5rem;"></div>
+                        <button type="button" id="add-specific-date" class="btn btn-outline">+ Add Date</button>
+                    </div>
+                    
+                    <div id="hindu-specific-dates-options" class="form-group hidden">
+                        <label class="form-label">Specific Dates in Year (Hindu Calendar)</label>
+                        <div id="hindu-specific-dates-list" style="margin-bottom: 0.5rem;"></div>
+                        <button type="button" id="add-hindu-specific-date" class="btn btn-outline">+ Add Hindu Date</button>
+                    </div>
+
+                    <div id="recurring-calendar-system" class="form-group hidden">
+                        <label class="form-label">Calendar System</label>
+                        <select id="recurring-calendar" class="form-select">
+                            <option value="gregorian">Gregorian Calendar</option>
+                            <option value="hindu">Hindu Calendar</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label" for="amount">Amount (₹) *</label>
+                        <div style="display: flex; gap: 0.5rem; margin-bottom: 0.5rem; flex-wrap: wrap;">
+                            <button type="button" class="btn btn-outline amount-btn" onclick="setAmount(500)">₹500</button>
+                            <button type="button" class="btn btn-outline amount-btn" onclick="setAmount(1000)">₹1,000</button>
+                            <button type="button" class="btn btn-outline amount-btn" onclick="setAmount(2000)">₹2,000</button>
+                            <button type="button" class="btn btn-outline amount-btn" onclick="setAmount(5000)">₹5,000</button>
+                            <button type="button" class="btn btn-outline amount-btn" onclick="enableCustomAmount()">Custom Amount</button>
+                        </div>
+                        <input type="number" id="amount" class="form-input" min="100" step="1" placeholder="Enter custom amount (minimum ₹100)" required>
+                        <small style="color: var(--text-secondary); display: block; margin-top: 0.25rem;">
+                            Minimum donation: ₹100 | You can enter any amount above ₹100
+                        </small>
+                    </div>
+
+                    <!-- Dasha Remedy Section -->
+                    <div class="form-group" style="background-color: #f3f4f6; padding: 1rem; border-radius: 0.5rem; border-left: 4px solid #667eea;">
+                        <label style="display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.5rem;">
+                            <input type="checkbox" id="is-dasha-remedy">
+                            <span style="font-weight: 600;">This is a Dasha Remedy Donation</span>
+                        </label>
+                        <p style="font-size: 0.875rem; color: var(--text-secondary); margin: 0 0 1rem 0;">
+                            Mark this donation as a remedy for a specific planetary period (Vedic Astrology)
+                        </p>
+
+                        <div id="dasha-remedy-fields" class="hidden">
+                            <div class="form-group">
+                                <label class="form-label" for="dasha-planet">Planet (Graha) *</label>
+                                <select id="dasha-planet" class="form-select">
+                                    <option value="">Select Planet</option>
+                                    <option value="Sun">☀️ Sun (Surya)</option>
+                                    <option value="Moon">🌙 Moon (Chandra)</option>
+                                    <option value="Mars">🔴 Mars (Mangal)</option>
+                                    <option value="Mercury">💚 Mercury (Budh)</option>
+                                    <option value="Jupiter">🟡 Jupiter (Brihaspati)</option>
+                                    <option value="Venus">💗 Venus (Shukra)</option>
+                                    <option value="Saturn">⚫ Saturn (Shani)</option>
+                                    <option value="Rahu">🔵 Rahu</option>
+                                    <option value="Ketu">🟣 Ketu</option>
+                                </select>
+                            </div>
+
+                            <div class="form-group">
+                                <label class="form-label" for="remedy-item-name">Remedy Item (Optional)</label>
+                                <input type="text" id="remedy-item-name" class="form-input" placeholder="e.g., 5kg Yellow Channa Daal">
+                                <small style="color: var(--text-secondary); display: block; margin-top: 0.25rem;">
+                                    Specify the traditional remedy item if applicable
+                                </small>
+                            </div>
+
+                            <div id="remedy-suggestion" style="display: none; background-color: #dbeafe; padding: 0.75rem; border-radius: 0.375rem; margin-top: 0.5rem;">
+                                <p style="font-size: 0.875rem; color: #1e40af; margin: 0;">
+                                    <strong>Suggested Remedy:</strong> <span id="remedy-suggestion-text"></span>
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label" for="message">Message (Optional)</label>
+                        <textarea id="message" class="form-input" rows="3" placeholder="Add a message of support"></textarea>
+                    </div>
+
+                    <div class="form-group">
+                        <label style="display: flex; align-items: center; gap: 0.5rem;">
+                            <input type="checkbox" id="anonymous">
+                            <span>Make this donation anonymous</span>
+                        </label>
+                    </div>
+
+                    <div class="alert alert-warning">
+                        <strong>Tax Benefits:</strong> You will receive a Section 80G compliant receipt for tax deduction purposes.
+                    </div>
+
+                    <button type="submit" class="btn btn-primary" style="width: 100%;">Proceed to Payment</button>
+                </form>
+            </div>
+        </div>
+    </main>
+
+    <script src="/static/js/api.js"></script>
+    <script src="/static/js/app.js"></script>
+    <script src="/static/js/dasha-donation.js"></script>
+    <script>
+        let currentNGO = null;
+
+        async function loadNGO() {
+            const urlParams = new URLSearchParams(window.location.search);
+            const ngoId = urlParams.get('ngo');
+
+            if (!ngoId) {
+                showAlert('No NGO selected', 'error');
+                window.location.href = '/search';
+                return;
+            }
+
+            try {
+                currentNGO = await api.getNGO(ngoId);
+                const rating = await api.getNGORating(ngoId);
+                currentNGO.rating = rating;
+
+                const infoDiv = document.getElementById('ngo-info');
+                infoDiv.innerHTML = `
+                    <h2 style="margin-bottom: 0.5rem;">${currentNGO.name}</h2>
+                    <p style="color: var(--text-secondary); margin-bottom: 1rem;">
+                        ${currentNGO.city}, ${currentNGO.state}
+                    </p>
+                    <p style="margin-bottom: 1rem;">${currentNGO.description || ''}</p>
+                    ${currentNGO.rating ? `
+                        <div class="rating">
+                            <span class="rating-badge ${getRatingBadgeClass(currentNGO.rating.overall)}">
+                                ⭐ ${currentNGO.rating.overall.toFixed(1)} - ${getRatingLabel(currentNGO.rating.overall)}
+                            </span>
+                        </div>
+                    ` : ''}
+                `;
+            } catch (error) {
+                showAlert('Failed to load NGO details: ' + error.message, 'error');
+                setTimeout(() => window.location.href = '/search', 2000);
+            } finally {
+                document.getElementById('ngo-loading').classList.add('hidden');
+            }
+        }
+
+        function setAmount(amount) {
+            const amountInput = document.getElementById('amount');
+            amountInput.value = amount;
+            amountInput.focus();
+            
+            // Highlight the selected button
+            document.querySelectorAll('.amount-btn').forEach(btn => {
+                btn.classList.remove('btn-primary');
+                btn.classList.add('btn-outline');
+            });
+            event.target.classList.remove('btn-outline');
+            event.target.classList.add('btn-primary');
+        }
+
+        function enableCustomAmount() {
+            const amountInput = document.getElementById('amount');
+            amountInput.value = '';
+            amountInput.focus();
+            amountInput.placeholder = 'Enter your custom amount (minimum ₹100)';
+            
+            // Reset all buttons to outline style
+            document.querySelectorAll('.amount-btn').forEach(btn => {
+                btn.classList.remove('btn-primary');
+                btn.classList.add('btn-outline');
+            });
+            
+            // Highlight custom amount button
+            event.target.classList.remove('btn-outline');
+            event.target.classList.add('btn-primary');
+        }
+
+        // Toggle donation type options
+        document.querySelectorAll('input[name="donation-type"]').forEach(radio => {
+            radio.addEventListener('change', (e) => {
+                const recurringOptions = document.getElementById('recurring-options');
+                const recurringSchedulingOptions = document.getElementById('recurring-scheduling-options');
+                const recurringCalendarSystem = document.getElementById('recurring-calendar-system');
+                const oneTimeOptions = document.getElementById('one-time-options');
+                const scheduledDateOptions = document.getElementById('scheduled-date-options');
+                const calendarSystemOptions = document.getElementById('calendar-system-options');
+                
+                if (e.target.value === 'recurring') {
+                    recurringOptions.classList.remove('hidden');
+                    recurringSchedulingOptions.classList.remove('hidden');
+                    recurringCalendarSystem.classList.remove('hidden');
+                    oneTimeOptions.classList.add('hidden');
+                    scheduledDateOptions.classList.add('hidden');
+                    calendarSystemOptions.classList.add('hidden');
+                    document.getElementById('date-preview').classList.add('hidden');
+                } else {
+                    recurringOptions.classList.add('hidden');
+                    recurringSchedulingOptions.classList.add('hidden');
+                    recurringCalendarSystem.classList.add('hidden');
+                    hideAllRecurringSchedulingOptions();
+                    oneTimeOptions.classList.remove('hidden');
+                    // Show scheduled options if "Schedule for Later" is selected
+                    const paymentTiming = document.querySelector('input[name="payment-timing"]:checked').value;
+                    if (paymentTiming === 'scheduled') {
+                        scheduledDateOptions.classList.remove('hidden');
+                        calendarSystemOptions.classList.remove('hidden');
+                    }
+                }
+            });
+        });
+
+        // Toggle payment timing options
+        document.querySelectorAll('input[name="payment-timing"]').forEach(radio => {
+            radio.addEventListener('change', (e) => {
+                const scheduledDateOptions = document.getElementById('scheduled-date-options');
+                const calendarSystemOptions = document.getElementById('calendar-system-options');
+                const datePreview = document.getElementById('date-preview');
+                
+                if (e.target.value === 'scheduled') {
+                    scheduledDateOptions.classList.remove('hidden');
+                    calendarSystemOptions.classList.remove('hidden');
+                } else {
+                    scheduledDateOptions.classList.add('hidden');
+                    calendarSystemOptions.classList.add('hidden');
+                    datePreview.classList.add('hidden');
+                    document.getElementById('hindu-date-picker').classList.add('hidden');
+                }
+            });
+        });
+
+        // Toggle calendar system
+        document.getElementById('calendar-system').addEventListener('change', (e) => {
+            const hinduDatePicker = document.getElementById('hindu-date-picker');
+            const scheduledDateInput = document.getElementById('scheduled-date');
+            
+            if (e.target.value === 'hindu') {
+                hinduDatePicker.classList.remove('hidden');
+                scheduledDateInput.classList.add('hidden');
+            } else {
+                hinduDatePicker.classList.add('hidden');
+                scheduledDateInput.classList.remove('hidden');
+            }
+            updateDatePreview();
+        });
+
+        // Update date preview when scheduled date changes
+        document.getElementById('scheduled-date').addEventListener('change', updateDatePreview);
+
+        // Update Hindu calendar preview
+        document.getElementById('hindu-month').addEventListener('change', updateHinduDatePreview);
+        document.getElementById('hindu-day').addEventListener('input', updateHinduDatePreview);
+
+        // Handle scheduling type changes for recurring donations
+        document.getElementById('scheduling-type').addEventListener('change', (e) => {
+            updateRecurringSchedulingDisplay();
+        });
+        
+        // Handle calendar system changes
+        document.getElementById('recurring-calendar').addEventListener('change', (e) => {
+            updateRecurringSchedulingDisplay();
+        });
+        
+        function updateRecurringSchedulingDisplay() {
+            hideAllRecurringSchedulingOptions();
+            
+            const schedulingType = document.getElementById('scheduling-type').value;
+            const calendarSystem = document.getElementById('recurring-calendar').value;
+            
+            if (schedulingType === 'day_of_month') {
+                // Show Gregorian or Hindu day selection based on calendar
+                if (calendarSystem === 'hindu') {
+                    document.getElementById('hindu-day-of-month-options').classList.remove('hidden');
+                } else {
+                    document.getElementById('day-of-month-options').classList.remove('hidden');
+                }
+            } else if (schedulingType === 'day_of_week') {
+                document.getElementById('day-of-week-options').classList.remove('hidden');
+            } else if (schedulingType === 'specific_dates') {
+                // Show Gregorian or Hindu specific dates based on calendar
+                if (calendarSystem === 'hindu') {
+                    document.getElementById('hindu-specific-dates-options').classList.remove('hidden');
+                } else {
+                    document.getElementById('specific-dates-options').classList.remove('hidden');
+                }
+            }
+        }
+
+        // Add specific date functionality
+        let specificDateCount = 0;
+        document.getElementById('add-specific-date').addEventListener('click', () => {
+            specificDateCount++;
+            const datesList = document.getElementById('specific-dates-list');
+            const dateEntry = document.createElement('div');
+            dateEntry.className = 'specific-date-entry';
+            dateEntry.style.cssText = 'display: flex; gap: 0.5rem; margin-bottom: 0.5rem; align-items: center;';
+            dateEntry.innerHTML = `
+                <select class="form-select specific-date-month" style="flex: 1;">
+                    <option value="">Month</option>
+                    <option value="1">January</option>
+                    <option value="2">February</option>
+                    <option value="3">March</option>
+                    <option value="4">April</option>
+                    <option value="5">May</option>
+                    <option value="6">June</option>
+                    <option value="7">July</option>
+                    <option value="8">August</option>
+                    <option value="9">September</option>
+                    <option value="10">October</option>
+                    <option value="11">November</option>
+                    <option value="12">December</option>
+                </select>
+                <input type="number" class="form-input specific-date-day" placeholder="Day" min="1" max="31" style="flex: 1;">
+                <button type="button" class="btn btn-danger" onclick="this.parentElement.remove()">Remove</button>
+            `;
+            datesList.appendChild(dateEntry);
+        });
+        
+        // Add Hindu specific date functionality
+        let hinduSpecificDateCount = 0;
+        document.getElementById('add-hindu-specific-date').addEventListener('click', () => {
+            hinduSpecificDateCount++;
+            const datesList = document.getElementById('hindu-specific-dates-list');
+            const dateEntry = document.createElement('div');
+            dateEntry.className = 'hindu-specific-date-entry';
+            dateEntry.style.cssText = 'display: flex; gap: 0.5rem; margin-bottom: 0.5rem; align-items: center;';
+            dateEntry.innerHTML = `
+                <select class="form-select hindu-specific-date-month" style="flex: 1;">
+                    <option value="">Month</option>
+                    <option value="Chaitra">Chaitra</option>
+                    <option value="Vaishakha">Vaishakha</option>
+                    <option value="Jyeshtha">Jyeshtha</option>
+                    <option value="Ashadha">Ashadha</option>
+                    <option value="Shravana">Shravana</option>
+                    <option value="Bhadrapada">Bhadrapada</option>
+                    <option value="Ashwin">Ashwin</option>
+                    <option value="Kartik">Kartik</option>
+                    <option value="Margashirsha">Margashirsha</option>
+                    <option value="Pausha">Pausha</option>
+                    <option value="Magha">Magha</option>
+                    <option value="Phalguna">Phalguna</option>
+                </select>
+                <input type="number" class="form-input hindu-specific-date-day" placeholder="Day (Tithi)" min="1" max="31" style="flex: 1;">
+                <button type="button" class="btn btn-danger" onclick="this.parentElement.remove()">Remove</button>
+            `;
+            datesList.appendChild(dateEntry);
+        });
+
+        function hideAllRecurringSchedulingOptions() {
+            document.getElementById('day-of-month-options').classList.add('hidden');
+            document.getElementById('hindu-day-of-month-options').classList.add('hidden');
+            document.getElementById('day-of-week-options').classList.add('hidden');
+            document.getElementById('specific-dates-options').classList.add('hidden');
+            document.getElementById('hindu-specific-dates-options').classList.add('hidden');
+        }
+
+        // Update scheduling pattern preview
+        function updateSchedulingPatternPreview() {
+            const donationType = document.querySelector('input[name="donation-type"]:checked').value;
+            if (donationType !== 'recurring') {
+                document.getElementById('scheduling-pattern-preview').classList.add('hidden');
+                return;
+            }
+
+            const frequency = document.getElementById('frequency').value;
+            const schedulingType = document.getElementById('scheduling-type').value;
+            const calendarSystem = document.getElementById('recurring-calendar').value;
+            const patternDescription = document.getElementById('pattern-description');
+            const schedulingPatternPreview = document.getElementById('scheduling-pattern-preview');
+            
+            let description = '';
+            
+            if (schedulingType === 'simple') {
+                const frequencyText = {
+                    'monthly': 'every month',
+                    'quarterly': 'every quarter',
+                    'yearly': 'every year'
+                };
+                description = `Donation will be processed ${frequencyText[frequency]} on the same date as today.`;
+            } else if (schedulingType === 'day_of_month') {
+                const selectedDays = Array.from(document.querySelectorAll('input[name="day-of-month"]:checked'))
+                    .map(cb => parseInt(cb.value))
+                    .sort((a, b) => a - b);
+                
+                if (selectedDays.length > 0) {
+                    const daysText = selectedDays.length === 1 
+                        ? `the ${selectedDays[0]}${getOrdinalSuffix(selectedDays[0])}`
+                        : `the ${selectedDays.slice(0, -1).map(d => d + getOrdinalSuffix(d)).join(', ')} and ${selectedDays[selectedDays.length - 1]}${getOrdinalSuffix(selectedDays[selectedDays.length - 1])}`;
+                    description = `Donation will be processed on ${daysText} of every month.`;
+                }
+            } else if (schedulingType === 'day_of_week') {
+                const selectedDays = Array.from(document.querySelectorAll('input[name="day-of-week"]:checked'))
+                    .map(cb => parseInt(cb.value))
+                    .sort((a, b) => a - b);
+                
+                if (selectedDays.length > 0) {
+                    const dayNames = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
+                    const daysText = selectedDays.length === 1
+                        ? dayNames[selectedDays[0] - 1]
+                        : selectedDays.slice(0, -1).map(d => dayNames[d - 1]).join(', ') + ' and ' + dayNames[selectedDays[selectedDays.length - 1] - 1];
+                    description = `Donation will be processed every ${daysText}.`;
+                }
+            } else if (schedulingType === 'specific_dates') {
+                const dateEntries = document.querySelectorAll('.specific-date-entry');
+                const specificDates = [];
+                
+                dateEntries.forEach(entry => {
+                    const month = entry.querySelector('.specific-date-month').value;
+                    const day = entry.querySelector('.specific-date-day').value;
+                    
+                    if (month && day) {
+                        specificDates.push({ month: parseInt(month), day: parseInt(day) });
+                    }
+                });
+                
+                if (specificDates.length > 0) {
+                    const monthNames = ['January', 'February', 'March', 'April', 'May', 'June', 
+                                       'July', 'August', 'September', 'October', 'November', 'December'];
+                    const datesText = specificDates.length === 1
+                        ? `${monthNames[specificDates[0].month - 1]} ${specificDates[0].day}${getOrdinalSuffix(specificDates[0].day)}`
+                        : specificDates.slice(0, -1).map(d => `${monthNames[d.month - 1]} ${d.day}${getOrdinalSuffix(d.day)}`).join(', ') 
+                          + ' and ' + `${monthNames[specificDates[specificDates.length - 1].month - 1]} ${specificDates[specificDates.length - 1].day}${getOrdinalSuffix(specificDates[specificDates.length - 1].day)}`;
+                    description = `Donation will be processed on ${datesText} every year.`;
+                }
+            }
+            
+            if (description) {
+                if (calendarSystem === 'hindu') {
+                    description += ' (Using Hindu calendar)';
+                }
+                patternDescription.textContent = description;
+                schedulingPatternPreview.classList.remove('hidden');
+                
+                // Show next dates preview (simplified - in production would call API)
+                updateNextDatesPreview();
+            } else {
+                schedulingPatternPreview.classList.add('hidden');
+            }
+        }
+
+        function getOrdinalSuffix(num) {
+            const j = num % 10;
+            const k = num % 100;
+            if (j === 1 && k !== 11) return 'st';
+            if (j === 2 && k !== 12) return 'nd';
+            if (j === 3 && k !== 13) return 'rd';
+            return 'th';
+        }
+
+        function updateNextDatesPreview() {
+            const schedulingType = document.getElementById('scheduling-type').value;
+            const nextDatesPreview = document.getElementById('next-dates-preview');
+            const nextDatesList = document.getElementById('next-dates-list');
+            
+            // For now, show a placeholder message
+            // In production, this would call the API to calculate actual next dates
+            nextDatesList.innerHTML = '<li style="color: var(--text-secondary);">Next payment dates will be calculated after setup</li>';
+            nextDatesPreview.style.display = 'block';
+        }
+
+        // Add event listeners to update preview
+        document.getElementById('frequency').addEventListener('change', updateSchedulingPatternPreview);
+        document.getElementById('scheduling-type').addEventListener('change', updateSchedulingPatternPreview);
+        document.getElementById('recurring-calendar').addEventListener('change', updateSchedulingPatternPreview);
+        
+        // Update preview when day selections change
+        document.querySelectorAll('input[name="day-of-month"]').forEach(cb => {
+            cb.addEventListener('change', updateSchedulingPatternPreview);
+        });
+        
+        document.querySelectorAll('input[name="day-of-week"]').forEach(cb => {
+            cb.addEventListener('change', updateSchedulingPatternPreview);
+        });
+
+        function updateDatePreview() {
+            const calendarSystem = document.getElementById('calendar-system').value;
+            const datePreview = document.getElementById('date-preview');
+            const datePreviewText = document.getElementById('date-preview-text');
+            
+            if (calendarSystem === 'gregorian') {
+                const scheduledDate = document.getElementById('scheduled-date').value;
+                if (scheduledDate) {
+                    const date = new Date(scheduledDate);
+                    datePreviewText.textContent = date.toLocaleDateString('en-US', { 
+                        weekday: 'long', 
+                        year: 'numeric', 
+                        month: 'long', 
+                        day: 'numeric' 
+                    });
+                    datePreview.classList.remove('hidden');
+                } else {
+                    datePreview.classList.add('hidden');
+                }
+            } else {
+                updateHinduDatePreview();
+            }
+        }
+
+        async function updateHinduDatePreview() {
+            const month = document.getElementById('hindu-month').value;
+            const day = document.getElementById('hindu-day').value;
+            const gregorianPreview = document.getElementById('gregorian-preview');
+            const gregorianDatePreview = document.getElementById('gregorian-date-preview');
+            const datePreview = document.getElementById('date-preview');
+            const datePreviewText = document.getElementById('date-preview-text');
+            
+            if (month && day) {
+                try {
+                    // Call API to convert Hindu date to Gregorian
+                    const response = await api.convertHinduToGregorian(month, parseInt(day));
+                    const gregorianDate = new Date(response.gregorian_date);
+                    
+                    gregorianDatePreview.textContent = gregorianDate.toLocaleDateString('en-US', { 
+                        year: 'numeric', 
+                        month: 'long', 
+                        day: 'numeric' 
+                    });
+                    gregorianPreview.style.display = 'block';
+                    
+                    datePreviewText.textContent = `${month} ${day} (${gregorianDate.toLocaleDateString('en-US', { 
+                        year: 'numeric', 
+                        month: 'long', 
+                        day: 'numeric' 
+                    })})`;
+                    datePreview.classList.remove('hidden');
+                } catch (error) {
+                    console.error('Failed to convert Hindu date:', error);
+                    gregorianPreview.style.display = 'none';
+                    datePreview.classList.add('hidden');
+                }
+            } else {
+                gregorianPreview.style.display = 'none';
+                datePreview.classList.add('hidden');
+            }
+        }
+
+        // Handle form submission
+        document.getElementById('donation-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+
+            if (!isAuthenticated()) {
+                showAlert('Please login to make a donation', 'warning');
+                window.location.href = '/login?redirect=' + encodeURIComponent(window.location.href);
+                return;
+            }
+
+            const submitBtn = e.target.querySelector('button[type="submit"]');
+            const hideLoading = showLoading(submitBtn);
+
+            try {
+                // Get current user info to get donor_id
+                let userInfo;
+                try {
+                    userInfo = await api.getCurrentUser();
+                } catch (authError) {
+                    // Token is invalid or expired, redirect to login
+                    showAlert('Your session has expired. Please login again.', 'warning');
+                    localStorage.removeItem('auth_token');
+                    if (typeof clearUserInfo === 'function') {
+                        clearUserInfo();
+                    }
+                    setTimeout(() => {
+                        window.location.href = '/login?redirect=' + encodeURIComponent(window.location.href);
+                    }, 1500);
+                    return;
+                }
+                
+                const donationType = document.querySelector('input[name="donation-type"]:checked').value;
+                const amount = parseFloat(document.getElementById('amount').value);
+                const message = document.getElementById('message').value;
+                const anonymous = document.getElementById('anonymous').checked;
+
+                if (donationType === 'recurring') {
+                    const frequency = document.getElementById('frequency').value;
+                    const schedulingType = document.getElementById('scheduling-type').value;
+                    const calendarSystem = document.getElementById('recurring-calendar').value;
+                    
+                    const data = {
+                        donor_id: userInfo.id,
+                        ngo_id: currentNGO.id,
+                        amount: amount,
+                        frequency: frequency,
+                        currency: 'INR',
+                        payment_method: 'upi_vpa',
+                        scheduling_type: schedulingType,
+                        calendar_system: calendarSystem,
+                        scheduling_config: {}
+                    };
+
+                    // Build scheduling config based on type and calendar
+                    if (schedulingType === 'day_of_month') {
+                        if (calendarSystem === 'hindu') {
+                            const day = parseInt(document.getElementById('recurring-hindu-day').value);
+                            
+                            if (!day || day < 1 || day > 31) {
+                                showAlert('Please enter a valid Hindu calendar day (1-31)', 'error');
+                                return;
+                            }
+                            
+                            // For recurring day_of_month, we don't specify a month - it recurs every month
+                            data.scheduling_config.hindu_dates = [{ day }];
+                        } else {
+                            const selectedDays = Array.from(document.querySelectorAll('input[name="day-of-month"]:checked'))
+                                .map(cb => parseInt(cb.value));
+                            
+                            if (selectedDays.length === 0) {
+                                showAlert('Please select at least one day of the month', 'error');
+                                return;
+                            }
+                            
+                            data.scheduling_config.days_of_month = selectedDays;
+                        }
+                    } else if (schedulingType === 'day_of_week') {
+                        const selectedDays = Array.from(document.querySelectorAll('input[name="day-of-week"]:checked'))
+                            .map(cb => parseInt(cb.value));
+                        
+                        if (selectedDays.length === 0) {
+                            showAlert('Please select at least one day of the week', 'error');
+                            return;
+                        }
+                        
+                        data.scheduling_config.days_of_week = selectedDays;
+                    } else if (schedulingType === 'specific_dates') {
+                        if (calendarSystem === 'hindu') {
+                            // Collect Hindu specific dates
+                            const dateEntries = document.querySelectorAll('.hindu-specific-date-entry');
+                            const hinduDates = [];
+                            
+                            dateEntries.forEach(entry => {
+                                const month = entry.querySelector('.hindu-specific-date-month').value;
+                                const day = entry.querySelector('.hindu-specific-date-day').value;
+                                
+                                if (month && day) {
+                                    hinduDates.push({
+                                        month: month,
+                                        day: parseInt(day)
+                                    });
+                                }
+                            });
+                            
+                            if (hinduDates.length === 0) {
+                                showAlert('Please add at least one Hindu calendar date', 'error');
+                                return;
+                            }
+                            
+                            data.scheduling_config.hindu_dates = hinduDates;
+                        } else {
+                            // Collect Gregorian specific dates
+                            const dateEntries = document.querySelectorAll('.specific-date-entry');
+                            const specificDates = [];
+                            
+                            dateEntries.forEach(entry => {
+                                const month = entry.querySelector('.specific-date-month').value;
+                                const day = entry.querySelector('.specific-date-day').value;
+                                
+                                if (month && day) {
+                                    specificDates.push({
+                                        month: parseInt(month),
+                                        day: parseInt(day)
+                                    });
+                                }
+                            });
+                            
+                            if (specificDates.length === 0) {
+                                showAlert('Please add at least one specific date', 'error');
+                                return;
+                            }
+                            
+                            data.scheduling_config.specific_dates = specificDates;
+                        }
+                    }
+
+                    // Add dasha remedy data if applicable
+                    const dashaRemedyData = getDashaRemedyData();
+                    if (dashaRemedyData) {
+                        Object.assign(data, dashaRemedyData);
+                    }
+
+                    const result = await api.createRecurringDonation(data);
+                    showAlert('Recurring donation set up successfully!', 'success');
+                    setTimeout(() => window.location.href = '/recurring', 2000);
+                } else {
+                    const paymentTiming = document.querySelector('input[name="payment-timing"]:checked').value;
+                    
+                    if (paymentTiming === 'scheduled') {
+                        // Handle scheduled donation
+                        const calendarSystem = document.getElementById('calendar-system').value;
+                        let scheduledDate;
+                        
+                        if (calendarSystem === 'gregorian') {
+                            scheduledDate = document.getElementById('scheduled-date').value;
+                            if (!scheduledDate) {
+                                showAlert('Please select a scheduled date', 'error');
+                                return;
+                            }
+                            
+                            // Validate future date
+                            const selectedDate = new Date(scheduledDate);
+                            const today = new Date();
+                            today.setHours(0, 0, 0, 0);
+                            
+                            if (selectedDate <= today) {
+                                showAlert('Scheduled date must be in the future', 'error');
+                                return;
+                            }
+                        } else {
+                            // Hindu calendar
+                            const hinduMonth = document.getElementById('hindu-month').value;
+                            const hinduDay = document.getElementById('hindu-day').value;
+                            
+                            if (!hinduMonth || !hinduDay) {
+                                showAlert('Please select a Hindu calendar date', 'error');
+                                return;
+                            }
+                            
+                            // Convert Hindu date to Gregorian
+                            try {
+                                const response = await api.convertHinduToGregorian(hinduMonth, parseInt(hinduDay));
+                                scheduledDate = response.gregorian_date;
+                            } catch (error) {
+                                showAlert('Invalid Hindu calendar date', 'error');
+                                return;
+                            }
+                        }
+                        
+                        const data = {
+                            donor_id: userInfo.id,
+                            ngo_id: currentNGO.id,
+                            amount: amount,
+                            currency: 'INR',
+                            payment_method: 'upi_vpa',
+                            scheduled_date: scheduledDate,
+                            calendar_system: calendarSystem
+                        };
+                        
+                        // Add dasha remedy data if applicable
+                        const dashaRemedyData = getDashaRemedyData();
+                        if (dashaRemedyData) {
+                            Object.assign(data, dashaRemedyData);
+                        }
+                        
+                        const result = await api.createScheduledDonation(data);
+                        showAlert('Donation scheduled successfully!', 'success');
+                        setTimeout(() => window.location.href = '/dashboard', 2000);
+                    } else {
+                        // Handle immediate donation
+                        const data = {
+                            donor_id: userInfo.id,
+                            ngo_id: currentNGO.id,
+                            amount: amount,
+                            currency: 'INR',
+                            payment_method: 'upi_vpa',  // Default payment method
+                            is_anonymous: anonymous
+                        };
+
+                        // Add dasha remedy data if applicable
+                        const dashaRemedyData = getDashaRemedyData();
+                        if (dashaRemedyData) {
+                            Object.assign(data, dashaRemedyData);
+                        }
+
+                        const result = await api.createDonation(data);
+                        
+                        // The API returns payment session data with donation_id
+                        if (result.donation_id) {
+                            // In production, redirect to payment gateway using result.payment_url
+                            showAlert('Redirecting to payment gateway...', 'success');
+                            
+                            // Simulate payment completion for demo
+                            setTimeout(() => {
+                                showAlert('Payment completed! Receipt will be sent to your email.', 'success');
+                                setTimeout(() => window.location.href = '/dashboard', 2000);
+                            }, 2000);
+                        } else {
+                            throw new Error('Invalid response from server');
+                        }
+                    }
+                }
+            } catch (error) {
+                console.error('Donation error:', error);
+                // Extract error message properly
+                let errorMessage = 'Unknown error';
+                if (error.message) {
+                    errorMessage = error.message;
+                } else if (typeof error === 'string') {
+                    errorMessage = error;
+                } else if (error.detail) {
+                    errorMessage = error.detail;
+                } else {
+                    errorMessage = JSON.stringify(error);
+                }
+                showAlert('Failed to process donation: ' + errorMessage, 'error');
+            } finally {
+                hideLoading();
+            }
+        });
+
+        // Handle manual input in amount field
+        document.getElementById('amount').addEventListener('input', function() {
+            // When user types manually, reset all preset buttons
+            const presetAmounts = [500, 1000, 2000, 5000];
+            const currentAmount = parseFloat(this.value);
+            
+            document.querySelectorAll('.amount-btn').forEach(btn => {
+                btn.classList.remove('btn-primary');
+                btn.classList.add('btn-outline');
+            });
+            
+            // If the amount matches a preset, highlight that button
+            if (presetAmounts.includes(currentAmount)) {
+                const matchingBtn = Array.from(document.querySelectorAll('.amount-btn')).find(
+                    btn => btn.textContent.includes(currentAmount.toString())
+                );
+                if (matchingBtn) {
+                    matchingBtn.classList.remove('btn-outline');
+                    matchingBtn.classList.add('btn-primary');
+                }
+            } else if (currentAmount >= 100) {
+                // If it's a custom amount, highlight the custom button
+                const customBtn = Array.from(document.querySelectorAll('.amount-btn')).find(
+                    btn => btn.textContent.includes('Custom')
+                );
+                if (customBtn) {
+                    customBtn.classList.remove('btn-outline');
+                    customBtn.classList.add('btn-primary');
+                }
+            }
+        });
+
+        // Load NGO on page load
+        loadNGO();
+    </script>
+</body>
+</html>
