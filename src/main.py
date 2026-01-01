@@ -1,8 +1,6 @@
 """Main FastAPI application entry point"""
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.staticfiles import StaticFiles
-from fastapi.responses import FileResponse
 from src.config import settings
 from src.database import init_db
 from src.redis_client import redis_client
@@ -69,13 +67,14 @@ app = FastAPI(
     }
 )
 
-# Configure CORS
+# Configure CORS - Updated for mobile app support
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=settings.allowed_origins_list,
-    allow_credentials=True,
+    allow_origins=["*"],  # Allow all origins for development - RESTRICT IN PRODUCTION
+    allow_credentials=False,  # Must be False when allow_origins is "*"
     allow_methods=["*"],
     allow_headers=["*"],
+    expose_headers=["*"],
 )
 
 # Register routers
@@ -95,149 +94,29 @@ app.include_router(calendar.router)
 app.include_router(vedic_astrology.router)
 app.include_router(vedic_astrology.dasha_router)
 
-# Mount static files
-static_dir = os.path.join(os.path.dirname(__file__), "static")
+# Static files removed - using mobile app frontend
+# Templates directory kept for potential email templates
 templates_dir = os.path.join(os.path.dirname(__file__), "templates")
 
-if os.path.exists(static_dir):
-    app.mount("/static", StaticFiles(directory=static_dir), name="static")
 
-
-# HTML routes for donor-facing UI
-@app.get("/", include_in_schema=False)
-async def serve_home():
-    """Serve home page"""
-    return FileResponse(os.path.join(templates_dir, "index.html"))
-
-
-@app.get("/register", include_in_schema=False)
-async def serve_register():
-    """Serve registration page"""
-    return FileResponse(os.path.join(templates_dir, "register.html"))
-
-
-@app.get("/login", include_in_schema=False)
-async def serve_login():
-    """Serve login page"""
-    return FileResponse(os.path.join(templates_dir, "login.html"))
-
-
-@app.get("/search", include_in_schema=False)
-async def serve_search():
-    """Serve NGO search page"""
-    return FileResponse(os.path.join(templates_dir, "search.html"))
-
-
-@app.get("/dashboard", include_in_schema=False)
-async def serve_dashboard():
-    """Serve donor dashboard"""
-    return FileResponse(os.path.join(templates_dir, "dashboard.html"))
-
-
-@app.get("/donate", include_in_schema=False)
-async def serve_donate():
-    """Serve donation page"""
-    return FileResponse(os.path.join(templates_dir, "donate.html"))
-
-
-@app.get("/recurring", include_in_schema=False)
-async def serve_recurring():
-    """Serve recurring donations page"""
-    return FileResponse(os.path.join(templates_dir, "recurring.html"))
-
-
-@app.get("/scheduled", include_in_schema=False)
-async def serve_scheduled():
-    """Serve scheduled donations page"""
-    return FileResponse(os.path.join(templates_dir, "scheduled.html"))
-
-
-@app.get("/receipts", include_in_schema=False)
-async def serve_receipts():
-    """Serve receipts page"""
-    return FileResponse(os.path.join(templates_dir, "receipts.html"))
-
-
-@app.get("/privacy", include_in_schema=False)
-async def serve_privacy():
-    """Serve privacy settings page"""
-    return FileResponse(os.path.join(templates_dir, "privacy.html"))
-
-
-@app.get("/birth-details", include_in_schema=False)
-async def serve_birth_details():
-    """Serve birth details form for Vedic astrology"""
-    return FileResponse(os.path.join(templates_dir, "birth-details.html"))
-
-
-@app.get("/dasha", include_in_schema=False)
-async def serve_dasha():
-    """Serve dasha periods display page"""
-    return FileResponse(os.path.join(templates_dir, "dasha.html"))
-
-
-@app.get("/recommendations", include_in_schema=False)
-async def serve_recommendations():
-    """Serve remedy recommendations page"""
-    return FileResponse(os.path.join(templates_dir, "recommendations.html"))
-
-
-# HTML routes for NGO-facing UI
-@app.get("/ngo-portal", include_in_schema=False)
-async def serve_ngo_home():
-    """Serve NGO home page"""
-    return FileResponse(os.path.join(templates_dir, "ngo", "index.html"))
-
-
-@app.get("/ngo-portal/register", include_in_schema=False)
-async def serve_ngo_register():
-    """Serve NGO registration page"""
-    return FileResponse(os.path.join(templates_dir, "ngo", "register.html"))
-
-
-@app.get("/ngo-portal/login", include_in_schema=False)
-async def serve_ngo_login():
-    """Serve NGO login page"""
-    return FileResponse(os.path.join(templates_dir, "ngo", "login.html"))
-
-
-@app.get("/ngo-portal/dashboard", include_in_schema=False)
-async def serve_ngo_dashboard():
-    """Serve NGO dashboard"""
-    return FileResponse(os.path.join(templates_dir, "ngo", "dashboard.html"))
-
-
-@app.get("/ngo-portal/campaigns", include_in_schema=False)
-async def serve_ngo_campaigns():
-    """Serve NGO campaigns page"""
-    return FileResponse(os.path.join(templates_dir, "ngo", "campaigns.html"))
-
-
-@app.get("/ngo-portal/analytics", include_in_schema=False)
-async def serve_ngo_analytics():
-    """Serve NGO analytics page"""
-    return FileResponse(os.path.join(templates_dir, "ngo", "analytics.html"))
-
-
-@app.get("/ngo-portal/documents", include_in_schema=False)
-async def serve_ngo_documents():
-    """Serve NGO documents page"""
-    return FileResponse(os.path.join(templates_dir, "ngo", "documents.html"))
-
-
-@app.get("/ngo-portal/profile", include_in_schema=False)
-async def serve_ngo_profile():
-    """Serve NGO profile page"""
-    return FileResponse(os.path.join(templates_dir, "ngo", "profile.html"))
-
-
+# API root endpoint
 @app.get("/api")
 async def api_root():
     """API root endpoint"""
     return {
         "message": "Welcome to NGO Donation Platform API",
         "version": settings.app_version,
-        "status": "running"
+        "status": "running",
+        "endpoints": {
+            "docs": "/docs",
+            "health": "/health",
+            "auth": "/auth",
+            "donors": "/donors",
+            "ngos": "/ngos",
+            "donations": "/donations",
+            "receipts": "/receipts",
+            "vedic_astrology": "/api/donors/me/birth-details"
+        }
     }
 
 

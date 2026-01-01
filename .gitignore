@@ -57,3 +57,7 @@ Thumbs.db
 
 # Alembic
 alembic/versions/*.pyc
+
+# Frontend Backup
+frontend_backup/
+frontend_backup_*.zip

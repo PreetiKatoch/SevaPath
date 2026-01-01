@@ -1,0 +1,9 @@
+{
+  "name": "ngo-donation-platform",
+  "version": "1.0.0",
+  "description": "NGO Donation Platform - Backend API",
+  "private": true,
+  "scripts": {
+    "start": "echo 'This is the backend directory. To run the mobile app, use: cd SevaPath && npm start'"
+  }
+}

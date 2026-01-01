@@ -71,8 +71,8 @@ services:
       REFRESH_TOKEN_EXPIRE_DAYS: ${REFRESH_TOKEN_EXPIRE_DAYS:-7}
       ENABLE_VEDIC_ASTROLOGY: ${ENABLE_VEDIC_ASTROLOGY:-True}
       
-      # CORS
-      ALLOWED_ORIGINS: ${ALLOWED_ORIGINS:-http://localhost:3000,http://localhost:8000}
+      # CORS - Allow all for mobile app development
+      ALLOWED_ORIGINS: ${ALLOWED_ORIGINS:-*}
       
       # JWT
       JWT_SECRET_KEY: ${JWT_SECRET_KEY}
@@ -103,24 +103,6 @@ services:
       timeout: 10s
       retries: 3
       start_period: 40s
-    networks:
-      - ngo-network
-    restart: unless-stopped
-
-  # Nginx (serves static files and reverse proxy)
-  nginx:
-    image: nginx:alpine
-    container_name: ngo-nginx
-    ports:
-      - "${NGINX_PORT:-8080}:80"
-      - "${NGINX_SSL_PORT:-8443}:443"
-    volumes:
-      - ./nginx.conf:/etc/nginx/nginx.conf:ro
-      - ./src/static:/usr/share/nginx/html/static:ro
-      - ./src/templates:/usr/share/nginx/html/templates:ro
-      - ./storage:/usr/share/nginx/html/storage:ro
-    depends_on:
-      - backend
     networks:
       - ngo-network
     restart: unless-stopped

@@ -1,6 +1,12 @@
 # Technology Stack & Framework Documentation
 
-## Framework: **FastAPI** 🚀
+## Architecture Overview
+
+This is a **mobile-first application** with:
+- **Frontend**: React Native/Expo mobile app (SevaPath)
+- **Backend**: FastAPI API-only server
+
+## Backend Framework: **FastAPI** 🚀
 
 Your backend is built with **FastAPI**, a modern, high-performance Python web framework.
 
@@ -36,6 +42,35 @@ FastAPI is **NOT Django**. It's a newer, faster alternative with these advantage
 ---
 
 ## Complete Tech Stack
+
+### Frontend (Mobile App)
+
+```json
+{
+  "name": "SevaPath",
+  "framework": "React Native",
+  "platform": "Expo ~54.0.30",
+  "language": "TypeScript ~5.9.2",
+  "ui": "React Native Paper ^5.14.5",
+  "navigation": "Expo Router",
+  "storage": "AsyncStorage",
+  "http": "fetch API"
+}
+```
+
+**SevaPath Features:**
+- Cross-platform (iOS, Android, Web)
+- TypeScript for type safety
+- Material Design UI (React Native Paper)
+- File-based routing (Expo Router)
+- Secure token storage (AsyncStorage)
+- API service layer with error handling
+
+**Key Files:**
+- `SevaPath/constants/api.ts` - API endpoint configuration
+- `SevaPath/services/api.service.ts` - API service with 30+ methods
+- `SevaPath/app/` - All app screens
+- `SevaPath/components/` - Reusable components
 
 ### Backend Framework & Server
 
@@ -201,6 +236,7 @@ pillow==11.0.0                # Image processing
 ### Directory Structure
 
 ```
+# Backend (API-only)
 src/
 ├── main.py                 # FastAPI app initialization
 ├── config.py               # Settings (Pydantic)
@@ -211,6 +247,8 @@ src/
 │   ├── auth.py
 │   ├── donor.py
 │   ├── donation.py
+│   ├── ngo.py
+│   ├── vedic_astrology.py
 │   └── ...
 │
 ├── services/               # Business logic layer
@@ -232,18 +270,32 @@ src/
 ├── middleware/             # Custom middleware
 │   └── auth.py
 │
-├── utils/                  # Utility functions
-│   ├── encryption.py
-│   ├── validation.py
+└── utils/                  # Utility functions
+    ├── encryption.py
+    ├── validation.py
+    └── ...
+
+# Frontend (Mobile App)
+SevaPath/
+├── app/                    # App screens (Expo Router)
+│   ├── SignInContent.tsx   # Authentication
+│   ├── ngos.tsx            # NGO list
+│   ├── donate.tsx          # Donation flow
+│   ├── AstroSeva.tsx       # Vedic astrology
+│   └── (tabs)/             # Tab navigation
+│       ├── history.tsx     # Donation history
+│       └── profile.tsx     # User profile
+│
+├── components/             # Reusable components
 │   └── ...
 │
-├── static/                 # Static files (CSS, JS)
-│   ├── css/
-│   └── js/
+├── constants/              # Configuration
+│   └── api.ts              # API endpoints
 │
-└── templates/              # HTML templates
-    ├── index.html
-    ├── donate.html
+├── services/               # API service layer
+│   └── api.service.ts      # API methods
+│
+└── assets/                 # Images, fonts
     └── ...
 ```
 

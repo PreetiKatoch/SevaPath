@@ -742,8 +742,10 @@ class DonationService:
         Returns:
             Dictionary with donations list and total count
         """
-        # Build query
-        query = db.query(Donation).filter(Donation.donor_id == donor_id)
+        from sqlalchemy.orm import joinedload
+        
+        # Build query with eager loading of NGO relationship
+        query = db.query(Donation).options(joinedload(Donation.ngo)).filter(Donation.donor_id == donor_id)
         
         # Apply filters
         if ngo_id:

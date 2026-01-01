@@ -121,6 +121,79 @@ def download_receipt(
     )
 
 
+@router.get("/donation/{donation_id}/download")
+def download_receipt_by_donation(
+    donation_id: str,
+    db: Session = Depends(get_db),
+    current_user: Donor = Depends(get_current_user)
+):
+    """
+    Download receipt PDF by donation ID
+    Generates receipt if it doesn't exist yet
+    Requirement 6.4: Receipt PDF format
+    """
+    from src.models.donation import Donation, DonationStatus
+    
+    # Get donation
+    donation = db.query(Donation).filter(Donation.id == donation_id).first()
+    
+    if not donation:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail=f"Donation {donation_id} not found"
+        )
+    
+    # Check authorization
+    if donation.donor_id != current_user.user_id:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Not authorized to access this donation"
+        )
+    
+    # Check if donation is completed
+    if donation.status != DonationStatus.COMPLETED:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail=f"Cannot generate receipt for donation with status {donation.status}"
+        )
+    
+    service = ReceiptService(db)
+    
+    # Get or generate receipt
+    if donation.receipt_id:
+        receipt = service.get_receipt(donation.receipt_id)
+    else:
+        # Generate receipt if it doesn't exist
+        try:
+            receipt = service.generate_receipt(
+                transaction_id=donation.transaction_id,
+                language="en"
+            )
+        except Exception as e:
+            raise HTTPException(
+                status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+                detail=f"Failed to generate receipt: {str(e)}"
+            )
+    
+    if not receipt:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Receipt not found"
+        )
+    
+    if not receipt.receipt_file_path or not os.path.exists(receipt.receipt_file_path):
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Receipt PDF file not found"
+        )
+    
+    return FileResponse(
+        path=receipt.receipt_file_path,
+        media_type="application/pdf",
+        filename=f"receipt_{receipt.transaction_id}.pdf"
+    )
+
+
 @router.get("", response_model=List[ReceiptResponse])
 def get_receipts(
     ngo_id: Optional[str] = None,

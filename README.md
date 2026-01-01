@@ -14,7 +14,8 @@ A secure, transparent platform for charitable donations to verified NGOs with fr
 
 ## Tech Stack
 
-- **Backend**: FastAPI (Python 3.11+)
+- **Frontend**: React Native/Expo (SevaPath mobile app)
+- **Backend**: FastAPI (Python 3.13+)
 - **Database**: PostgreSQL with SQLAlchemy ORM
 - **Cache**: Redis
 - **Testing**: pytest, Hypothesis (property-based testing)
@@ -171,35 +172,33 @@ Once the server is running, visit:
 Proprietary - All rights reserved
 
 
-## Web Interfaces
+## Mobile App (SevaPath)
 
-### Donor Portal
-**URL:** http://localhost:8000
+### React Native/Expo Mobile Application
 
-Features:
-- Donor registration and login
+The platform uses a React Native mobile app (SevaPath) that connects to the FastAPI backend.
+
+**Features:**
+- Donor registration and authentication
 - NGO search and filtering
 - Donation flow with payment integration
-- Donor dashboard with transaction history
-- Receipt download
-- Recurring donation management
+- Donation history and receipts
+- User profile management
+- Vedic astrology features (Dasha periods, recommendations)
 - Privacy settings
 
-### NGO Portal
-**URL:** http://localhost:8000/ngo
-
-Features:
-- NGO registration and verification
-- NGO dashboard with analytics
-- Campaign management
-- Document upload (compliance certificates)
-- Donation analytics and reports
-- API integration management
-
-**Test NGO Registration:**
+**Start SevaPath:**
 ```bash
-python test_ngo_registration.py
+cd SevaPath
+npm install
+npm start
 ```
+
+**Backend API:**
+- API-only backend (no HTML templates)
+- RESTful endpoints for all features
+- JWT authentication
+- Automatic API documentation at http://localhost:8000/docs
 
 ## API Documentation
 
@@ -274,13 +273,13 @@ python verify_donor.py <donor_name>
 │   ├── schemas/          # Pydantic schemas
 │   ├── services/         # Business logic
 │   ├── middleware/       # Authentication, logging
-│   ├── utils/            # Utilities (encryption, OTP, storage)
-│   ├── static/           # Static files (CSS, JS)
-│   │   ├── css/          # Stylesheets
-│   │   └── js/           # JavaScript files
-│   └── templates/        # HTML templates
-│       ├── *.html        # Donor portal pages
-│       └── ngo/          # NGO portal pages
+│   └── utils/            # Utilities (encryption, OTP, storage)
+├── SevaPath/             # React Native mobile app
+│   ├── app/              # App screens and navigation
+│   ├── components/       # Reusable components
+│   ├── constants/        # API configuration
+│   ├── services/         # API service layer
+│   └── assets/           # Images, fonts
 ├── tests/                # Test files
 ├── alembic/              # Database migrations
 └── docs/                 # Additional documentation

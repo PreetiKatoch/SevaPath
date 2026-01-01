@@ -373,12 +373,25 @@ class RecurringDonationUpdateRequest(BaseModel):
         return v
 
 
+class NGOSummary(BaseModel):
+    """Simplified NGO information for donation responses"""
+    id: str = Field(..., description="NGO ID")
+    name: str = Field(..., description="NGO name")
+    causes: List[str] = Field(..., description="NGO causes")
+    city: str = Field(..., description="NGO city")
+    state: str = Field(..., description="NGO state")
+    
+    class Config:
+        from_attributes = True
+
+
 class DonationResponse(BaseModel):
     """Response containing donation details"""
     id: str = Field(..., description="Donation ID")
     transaction_id: str = Field(..., description="Transaction ID")
     donor_id: str = Field(..., description="Donor ID")
     ngo_id: str = Field(..., description="NGO ID")
+    ngo: Optional[NGOSummary] = Field(None, description="NGO details")
     campaign_id: Optional[str] = Field(None, description="Campaign ID")
     amount: float = Field(..., description="Donation amount")
     currency: str = Field(..., description="Currency code")
@@ -396,6 +409,10 @@ class DonationResponse(BaseModel):
     dasha_planet: Optional[str] = Field(None, description="Planet this donation is for")
     is_dasha_remedy: bool = Field(default=False, description="Whether this is a dasha remedy donation")
     remedy_item_name: Optional[str] = Field(None, description="Name of remedy item if applicable")
+    
+    # Mahadasha and Antardasha fields for backward compatibility
+    mahadasha_planet: Optional[str] = Field(None, description="Mahadasha planet (alias for dasha_planet)")
+    antardasha_planet: Optional[str] = Field(None, description="Antardasha planet")
     
     class Config:
         from_attributes = True
