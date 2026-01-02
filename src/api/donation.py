@@ -69,6 +69,7 @@ def create_one_time_donation(
             payment_method=request.payment_method,
             campaign_id=request.campaign_id,
             is_anonymous=request.is_anonymous,
+            recurring_donation_id=request.recurring_donation_id,
             dasha_planet=request.dasha_planet,
             is_dasha_remedy=request.is_dasha_remedy,
             remedy_item_name=request.remedy_item_name
@@ -408,8 +409,68 @@ def get_donation_history(
             offset=offset
         )
         
+        # Manually construct donation responses to ensure NGO data is included
+        donation_responses = []
+        for d in result["donations"]:
+            # Debug: Log NGO data
+            logger.info(f"Processing donation {d.id}, NGO: {d.ngo}, NGO ID: {d.ngo_id}")
+            if d.ngo:
+                logger.info(f"NGO name: {d.ngo.name}, causes: {d.ngo.causes}")
+            else:
+                logger.warning(f"Donation {d.id} has no NGO object!")
+            
+            # Convert donation to dict
+            donation_dict = {
+                "id": d.id,
+                "transaction_id": d.transaction_id,
+                "donor_id": d.donor_id,
+                "ngo_id": d.ngo_id,
+                "campaign_id": d.campaign_id,
+                "amount": d.amount,
+                "currency": d.currency,
+                "payment_method": d.payment_method,
+                "payment_gateway": d.payment_gateway,
+                "status": d.status,
+                "is_recurring": d.is_recurring,
+                "is_anonymous": d.is_anonymous,
+                "receipt_id": d.receipt_id,
+                "completed_at": d.completed_at,
+                "created_at": d.created_at,
+                "updated_at": d.updated_at,
+                "dasha_planet": d.dasha_planet,
+                "is_dasha_remedy": d.is_dasha_remedy,
+                "remedy_item_name": d.remedy_item_name,
+                "mahadasha_planet": d.dasha_planet,  # Alias for backward compatibility
+                "antardasha_planet": None,
+                "recurring_donation_id": d.recurring_donation_id,
+                "next_payment_date": None,
+            }
+            
+            # Add NGO data if available
+            if d.ngo:
+                donation_dict["ngo"] = {
+                    "id": d.ngo.id,
+                    "name": d.ngo.name,
+                    "causes": d.ngo.causes,
+                    "city": d.ngo.city,
+                    "state": d.ngo.state,
+                }
+                logger.info(f"Added NGO data to response: {donation_dict['ngo']}")
+            else:
+                donation_dict["ngo"] = None
+                logger.warning(f"No NGO data for donation {d.id}")
+            
+            # Add recurring donation data if available
+            if d.recurring_donation:
+                donation_dict["next_payment_date"] = d.recurring_donation.next_payment_date
+                logger.info(f"Added recurring donation data: next_payment_date={d.recurring_donation.next_payment_date}")
+            
+            donation_responses.append(DonationResponse(**donation_dict))
+        
+        logger.info(f"Returning {len(donation_responses)} donations with NGO data")
+        
         return DonationHistoryResponse(
-            donations=[DonationResponse.model_validate(d) for d in result["donations"]],
+            donations=donation_responses,
             total_count=result["total_count"],
             limit=result["limit"],
             offset=result["offset"]

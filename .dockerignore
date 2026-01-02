@@ -100,7 +100,7 @@ fix_*.py
 # force_*.py - ALLOW force_verify_donor.py for testing
 find_*.py
 install_*.py
-manage_*.py
+# manage_*.py -Allow  manage_ngo_status.py
 optimize_*.py
 quick_*.py
 # seed_*.py - ALLOW seed scripts for initial data
@@ -112,7 +112,7 @@ quick_*.py
 !scripts/*.sh
 
 # Database dumps
-database_dumps/
+#database_dumps/
 *.json
 
 # Alembic (keep structure but not local data)

@@ -21,6 +21,7 @@ class OneTimeDonationRequest(BaseModel):
     payment_method: PaymentMethod = Field(..., description="Payment method")
     campaign_id: Optional[str] = Field(None, description="Campaign ID if donating to a campaign")
     is_anonymous: bool = Field(default=False, description="Whether donation is anonymous")
+    recurring_donation_id: Optional[str] = Field(None, description="Recurring donation ID if this is part of a recurring series")
     
     # Vedic Astrology fields (Requirements: 5.1, 11.5)
     dasha_planet: Optional[str] = Field(None, description="Planet this donation is for (if dasha remedy)")
@@ -405,6 +406,10 @@ class DonationResponse(BaseModel):
     created_at: datetime = Field(..., description="Creation timestamp")
     updated_at: datetime = Field(..., description="Last update timestamp")
     
+    # Recurring donation fields
+    recurring_donation_id: Optional[str] = Field(None, description="Recurring donation ID if this is a recurring donation")
+    next_payment_date: Optional[date] = Field(None, description="Next payment date for recurring donations")
+    
     # Vedic Astrology fields (Requirements: 5.1, 5.2)
     dasha_planet: Optional[str] = Field(None, description="Planet this donation is for")
     is_dasha_remedy: bool = Field(default=False, description="Whether this is a dasha remedy donation")
@@ -416,6 +421,8 @@ class DonationResponse(BaseModel):
     
     class Config:
         from_attributes = True
+        # Ensure None values are included in JSON output
+        exclude_none = False
 
 
 class RecurringDonationResponse(BaseModel):

@@ -1,5 +1,96 @@
 # NGO UI Implementation Summary
 
+## Latest NGO API Endpoints
+
+### Authentication
+- **POST** `/auth/ngo/login` - NGO login with phone_number and password
+- **POST** `/auth/logout` - Logout (requires authentication)
+
+### NGO Management
+- **POST** `/ngo/register` - Register new NGO
+  - Required fields: name, registration_number, pan, email, phone_number, password, address, city, state, causes, bank_account
+  - bank_account requires: account_number, ifsc_code, account_holder_name, bank_name, branch_name
+  
+- **GET** `/ngo/me` - Get current NGO profile (requires authentication)
+- **PUT** `/ngo/me` - Update NGO profile (requires authentication)
+- **GET** `/ngo/{ngo_id}` - Get specific NGO details
+
+### Donations
+- **GET** `/api/donations/ngo/me` - Get donations received by NGO (requires authentication)
+- **GET** `/api/donations/{donation_id}` - Get specific donation details
+
+### Campaigns
+- **GET** `/api/campaigns/ngo/me` - Get NGO's campaigns (requires authentication)
+- **POST** `/api/campaigns` - Create new campaign (requires authentication)
+- **PUT** `/api/campaigns/{campaign_id}` - Update campaign (requires authentication)
+
+### Analytics
+- **GET** `/api/analytics/ngo/me` - Get NGO analytics (requires authentication)
+
+## Web-Based NGO Portal
+
+A separate web interface for NGO management accessible at `http://localhost:8081/ngo-portal/` or via a separate port.
+
+### Features
+- NGO Registration with bank account details
+- NGO Login/Logout
+- Dashboard showing:
+  - Total donations received
+  - Total amount
+  - Active campaigns
+  - NGO verification status
+  - Recent donations list
+  - Profile information
+
+### Setup
+The NGO portal is located in the `ngo-portal/` directory and can be served separately:
+
+```bash
+# Option 1: Python HTTP Server
+cd ngo-portal
+python -m http.server 8082
+
+# Option 2: Node.js HTTP Server
+cd ngo-portal
+npx http-server -p 8082
+```
+
+Access at: `http://localhost:8082`
+
+### Architecture
+- **Donor App**: React Native (Expo) on port 8081 - Mobile-first UI for donors
+- **NGO Portal**: Static HTML/CSS/JS on port 8082 - Web-based admin interface for NGOs
+- **Backend API**: FastAPI on port 8000 - Shared by both frontends
+- **No Conflicts**: Both frontends can run simultaneously
+
+### Files
+- `ngo-portal/index.html` - Login page
+- `ngo-portal/register.html` - Registration page
+- `ngo-portal/dashboard.html` - Dashboard
+- `ngo-portal/styles.css` - Styling
+- `ngo-portal/auth.js` - Authentication logic
+- `ngo-portal/dashboard.js` - Dashboard logic
+
+## Implementation Status
+
+✅ NGO Registration endpoint with bank account validation
+✅ NGO Login endpoint
+✅ NGO Profile endpoint
+✅ NGO Donations endpoint
+✅ NGO Campaigns endpoint
+✅ Web-based NGO portal (separate from donor app)
+✅ Dashboard with statistics and recent donations
+✅ Profile management
+
+## Next Steps
+
+- Add campaign creation/management UI
+- Add analytics visualization
+- Add receipt generation for NGOs
+- Add webhook configuration UI
+
+# NGO UI Implementation Summary
+
 ## Overview
 Complete NGO-facing web interface for the NGO Donation Platform, allowing NGOs to register, manage campaigns, view analytics, and handle documents.
 

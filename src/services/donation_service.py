@@ -35,6 +35,7 @@ class DonationService:
         payment_method: PaymentMethod,
         campaign_id: Optional[str] = None,
         is_anonymous: bool = False,
+        recurring_donation_id: Optional[str] = None,
         dasha_planet: Optional[str] = None,
         is_dasha_remedy: bool = False,
         remedy_item_name: Optional[str] = None
@@ -115,6 +116,9 @@ class DonationService:
         
         # Initiate payment through payment service
         try:
+            # 🔍 DEBUG: Log parameters being passed to payment service
+            logger.info(f"🔍 Calling PaymentService.initiate_payment with recurring_donation_id={recurring_donation_id}")
+            
             session_data = PaymentService.initiate_payment(
                 db=db,
                 donor_id=donor_id,
@@ -123,7 +127,8 @@ class DonationService:
                 currency=currency,
                 payment_method=payment_method,
                 campaign_id=campaign_id,
-                is_recurring=False
+                is_recurring=False,
+                recurring_donation_id=recurring_donation_id  # 🔗 Link to recurring setup
             )
             
             # Update donation with additional flags
@@ -744,8 +749,11 @@ class DonationService:
         """
         from sqlalchemy.orm import joinedload
         
-        # Build query with eager loading of NGO relationship
-        query = db.query(Donation).options(joinedload(Donation.ngo)).filter(Donation.donor_id == donor_id)
+        # Build query with eager loading of NGO and RecurringDonation relationships
+        query = db.query(Donation).options(
+            joinedload(Donation.ngo),
+            joinedload(Donation.recurring_donation)
+        ).filter(Donation.donor_id == donor_id)
         
         # Apply filters
         if ngo_id:
@@ -784,6 +792,12 @@ class DonationService:
         
         # Apply ordering, limit, and offset
         donations = query.order_by(desc(Donation.created_at)).limit(limit).offset(offset).all()
+        
+        # Explicitly access NGO relationship to ensure it's loaded before session closes
+        for donation in donations:
+            if donation.ngo:
+                # Access NGO attributes to trigger loading
+                _ = donation.ngo.name
         
         logger.info(f"Retrieved {len(donations)} donations for donor {donor_id}")
         

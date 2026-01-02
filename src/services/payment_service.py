@@ -111,6 +111,7 @@ class PaymentService:
         campaign_id: Optional[str] = None,
         is_recurring: bool = False,
         recurring_frequency: Optional[str] = None,
+        recurring_donation_id: Optional[str] = None,
         idempotency_key: Optional[str] = None
     ) -> Dict[str, Any]:
         """
@@ -118,6 +119,9 @@ class PaymentService:
         
         Requirements: 13.1, 13.2, 13.3
         """
+        # 🔍 DEBUG: Log recurring_donation_id parameter
+        logger.info(f"🔍 initiate_payment called with recurring_donation_id={recurring_donation_id}, is_recurring={is_recurring}")
+        
         # Validate donor exists
         donor = db.query(Donor).filter(Donor.id == donor_id).first()
         if not donor:
@@ -179,18 +183,22 @@ class PaymentService:
             donor_id=donor_id,
             ngo_id=ngo_id,
             campaign_id=campaign_id,
+            recurring_donation_id=recurring_donation_id,  # 🔗 Link to recurring setup
             amount=amount,
             currency=currency,
             payment_method=payment_method,
             payment_gateway="razorpay",
             status=DonationStatus.PENDING,
-            is_recurring=is_recurring,
+            is_recurring=bool(recurring_donation_id) if recurring_donation_id else is_recurring,  # 🔗 Auto-set if linked
             payment_metadata={
                 "idempotency_key": idempotency_key,
                 "initiated_at": datetime.utcnow().isoformat(),
                 "gateway_order_id": gateway_order["id"]
             }
         )
+        
+        # 🔍 DEBUG: Log donation object before saving
+        logger.info(f"🔍 Created donation object: id={donation_id}, recurring_donation_id={donation.recurring_donation_id}, is_recurring={donation.is_recurring}")
         
         try:
             db.add(donation)

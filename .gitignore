@@ -42,6 +42,8 @@ ENV/
 .coverage
 htmlcov/
 .hypothesis/
+*.md
+*.pdf
 
 # Database
 *.db
