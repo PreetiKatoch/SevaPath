@@ -44,6 +44,9 @@ services:
       dockerfile: Dockerfile
     container_name: ngo-backend
     environment:
+      # Python Path - Fix import errors
+      PYTHONPATH: /app
+      
       # Database
       DATABASE_URL: postgresql://${DATABASE_USER:-postgres}:${DATABASE_PASSWORD:-postgres}@postgres:5432/${DATABASE_NAME:-ngo_donation}
       DATABASE_HOST: postgres

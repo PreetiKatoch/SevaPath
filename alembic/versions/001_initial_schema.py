@@ -19,6 +19,86 @@ depends_on = None
 def upgrade() -> None:
     """Create all tables for the NGO donation platform"""
     
+    # Create ENUM types if they don't exist
+    # This makes migrations idempotent and prevents "already exists" errors
+    op.execute("""
+        DO $$ BEGIN
+            CREATE TYPE languageenum AS ENUM ('en', 'hi', 'ta', 'te', 'bn', 'mr', 'gu', 'kn', 'ml', 'pa');
+        EXCEPTION
+            WHEN duplicate_object THEN null;
+        END $$;
+    """)
+    
+    op.execute("""
+        DO $$ BEGIN
+            CREATE TYPE ngostatus AS ENUM ('pending', 'approved', 'rejected', 'suspended');
+        EXCEPTION
+            WHEN duplicate_object THEN null;
+        END $$;
+    """)
+    
+    op.execute("""
+        DO $$ BEGIN
+            CREATE TYPE campaignstatus AS ENUM ('active', 'completed', 'cancelled');
+        EXCEPTION
+            WHEN duplicate_object THEN null;
+        END $$;
+    """)
+    
+    op.execute("""
+        DO $$ BEGIN
+            CREATE TYPE recurringfrequency AS ENUM ('monthly', 'quarterly', 'yearly');
+        EXCEPTION
+            WHEN duplicate_object THEN null;
+        END $$;
+    """)
+    
+    op.execute("""
+        DO $$ BEGIN
+            CREATE TYPE recurringstatus AS ENUM ('active', 'paused', 'cancelled', 'failed');
+        EXCEPTION
+            WHEN duplicate_object THEN null;
+        END $$;
+    """)
+    
+    op.execute("""
+        DO $$ BEGIN
+            CREATE TYPE paymentmethod AS ENUM ('google_pay', 'paytm', 'amazon_pay', 'upi_vpa', 'credit_card', 'debit_card', 'net_banking');
+        EXCEPTION
+            WHEN duplicate_object THEN null;
+        END $$;
+    """)
+    
+    op.execute("""
+        DO $$ BEGIN
+            CREATE TYPE donationstatus AS ENUM ('pending', 'processing', 'completed', 'failed', 'refunded', 'cancelled');
+        EXCEPTION
+            WHEN duplicate_object THEN null;
+        END $$;
+    """)
+    
+    op.execute("""
+        DO $$ BEGIN
+            CREATE TYPE actiontype AS ENUM (
+                'verification_lookup', 'consent_capture', 'receipt_issuance', 'data_access',
+                'payment_processed', 'ngo_approved', 'ngo_rejected', 'exception_created',
+                'exception_resolved', 'donor_registered', 'donor_login', 'donor_logout',
+                'password_reset', 'privacy_settings_updated', 'campaign_created', 'campaign_updated',
+                'fraud_alert_generated', 'dispute_created', 'dispute_resolved'
+            );
+        EXCEPTION
+            WHEN duplicate_object THEN null;
+        END $$;
+    """)
+    
+    op.execute("""
+        DO $$ BEGIN
+            CREATE TYPE userrole AS ENUM ('donor', 'ngo_admin', 'compliance_officer', 'system_admin', 'system');
+        EXCEPTION
+            WHEN duplicate_object THEN null;
+        END $$;
+    """)
+    
     # Create donors table
     op.create_table(
         'donors',

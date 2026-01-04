@@ -4,6 +4,9 @@ FROM python:3.11-slim as backend-base
 # Set working directory
 WORKDIR /app
 
+# Set Python path to fix import errors
+ENV PYTHONPATH=/app
+
 # Install system dependencies
 RUN apt-get update && apt-get install -y \
     gcc \
