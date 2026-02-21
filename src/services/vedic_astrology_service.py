@@ -22,6 +22,7 @@ except ImportError:
     logger.warning("jyotishganit library not available - using mock implementation")
 
 from src.schemas.vedic_astrology import DashaPeriod, DashaPeriods
+from src.utils.trace_logging import trace_execution, log_db_operation
 
 logger = logging.getLogger(__name__)
 
@@ -75,7 +76,7 @@ class VedicAstrologyService:
         logger.error(error_msg)
         return VedicAstrologyError(error_msg)
 
-    
+    @trace_execution
     def calculate_dasha_periods(
         self,
         date_of_birth: date,
@@ -328,7 +329,7 @@ class VedicAstrologyService:
         
         raise ValueError(f"Unsupported date type: {type(date_value)}")
 
-    
+    @trace_execution
     def validate_birth_details(
         self,
         date_of_birth: date,
@@ -407,7 +408,7 @@ class VedicAstrologyService:
         
         return result
 
-    
+    @trace_execution
     def get_all_dasha_periods(
         self,
         date_of_birth: date,

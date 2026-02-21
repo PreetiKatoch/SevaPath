@@ -20,6 +20,7 @@ from src.models.donor import Donor
 from src.services.vedic_astrology_service import VedicAstrologyService, VedicAstrologyError
 from src.schemas.vedic_astrology import BirthDetailsRequest, DashaPeriods
 from src.config import settings
+from src.utils.trace_logging import trace_execution, log_db_operation
 
 logger = logging.getLogger(__name__)
 
@@ -91,6 +92,7 @@ class DashaCalculationService:
             logger.error(f"Unexpected error during geocoding: {str(e)}")
             return None, None
     
+    @trace_execution
     def update_donor_birth_details(
         self,
         donor_id: str,
@@ -144,6 +146,7 @@ class DashaCalculationService:
         # Update donor with encrypted birth details
         # The Donor model properties handle encryption automatically
         donor.date_of_birth = birth_details.date_of_birth
+        log_db_operation('UPDATE', 'donors', donor.id, {'birth_details_updated': True})
         donor.time_of_birth = birth_details.time_of_birth
         donor.place_of_birth = birth_details.place_of_birth
         donor.birth_latitude = latitude
@@ -183,7 +186,7 @@ class DashaCalculationService:
         
         return donor
 
-    
+    @trace_execution
     def calculate_and_store_dasha(self, donor_id: str) -> DashaPeriods:
         """
         Calculate and store dasha periods for a donor.
@@ -237,6 +240,7 @@ class DashaCalculationService:
         
         # Store Mahadasha and Antardasha in donors table
         donor.current_mahadasha = dasha_periods.mahadasha.planet
+        log_db_operation('UPDATE', 'donors', donor.id, {'dasha_calculated': True})
         donor.mahadasha_start_date = dasha_periods.mahadasha.start_date
         donor.mahadasha_end_date = dasha_periods.mahadasha.end_date
         
@@ -333,7 +337,7 @@ class DashaCalculationService:
         # Dasha is current
         return False
 
-    
+    @trace_execution
     def get_donor_dasha(
         self,
         donor_id: str,

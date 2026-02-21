@@ -9,7 +9,8 @@ class Settings(BaseSettings):
     model_config = SettingsConfigDict(
         env_file=".env",
         env_file_encoding="utf-8",
-        case_sensitive=False
+        case_sensitive=False,
+        extra="ignore"  # Ignore extra fields in .env file
     )
     
     # Application
@@ -41,9 +42,14 @@ class Settings(BaseSettings):
         """Parse allowed origins from comma-separated string"""
         return [origin.strip() for origin in self.allowed_origins.split(",")]
     
-    # Payment Gateway
+    # Payment Gateway (Legacy - kept for backward compatibility)
     payment_gateway_api_key: str = ""
     payment_gateway_secret: str = ""
+    
+    # Razorpay Configuration
+    razorpay_key_id: str = ""
+    razorpay_key_secret: str = ""
+    razorpay_webhook_secret: str = ""
     
     # SMS/OTP
     sms_api_key: str = ""

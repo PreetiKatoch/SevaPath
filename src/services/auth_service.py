@@ -16,6 +16,7 @@ from src.utils.auth import (
 from src.utils.otp import otp_manager
 from src.utils.session import session_manager
 from src.config import settings
+from src.utils.trace_logging import trace_execution, log_db_operation
 from datetime import timedelta
 import uuid
 import logging
@@ -27,6 +28,7 @@ class AuthService:
     """Service for authentication operations"""
     
     @staticmethod
+    @trace_execution
     def authenticate_donor(db: Session, phone_number: str, password: str) -> Optional[Donor]:
         """Authenticate a donor by phone number and password
         
@@ -68,6 +70,7 @@ class AuthService:
         return donor
     
     @staticmethod
+    @trace_execution
     def authenticate_ngo(db: Session, phone_number: str, password: str) -> Optional[NGO]:
         """Authenticate an NGO by phone number and password
         
@@ -111,6 +114,7 @@ class AuthService:
         return ngo
     
     @staticmethod
+    @trace_execution
     def create_tokens_and_session(
         db: Session,
         user_id: str,
@@ -170,6 +174,7 @@ class AuthService:
         return access_token, refresh_token, session_id
     
     @staticmethod
+    @trace_execution
     def refresh_access_token(db: Session, refresh_token: str) -> Optional[str]:
         """Refresh access token using refresh token
         
@@ -207,6 +212,7 @@ class AuthService:
         return access_token
     
     @staticmethod
+    @trace_execution
     def logout(db: Session, user_id: str, session_id: Optional[str] = None) -> None:
         """Logout user and invalidate session
         
@@ -305,6 +311,7 @@ class AuthService:
         return otp
     
     @staticmethod
+    @trace_execution
     def reset_password(
         db: Session,
         phone_number: str,

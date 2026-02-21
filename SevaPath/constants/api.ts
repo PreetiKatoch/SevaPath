@@ -35,6 +35,9 @@ export const API_ENDPOINTS = {
   DONATION_HISTORY: `${API_BASE_URL}/api/donations/history`,
   DONATION_DETAIL: (id: string) => `${API_BASE_URL}/api/donations/${id}`,
   
+  // Payments
+  CONFIRM_PAYMENT: `${API_BASE_URL}/api/payments/confirm`,
+  
   // Receipts
   RECEIPTS: `${API_BASE_URL}/receipts/donor/me`,
   RECEIPT_DOWNLOAD: (id: string) => `${API_BASE_URL}/receipts/${id}/download`,

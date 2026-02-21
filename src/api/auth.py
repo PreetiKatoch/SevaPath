@@ -19,6 +19,7 @@ from src.models.role import UserRole
 from src.middleware.auth import get_current_active_user, AuthenticatedUser
 from src.config import settings
 import logging
+from src.utils.trace_logging import trace_execution, log_api_request
 
 logger = logging.getLogger(__name__)
 
@@ -26,6 +27,7 @@ router = APIRouter(prefix="/auth", tags=["Authentication"])
 
 
 @router.post("/donor/login", response_model=LoginResponse)
+@trace_execution
 async def donor_login(
     request: Request,
     login_data: LoginRequest,
@@ -81,6 +83,7 @@ async def donor_login(
 
 
 @router.post("/ngo/login", response_model=LoginResponse)
+@trace_execution
 async def ngo_login(
     request: Request,
     login_data: LoginRequest,
@@ -129,6 +132,7 @@ async def ngo_login(
 
 
 @router.post("/refresh", response_model=RefreshTokenResponse)
+@trace_execution
 async def refresh_token(
     refresh_data: RefreshTokenRequest,
     db: Session = Depends(get_db)
@@ -159,6 +163,7 @@ async def refresh_token(
 
 
 @router.post("/logout", response_model=MessageResponse)
+@trace_execution
 async def logout(
     logout_data: LogoutRequest,
     current_user: Annotated[AuthenticatedUser, Depends(get_current_active_user)],
@@ -185,6 +190,7 @@ async def logout(
 
 
 @router.post("/otp/send", response_model=MessageResponse)
+@trace_execution
 async def send_otp(otp_request: OTPRequest):
     """Send OTP for registration
     
@@ -211,6 +217,7 @@ async def send_otp(otp_request: OTPRequest):
 
 
 @router.post("/otp/verify", response_model=MessageResponse)
+@trace_execution
 async def verify_otp(verify_request: OTPVerifyRequest):
     """Verify OTP for registration
     
@@ -236,6 +243,7 @@ async def verify_otp(verify_request: OTPVerifyRequest):
 
 
 @router.post("/password/reset/otp", response_model=MessageResponse)
+@trace_execution
 async def send_password_reset_otp(
     otp_request: OTPRequest,
     db: Session = Depends(get_db)
@@ -268,6 +276,7 @@ async def send_password_reset_otp(
 
 
 @router.post("/password/reset", response_model=MessageResponse)
+@trace_execution
 async def reset_password(
     reset_data: PasswordResetRequest,
     db: Session = Depends(get_db)
@@ -299,6 +308,7 @@ async def reset_password(
 
 
 @router.get("/me")
+@trace_execution
 async def get_current_user_info(
     current_user: Annotated[AuthenticatedUser, Depends(get_current_active_user)]
 ):

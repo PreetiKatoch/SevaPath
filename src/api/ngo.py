@@ -22,6 +22,7 @@ from src.models.role import UserRole
 from src.config import settings
 from src.utils.storage import storage_service
 import logging
+from src.utils.trace_logging import trace_execution, log_api_request
 import json
 from pydantic import ValidationError
 
@@ -31,6 +32,7 @@ router = APIRouter(prefix="/ngo", tags=["NGO Management"])
 
 
 @router.post("/register", response_model=NGOResponse, status_code=status.HTTP_201_CREATED)
+@trace_execution
 async def register_ngo(
     request: Request,
     registration_data: NGORegister,
@@ -96,6 +98,7 @@ async def register_ngo(
 
 
 @router.get("/me", response_model=NGOResponse)
+@trace_execution
 async def get_my_ngo_profile(
     current_user: Annotated[AuthenticatedUser, Depends(require_role(UserRole.NGO))],
     db: Session = Depends(get_db)
@@ -143,6 +146,7 @@ async def get_my_ngo_profile(
 
 
 @router.get("/{ngo_id}", response_model=NGOResponse)
+@trace_execution
 async def get_ngo_by_id(
     ngo_id: str,
     db: Session = Depends(get_db)
@@ -190,6 +194,7 @@ async def get_ngo_by_id(
 
 
 @router.put("/me", response_model=NGOResponse)
+@trace_execution
 async def update_my_ngo_profile(
     update_data: NGOUpdate,
     current_user: Annotated[AuthenticatedUser, Depends(require_role(UserRole.NGO))],
@@ -237,6 +242,7 @@ async def update_my_ngo_profile(
 
 
 @router.get("/verification/pending", response_model=List[NGOResponse])
+@trace_execution
 async def get_pending_verifications(
     current_user: Annotated[AuthenticatedUser, Depends(require_role(UserRole.COMPLIANCE_OFFICER))],
     limit: int = 50,
@@ -284,6 +290,7 @@ async def get_pending_verifications(
 
 
 @router.post("/{ngo_id}/verify", response_model=NGOResponse)
+@trace_execution
 async def verify_ngo(
     ngo_id: str,
     approved: bool,
@@ -335,6 +342,7 @@ async def verify_ngo(
 
 
 @router.post("/{ngo_id}/suspend", response_model=NGOResponse)
+@trace_execution
 async def suspend_ngo(
     ngo_id: str,
     reason: str,
@@ -382,6 +390,7 @@ async def suspend_ngo(
 
 
 @router.post("/me/payment-identifier", response_model=MessageResponse)
+@trace_execution
 async def register_payment_identifier(
     identifier_type: str,
     identifier_value: str,
@@ -408,6 +417,7 @@ async def register_payment_identifier(
 
 
 @router.post("/me/documents/upload", response_model=MessageResponse)
+@trace_execution
 async def upload_document(
     current_user: Annotated[AuthenticatedUser, Depends(require_role(UserRole.NGO))],
     db: Session = Depends(get_db),
@@ -462,6 +472,7 @@ async def upload_document(
 
 
 @router.post("/{ngo_id}/dasha-tags", response_model=NGODashaTagResponse, status_code=status.HTTP_201_CREATED)
+@trace_execution
 async def add_dasha_tag(
     ngo_id: str,
     tag_request: NGODashaTagRequest,
@@ -511,6 +522,7 @@ async def add_dasha_tag(
 
 
 @router.get("/{ngo_id}/dasha-tags", response_model=List[NGODashaTagResponse])
+@trace_execution
 async def get_dasha_tags(
     ngo_id: str,
     db: Session = Depends(get_db)

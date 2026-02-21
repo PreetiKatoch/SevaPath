@@ -10,6 +10,7 @@ from src.models.role import UserRole
 from src.schemas.ngo import NGORatingSchema
 from pydantic import BaseModel
 from datetime import date
+from src.utils.trace_logging import trace_execution, log_api_request
 
 router = APIRouter(prefix="/api/ratings", tags=["ratings"])
 

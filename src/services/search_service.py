@@ -6,6 +6,7 @@ from src.models.ngo import NGO, NGOStatus
 from src.models.ngo_dasha_tag import NGODashaTag
 from src.schemas.search import SearchQuery, NGOSearchResult, SortCriteria
 import logging
+from src.utils.trace_logging import trace_execution, log_db_operation
 
 logger = logging.getLogger(__name__)
 
@@ -17,6 +18,7 @@ class SearchService:
     """
     
     @staticmethod
+    @trace_execution
     def search_ngos(
         db: Session,
         query: SearchQuery
@@ -164,6 +166,7 @@ class SearchService:
 
     
     @staticmethod
+    @trace_execution
     def get_autocomplete_suggestions(
         db: Session,
         partial: str,

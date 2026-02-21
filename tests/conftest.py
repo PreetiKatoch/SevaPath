@@ -45,6 +45,100 @@ def client(db_session):
 
 
 @pytest.fixture
+def seed_planetary_mappings(db_session):
+    """Seed planetary remedy mappings for testing"""
+    from src.models.planetary_remedy_mapping import PlanetaryRemedyMapping
+    import uuid
+    
+    mappings_data = [
+        {
+            "planet": "Sun",
+            "remedy_items": [
+                {"name": "Wheat", "quantity": 1, "unit": "kg", "base_price_inr": 40},
+                {"name": "Jaggery", "quantity": 1, "unit": "kg", "base_price_inr": 60}
+            ],
+            "associated_causes": ["Orphanage"]
+        },
+        {
+            "planet": "Moon",
+            "remedy_items": [
+                {"name": "Rice", "quantity": 1, "unit": "kg", "base_price_inr": 50},
+                {"name": "White cloth", "quantity": 1, "unit": "piece", "base_price_inr": 100}
+            ],
+            "associated_causes": ["Old_age_home"]
+        },
+        {
+            "planet": "Mars",
+            "remedy_items": [
+                {"name": "Red lentils", "quantity": 1, "unit": "kg", "base_price_inr": 80},
+                {"name": "Tools", "quantity": 1, "unit": "set", "base_price_inr": 500}
+            ],
+            "associated_causes": ["Skill_development"]
+        },
+        {
+            "planet": "Mercury",
+            "remedy_items": [
+                {"name": "Green moong dal", "quantity": 1, "unit": "kg", "base_price_inr": 100},
+                {"name": "Books", "quantity": 1, "unit": "piece", "base_price_inr": 200}
+            ],
+            "associated_causes": ["Children_education"]
+        },
+        {
+            "planet": "Jupiter",
+            "remedy_items": [
+                {"name": "Channa dal", "quantity": 1, "unit": "kg", "base_price_inr": 90},
+                {"name": "Yellow cloth", "quantity": 1, "unit": "piece", "base_price_inr": 150}
+            ],
+            "associated_causes": ["Children_education", "Children_nutrition"]
+        },
+        {
+            "planet": "Venus",
+            "remedy_items": [
+                {"name": "White rice", "quantity": 1, "unit": "kg", "base_price_inr": 60},
+                {"name": "Stitching", "quantity": 1, "unit": "service", "base_price_inr": 300}
+            ],
+            "associated_causes": ["Women_skill"]
+        },
+        {
+            "planet": "Saturn",
+            "remedy_items": [
+                {"name": "Black sesame", "quantity": 1, "unit": "kg", "base_price_inr": 120},
+                {"name": "Wheelchair", "quantity": 1, "unit": "piece", "base_price_inr": 5000}
+            ],
+            "associated_causes": ["Disability"]
+        },
+        {
+            "planet": "Rahu",
+            "remedy_items": [
+                {"name": "Mustard oil", "quantity": 1, "unit": "liter", "base_price_inr": 150},
+                {"name": "Waste management", "quantity": 1, "unit": "service", "base_price_inr": 1000}
+            ],
+            "associated_causes": ["Sanitation", "Skill_development"]
+        },
+        {
+            "planet": "Ketu",
+            "remedy_items": [
+                {"name": "Mixed grains", "quantity": 1, "unit": "kg", "base_price_inr": 70},
+                {"name": "Blanket", "quantity": 1, "unit": "piece", "base_price_inr": 400}
+            ],
+            "associated_causes": ["Old_age_home", "Animal_care"]
+        }
+    ]
+    
+    for mapping_data in mappings_data:
+        mapping = PlanetaryRemedyMapping(
+            id=str(uuid.uuid4()),
+            planet=mapping_data["planet"],
+            remedy_items=mapping_data["remedy_items"],
+            associated_causes=mapping_data["associated_causes"]
+        )
+        db_session.add(mapping)
+    
+    db_session.commit()
+    return True
+
+
+@pytest.fixture
 def sample_donor_data():
     """Sample donor registration data for testing"""
     return {

@@ -12,6 +12,9 @@ from src.schemas.vedic_astrology import (
     PlanetList,
     RemedyItem
 )
+from src.schemas.ngo import NGOResponse
+from pydantic import BaseModel
+from typing import List
 from src.services.dasha_calculation_service import DashaCalculationService, DashaCalculationError
 from src.services.vedic_astrology_service import VedicAstrologyService
 from src.services.remedy_recommendation_service import RemedyRecommendationService, RemedyRecommendationError
@@ -20,6 +23,7 @@ from src.middleware.auth import require_role, AuthenticatedUser
 from src.models.role import UserRole
 from src.models.donor import Donor
 import logging
+from src.utils.trace_logging import trace_execution, log_api_request
 
 logger = logging.getLogger(__name__)
 
@@ -47,6 +51,7 @@ def get_planet_description(planet: str) -> str:
 
 
 @router.put("/birth-details", response_model=BirthDetailsResponse, status_code=status.HTTP_200_OK)
+@trace_execution
 async def update_birth_details(
     birth_details: BirthDetailsRequest,
     current_user: Annotated[AuthenticatedUser, Depends(require_role(UserRole.DONOR))],
@@ -99,6 +104,7 @@ async def update_birth_details(
 
 
 @router.get("/birth-details", response_model=BirthDetailsResponse)
+@trace_execution
 async def get_birth_details(
     current_user: Annotated[AuthenticatedUser, Depends(require_role(UserRole.DONOR))],
     db: Session = Depends(get_db)
@@ -152,6 +158,7 @@ async def get_birth_details(
 
 
 @router.get("/dasha", response_model=DashaInfo)
+@trace_execution
 async def get_dasha(
     current_user: Annotated[AuthenticatedUser, Depends(require_role(UserRole.DONOR))],
     db: Session = Depends(get_db)
@@ -435,3 +442,136 @@ async def get_planet_remedies(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
             detail="Failed to retrieve remedy items"
         )
+
+
+class RemedyToTagsRequest(BaseModel):
+    """Request to convert remedy item to NGO tags (deprecated)"""
+    remedy_item: str
+
+
+class RemedyToTagsResponse(BaseModel):
+    """Response with NGO tags for remedy item (deprecated)"""
+    remedy_item: str
+    ngo_tags: List[str]
+
+
+class RemedyToCausesRequest(BaseModel):
+    """Request to convert remedy item to NGO causes"""
+    remedy_item: str
+
+
+class RemedyToCausesResponse(BaseModel):
+    """Response with NGO causes for remedy item"""
+    remedy_item: str
+    ngo_causes: List[str]
+
+
+@dasha_router.post("/remedy-to-causes", response_model=RemedyToCausesResponse)
+async def convert_remedy_to_causes(
+    request: RemedyToCausesRequest,
+    db: Session = Depends(get_db)
+):
+    """
+    Convert remedy item to NGO causes for searching.
+    
+    This endpoint:
+    - Takes a remedy item name (e.g., 'books', 'channa dal', 'wheelchair')
+    - Returns matching NGO causes (e.g., ['Children_education'])
+    - Used to find NGOs that can fulfill the remedy
+    
+    Flow:
+    1. User has Mercury dasha → System recommends remedies (books, stationery)
+    2. User selects remedy → Call this endpoint to get NGO causes
+    3. Use causes to search NGOs → GET /search/ngos?causes=Children_education
+    
+    This endpoint does not require authentication.
+    
+    Args:
+        remedy_item: Remedy item name
+    
+    Returns:
+        NGO causes that match the remedy item
+    """
+    try:
+        # Initialize service
+        planetary_service = PlanetaryMappingService(db=db)
+        
+        # Convert remedy to causes
+        ngo_causes = planetary_service.get_ngo_causes_for_remedy(request.remedy_item)
+        
+        if not ngo_causes:
+            logger.warning(f"No NGO causes found for remedy: {request.remedy_item}")
+            # Return empty list instead of error to allow graceful handling
+            return RemedyToCausesResponse(
+                remedy_item=request.remedy_item,
+                ngo_causes=[]
+            )
+        
+        logger.info(f"Converted remedy '{request.remedy_item}' to causes: {ngo_causes}")
+        
+        return RemedyToCausesResponse(
+            remedy_item=request.remedy_item,
+            ngo_causes=ngo_causes
+        )
+        
+    except Exception as e:
+        logger.error(f"Error converting remedy to causes: {str(e)}")
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail="Failed to convert remedy to causes"
+        )
+
+
+@dasha_router.post("/remedy-to-tags", response_model=RemedyToTagsResponse, deprecated=True)
+async def convert_remedy_to_tags(
+    request: RemedyToTagsRequest,
+    db: Session = Depends(get_db)
+):
+    """
+    Deprecated: Use /remedy-to-causes instead.
+    
+    This endpoint is maintained for backward compatibility but will be removed in a future version.
+    The "tags" are actually "causes" - use the new endpoint for clearer terminology.
+    
+    This endpoint:
+    - Takes a remedy item name (e.g., 'books', 'channa dal', 'wheelchair')
+    - Returns matching NGO tags (actually causes)
+    - Used to find NGOs that can fulfill the remedy
+    
+    Flow:
+    1. User has Jupiter dasha → System recommends remedies (channa dal, books)
+    2. User selects remedy → Call this endpoint to get NGO tags
+    3. Use tags to search NGOs → GET /search/ngos?causes=Children_education
+    
+    This endpoint does not require authentication.
+    
+    Args:
+        remedy_item: Remedy item name
+    
+    Returns:
+        NGO tags (actually causes) that match the remedy item
+    """
+    try:
+        # Call the new endpoint internally
+        result = await convert_remedy_to_causes(
+            RemedyToCausesRequest(remedy_item=request.remedy_item),
+            db
+        )
+        
+        # Convert response format
+        return RemedyToTagsResponse(
+            remedy_item=result.remedy_item,
+            ngo_tags=result.ngo_causes
+        )
+        
+    except HTTPException:
+        raise
+    except Exception as e:
+        logger.error(f"Error converting remedy to tags: {str(e)}")
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail="Failed to convert remedy to tags"
+        )
+
+
+

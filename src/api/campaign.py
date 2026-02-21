@@ -17,6 +17,7 @@ from src.schemas.campaign import (
     CampaignNotificationRequest,
     CampaignNotificationResponse
 )
+from src.utils.trace_logging import trace_execution, log_api_request
 
 logger = logging.getLogger(__name__)
 
@@ -24,6 +25,7 @@ router = APIRouter(prefix="/api/campaigns", tags=["campaigns"])
 
 
 @router.post("", response_model=CampaignResponse, status_code=status.HTTP_201_CREATED)
+@trace_execution
 def create_campaign(
     request: CampaignCreateRequest,
     db: Session = Depends(get_db),
@@ -73,6 +75,7 @@ def create_campaign(
 
 
 @router.get("", response_model=CampaignListResponse)
+@trace_execution
 def list_campaigns(
     ngo_id: Optional[str] = Query(None, description="Filter by NGO ID"),
     cause: Optional[str] = Query(None, description="Filter by cause"),
@@ -121,6 +124,7 @@ def list_campaigns(
 
 
 @router.get("/{campaign_id}", response_model=CampaignResponse)
+@trace_execution
 def get_campaign(
     campaign_id: str,
     db: Session = Depends(get_db)
@@ -149,6 +153,7 @@ def get_campaign(
 
 
 @router.put("/{campaign_id}", response_model=CampaignResponse)
+@trace_execution
 def update_campaign(
     campaign_id: str,
     request: CampaignUpdateRequest,
@@ -191,6 +196,7 @@ def update_campaign(
 
 
 @router.post("/{campaign_id}/notify", response_model=CampaignNotificationResponse)
+@trace_execution
 def send_campaign_update(
     campaign_id: str,
     request: CampaignNotificationRequest,
@@ -235,6 +241,7 @@ def send_campaign_update(
 
 
 @router.post("/close-expired", response_model=dict)
+@trace_execution
 def close_expired_campaigns(
     db: Session = Depends(get_db)
 ):

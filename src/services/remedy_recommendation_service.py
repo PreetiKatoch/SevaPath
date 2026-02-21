@@ -28,6 +28,7 @@ from src.schemas.vedic_astrology import (
     RemedyItem,
     RecommendationList
 )
+from src.utils.trace_logging import trace_execution, log_db_operation
 
 logger = logging.getLogger(__name__)
 
@@ -71,7 +72,7 @@ class RemedyRecommendationService:
         
         logger.info("RemedyRecommendationService initialized")
 
-    
+    @trace_execution
     def calculate_equivalent_amount(self, remedy_item: RemedyItem) -> Decimal:
         """
         Calculate the equivalent donation amount for a remedy item.
@@ -131,7 +132,7 @@ class RemedyRecommendationService:
             logger.error(f"Error calculating equivalent amount: {str(e)}")
             raise RemedyRecommendationError(f"Failed to calculate equivalent amount: {str(e)}")
 
-    
+    @trace_execution
     def find_matching_ngos(
         self,
         planet: str,
@@ -299,7 +300,7 @@ class RemedyRecommendationService:
         
         return auspicious_dates[:count]
 
-    
+    @trace_execution
     def expire_old_recommendations(
         self,
         donor_id: Optional[str] = None,
@@ -367,7 +368,7 @@ class RemedyRecommendationService:
             logger.error(f"Error expiring recommendations: {str(e)}")
             raise RemedyRecommendationError(f"Failed to expire recommendations: {str(e)}")
 
-    
+    @trace_execution
     def generate_recommendations(
         self,
         donor_id: str,

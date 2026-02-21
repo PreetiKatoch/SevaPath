@@ -504,3 +504,80 @@ def test_search_ngos_excludes_inactive_and_unapproved(db_session):
     # Search should return neither
     ngos = service.search_ngos_by_dasha('Jupiter')
     assert len(ngos) == 0
+
+
+# ============================================================================
+# Tests for Causes-Based Methods (Remedy to Causes Rollback)
+# ============================================================================
+
+def test_get_ngo_causes_for_remedy_books(db_session):
+    """Test converting 'books' remedy to causes"""
+    service = PlanetaryMappingService(db_session)
+    causes = service.get_ngo_causes_for_remedy("Books")
+    assert causes == ["Children_education"]
+
+
+def test_get_ngo_causes_for_remedy_wheelchair(db_session):
+    """Test converting 'wheelchair' remedy to causes"""
+    service = PlanetaryMappingService(db_session)
+    causes = service.get_ngo_causes_for_remedy("Wheelchair")
+    assert causes == ["Disability"]
+
+
+def test_get_ngo_causes_for_remedy_channa_dal(db_session):
+    """Test converting 'channa dal' remedy to multiple causes"""
+    service = PlanetaryMappingService(db_session)
+    causes = service.get_ngo_causes_for_remedy("channa dal")
+    assert "Children_education" in causes
+    assert "Children_nutrition" in causes
+
+
+def test_get_ngo_causes_for_remedy_case_insensitive(db_session):
+    """Test case-insensitive matching"""
+    service = PlanetaryMappingService(db_session)
+    causes1 = service.get_ngo_causes_for_remedy("BOOKS")
+    causes2 = service.get_ngo_causes_for_remedy("books")
+    causes3 = service.get_ngo_causes_for_remedy("Books")
+    assert causes1 == causes2 == causes3
+
+
+def test_get_ngo_causes_for_remedy_partial_match(db_session):
+    """Test partial matching"""
+    service = PlanetaryMappingService(db_session)
+    # "yellow chana dal" should match "chana dal" mapping
+    causes = service.get_ngo_causes_for_remedy("yellow chana dal")
+    assert "Children_education" in causes
+    assert "Children_nutrition" in causes
+
+
+def test_get_ngo_causes_for_remedy_not_found(db_session):
+    """Test unknown remedy returns empty list"""
+    service = PlanetaryMappingService(db_session)
+    causes = service.get_ngo_causes_for_remedy("unknown_remedy_item_xyz")
+    assert causes == []
+
+
+def test_get_ngo_tags_for_remedy_deprecated_warning(db_session, caplog):
+    """Test that old method logs deprecation warning"""
+    import logging
+    caplog.set_level(logging.WARNING)
+    
+    service = PlanetaryMappingService(db_session)
+    causes = service.get_ngo_tags_for_remedy("Books")
+    
+    # Should still work (backward compatibility)
+    assert causes == ["Children_education"]
+    
+    # Should log deprecation warning
+    assert any("deprecated" in record.message.lower() for record in caplog.records)
+
+
+def test_get_ngo_tags_for_remedy_calls_new_method(db_session):
+    """Test that old method calls new method internally"""
+    service = PlanetaryMappingService(db_session)
+    
+    # Both methods should return the same result
+    old_result = service.get_ngo_tags_for_remedy("wheelchair")
+    new_result = service.get_ngo_causes_for_remedy("wheelchair")
+    
+    assert old_result == new_result

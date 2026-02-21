@@ -14,6 +14,7 @@ from src.services.auth_service import auth_service
 from src.middleware.auth import get_current_active_user, AuthenticatedUser, require_role
 from src.models.role import UserRole
 import logging
+from src.utils.trace_logging import trace_execution, log_api_request
 
 logger = logging.getLogger(__name__)
 
@@ -21,6 +22,7 @@ router = APIRouter(prefix="/donors", tags=["Donors"])
 
 
 @router.post("/register", response_model=DonorResponse, status_code=status.HTTP_201_CREATED)
+@trace_execution
 async def register_donor(
     donor_data: DonorCreate,
     db: Session = Depends(get_db)
@@ -69,6 +71,7 @@ async def register_donor(
 
 
 @router.post("/verify", response_model=DonorResponse)
+@trace_execution
 async def verify_donor(
     phone_number: str,
     otp: str,
@@ -100,6 +103,7 @@ async def verify_donor(
 
 
 @router.get("/me", response_model=DonorResponse)
+@trace_execution
 async def get_current_donor(
     current_user: Annotated[AuthenticatedUser, Depends(require_role(UserRole.DONOR))],
     db: Session = Depends(get_db)
@@ -122,6 +126,7 @@ async def get_current_donor(
 
 
 @router.put("/me", response_model=DonorResponse)
+@trace_execution
 async def update_current_donor(
     donor_update: DonorUpdate,
     current_user: Annotated[AuthenticatedUser, Depends(require_role(UserRole.DONOR))],
@@ -157,6 +162,7 @@ async def update_current_donor(
 
 
 @router.get("/me/privacy", response_model=DonorResponse)
+@trace_execution
 async def get_privacy_settings(
     current_user: Annotated[AuthenticatedUser, Depends(require_role(UserRole.DONOR))],
     db: Session = Depends(get_db)
@@ -179,6 +185,7 @@ async def get_privacy_settings(
 
 
 @router.put("/me/privacy", response_model=DonorResponse)
+@trace_execution
 async def update_privacy_settings(
     privacy_settings: PrivacySettingsSchema,
     current_user: Annotated[AuthenticatedUser, Depends(require_role(UserRole.DONOR))],
@@ -213,6 +220,7 @@ async def update_privacy_settings(
 
 
 @router.delete("/me", status_code=status.HTTP_204_NO_CONTENT)
+@trace_execution
 async def deactivate_current_donor(
     current_user: Annotated[AuthenticatedUser, Depends(require_role(UserRole.DONOR))],
     db: Session = Depends(get_db)

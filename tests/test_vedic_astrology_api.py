@@ -445,3 +445,141 @@ def test_planets_endpoints_no_auth_required(client):
     
     response = client.get("/dasha/planets/Jupiter/remedies")
     assert response.status_code in [200, 404, 400, 500]  # Various valid responses
+
+
+# ============================================================================
+# Tests for Remedy to Causes Endpoint (Rollback from Tags)
+# ============================================================================
+
+def test_convert_remedy_to_causes_success(client):
+    """
+    Test converting remedy item to NGO causes
+    """
+    response = client.post(
+        "/dasha/remedy-to-causes",
+        json={"remedy_item": "Books"}
+    )
+    
+    assert response.status_code == 200
+    data = response.json()
+    
+    assert data["remedy_item"] == "Books"
+    assert "ngo_causes" in data
+    assert "Children_education" in data["ngo_causes"]
+
+
+def test_convert_remedy_to_causes_wheelchair(client):
+    """
+    Test converting wheelchair remedy to Disability cause
+    """
+    response = client.post(
+        "/dasha/remedy-to-causes",
+        json={"remedy_item": "Wheelchair"}
+    )
+    
+    assert response.status_code == 200
+    data = response.json()
+    
+    assert data["remedy_item"] == "Wheelchair"
+    assert "Disability" in data["ngo_causes"]
+
+
+def test_convert_remedy_to_causes_channa_dal(client):
+    """
+    Test converting channa dal to multiple causes
+    """
+    response = client.post(
+        "/dasha/remedy-to-causes",
+        json={"remedy_item": "channa dal"}
+    )
+    
+    assert response.status_code == 200
+    data = response.json()
+    
+    assert data["remedy_item"] == "channa dal"
+    assert "Children_education" in data["ngo_causes"]
+    assert "Children_nutrition" in data["ngo_causes"]
+
+
+def test_convert_remedy_to_causes_case_insensitive(client):
+    """
+    Test case-insensitive remedy matching
+    """
+    response1 = client.post(
+        "/dasha/remedy-to-causes",
+        json={"remedy_item": "BOOKS"}
+    )
+    response2 = client.post(
+        "/dasha/remedy-to-causes",
+        json={"remedy_item": "books"}
+    )
+    
+    assert response1.status_code == 200
+    assert response2.status_code == 200
+    assert response1.json()["ngo_causes"] == response2.json()["ngo_causes"]
+
+
+def test_convert_remedy_to_causes_unknown_remedy(client):
+    """
+    Test converting unknown remedy returns empty list
+    """
+    response = client.post(
+        "/dasha/remedy-to-causes",
+        json={"remedy_item": "unknown_remedy_xyz"}
+    )
+    
+    assert response.status_code == 200
+    data = response.json()
+    
+    assert data["remedy_item"] == "unknown_remedy_xyz"
+    assert data["ngo_causes"] == []
+
+
+def test_convert_remedy_to_tags_deprecated(client):
+    """
+    Test that old endpoint still works but is marked deprecated
+    """
+    response = client.post(
+        "/dasha/remedy-to-tags",
+        json={"remedy_item": "Books"}
+    )
+    
+    assert response.status_code == 200
+    data = response.json()
+    
+    # Should still return data (backward compatibility)
+    assert data["remedy_item"] == "Books"
+    assert "ngo_tags" in data
+    assert "Children_education" in data["ngo_tags"]
+
+
+def test_convert_remedy_to_tags_calls_new_endpoint(client):
+    """
+    Test that old endpoint returns same data as new endpoint
+    """
+    old_response = client.post(
+        "/dasha/remedy-to-tags",
+        json={"remedy_item": "wheelchair"}
+    )
+    new_response = client.post(
+        "/dasha/remedy-to-causes",
+        json={"remedy_item": "wheelchair"}
+    )
+    
+    assert old_response.status_code == 200
+    assert new_response.status_code == 200
+    
+    # Both should return the same causes (tags are causes)
+    assert old_response.json()["ngo_tags"] == new_response.json()["ngo_causes"]
+
+
+def test_remedy_to_causes_no_auth_required(client):
+    """
+    Test that remedy-to-causes endpoint doesn't require authentication
+    """
+    # Should work without authentication
+    response = client.post(
+        "/dasha/remedy-to-causes",
+        json={"remedy_item": "Books"}
+    )
+    assert response.status_code in [200, 500]  # 200 if working, 500 if DB issue

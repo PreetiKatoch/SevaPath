@@ -16,6 +16,7 @@ from src.models.fraud_alert import FraudAlertStatus, FraudAlertType
 from src.middleware.auth import get_current_user
 from src.models.role import UserRole
 import logging
+from src.utils.trace_logging import trace_execution, log_api_request
 
 logger = logging.getLogger(__name__)
 

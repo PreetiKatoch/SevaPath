@@ -18,6 +18,7 @@ from src.schemas.payment import (
 from src.services.payment_service import PaymentService
 from src.middleware.auth import get_current_user
 from src.models.donor import Donor
+from src.utils.trace_logging import trace_execution, log_api_request
 
 logger = logging.getLogger(__name__)
 
@@ -25,6 +26,7 @@ router = APIRouter(prefix="/api/payments", tags=["payments"])
 
 
 @router.post("/initiate", response_model=PaymentSessionResponse)
+@trace_execution
 def initiate_payment(
     request: PaymentInitiationRequest,
     db: Session = Depends(get_db),
@@ -75,6 +77,7 @@ def initiate_payment(
 
 
 @router.post("/confirm", response_model=PaymentResult)
+@trace_execution
 def confirm_payment(
     request: PaymentConfirmationRequest,
     db: Session = Depends(get_db),
@@ -110,6 +113,7 @@ def confirm_payment(
 
 
 @router.post("/webhook/{gateway}")
+@trace_execution
 def payment_webhook(
     gateway: str,
     payload: WebhookPayload,
@@ -144,6 +148,7 @@ def payment_webhook(
 
 
 @router.post("/refund", response_model=RefundResult)
+@trace_execution
 def refund_payment(
     request: RefundRequest,
     db: Session = Depends(get_db),
@@ -180,6 +185,7 @@ def refund_payment(
 
 
 @router.post("/retry", response_model=PaymentResult)
+@trace_execution
 def retry_payment(
     request: PaymentRetryRequest,
     db: Session = Depends(get_db),
@@ -241,6 +247,7 @@ def retry_payment(
 
 
 @router.get("/session/{donation_id}")
+@trace_execution
 def get_payment_session(
     donation_id: str,
     db: Session = Depends(get_db),

@@ -12,6 +12,7 @@ from src.schemas.search import (
 )
 from src.services.search_service import search_service
 import logging
+from src.utils.trace_logging import trace_execution, log_api_request
 
 logger = logging.getLogger(__name__)
 
@@ -19,6 +20,7 @@ router = APIRouter(prefix="/search", tags=["Search and Discovery"])
 
 
 @router.get("/ngos", response_model=SearchResponse)
+@trace_execution
 async def search_ngos(
     text: Optional[str] = Query(None, description="Text search across name, description, and causes"),
     causes: Optional[List[str]] = Query(None, description="Filter by cause categories"),
@@ -88,6 +90,7 @@ async def search_ngos(
 
 
 @router.get("/autocomplete", response_model=AutocompleteResponse)
+@trace_execution
 async def autocomplete_ngos(
     q: str = Query(..., min_length=2, description="Partial text for autocomplete"),
     limit: int = Query(10, ge=1, le=20, description="Maximum number of suggestions"),

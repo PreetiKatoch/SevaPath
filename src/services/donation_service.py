@@ -18,6 +18,7 @@ from src.models.ngo import NGO
 from src.models.campaign import Campaign
 from src.models.audit_log import AuditLog, ActionType, UserRole
 from src.services.payment_service import PaymentService
+from src.utils.trace_logging import trace_execution, log_db_operation
 
 logger = logging.getLogger(__name__)
 
@@ -26,6 +27,7 @@ class DonationService:
     """Service for donation management operations"""
     
     @staticmethod
+    @trace_execution
     def create_one_time_donation(
         db: Session,
         donor_id: str,
@@ -148,6 +150,7 @@ class DonationService:
                     donation.remedy_item_name = remedy_item_name
                 
                 db.commit()
+                log_db_operation("UPDATE", "donations", donation.id, {"is_anonymous": is_anonymous, "is_dasha_remedy": is_dasha_remedy})
                 
                 # Update recommendation donation count if applicable (Requirement: 11.5)
                 if is_dasha_remedy and dasha_planet:
@@ -162,6 +165,7 @@ class DonationService:
             raise
     
     @staticmethod
+    @trace_execution
     def create_scheduled_donation(
         db: Session,
         donor_id: str,
@@ -277,6 +281,7 @@ class DonationService:
         
         try:
             db.add(scheduled_donation)
+            log_db_operation('INSERT', 'scheduled_donations', scheduled_donation.id)
             db.commit()
             db.refresh(scheduled_donation)
             
@@ -418,6 +423,7 @@ class DonationService:
         return scheduled
     
     @staticmethod
+    @trace_execution
     def setup_recurring_donation(
         db: Session,
         donor_id: str,
@@ -539,6 +545,7 @@ class DonationService:
         
         try:
             db.add(recurring_donation)
+            log_db_operation('INSERT', 'recurring_donations', recurring_donation.id)
             db.commit()
             db.refresh(recurring_donation)
             
@@ -575,6 +582,7 @@ class DonationService:
             )
     
     @staticmethod
+    @trace_execution
     def update_recurring_donation(
         db: Session,
         recurring_donation_id: str,
@@ -679,6 +687,7 @@ class DonationService:
         return recurring
     
     @staticmethod
+    @trace_execution
     def cancel_recurring_donation(
         db: Session,
         recurring_donation_id: str,
@@ -709,6 +718,7 @@ class DonationService:
 
     
     @staticmethod
+    @trace_execution
     def get_donation_history(
         db: Session,
         donor_id: str,
@@ -846,6 +856,7 @@ class DonationService:
         return donation
     
     @staticmethod
+    @trace_execution
     def update_donation_status(
         db: Session,
         donation_id: str,
@@ -880,6 +891,7 @@ class DonationService:
         # Update status
         old_status = donation.status
         donation.status = status
+        log_db_operation('UPDATE', 'donations', donation.id, {'status': status.value})
         
         # Update completion timestamp if completed
         if status == DonationStatus.COMPLETED and not donation.completed_at:
@@ -1028,6 +1040,7 @@ class DonationService:
         return recurring
     
     @staticmethod
+    @trace_execution
     def process_due_scheduled_donations(db: Session) -> Dict[str, Any]:
         """
         Process all due scheduled donations
@@ -1101,6 +1114,7 @@ class DonationService:
         return results
     
     @staticmethod
+    @trace_execution
     def process_due_recurring_payments(db: Session) -> Dict[str, Any]:
         """
         Process all due recurring payments

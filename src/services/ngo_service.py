@@ -7,6 +7,7 @@ from src.models.audit_log import AuditLog, ActionType
 from src.models.role import UserRole
 from src.schemas.ngo import NGOCreate, NGOUpdate, NGOResponse
 from src.utils.auth import hash_password
+from src.utils.trace_logging import trace_execution, log_db_operation
 from datetime import datetime, date
 import uuid
 import logging
@@ -19,6 +20,7 @@ class NGOService:
     """Service for NGO management operations"""
     
     @staticmethod
+    @trace_execution
     def register_ngo(
         db: Session,
         ngo_data: NGOCreate,
@@ -91,6 +93,7 @@ class NGOService:
         )
         
         db.add(ngo)
+        log_db_operation('INSERT', 'ngos', ngo.id)
         
         # Log registration
         audit_log = AuditLog(
@@ -118,6 +121,7 @@ class NGOService:
         return ngo
     
     @staticmethod
+    @trace_execution
     def get_ngo_by_id(db: Session, ngo_id: str) -> Optional[NGO]:
         """Get NGO by ID
         
@@ -131,6 +135,7 @@ class NGOService:
         return db.query(NGO).filter(NGO.id == ngo_id).first()
     
     @staticmethod
+    @trace_execution
     def update_ngo_profile(
         db: Session,
         ngo_id: str,
@@ -191,6 +196,7 @@ class NGOService:
         return ngo
     
     @staticmethod
+    @trace_execution
     def verify_ngo(
         db: Session,
         ngo_id: str,
@@ -284,6 +290,7 @@ class NGOService:
         ).order_by(NGO.created_at).limit(limit).offset(offset).all()
     
     @staticmethod
+    @trace_execution
     def suspend_ngo(
         db: Session,
         ngo_id: str,
@@ -313,6 +320,7 @@ class NGOService:
             )
         
         ngo.status = NGOStatus.SUSPENDED
+        log_db_operation('UPDATE', 'ngos', ngo.id, {'status': ngo.status.value})
         ngo.is_active = False
         
         # Log suspension
@@ -336,6 +344,7 @@ class NGOService:
         return ngo
     
     @staticmethod
+    @trace_execution
     def register_payment_identifier(
         db: Session,
         ngo_id: str,

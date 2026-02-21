@@ -22,6 +22,7 @@ from src.models.ngo import NGO
 from src.models.campaign import Campaign
 from src.models.audit_log import AuditLog, ActionType, UserRole
 from src.utils.storage import StorageService
+from src.utils.trace_logging import trace_execution, log_db_operation
 
 
 class ReceiptService:
@@ -31,6 +32,7 @@ class ReceiptService:
         self.db = db
         self.storage = StorageService()
     
+    @trace_execution
     def generate_receipt(
         self,
         transaction_id: str,
@@ -105,6 +107,7 @@ class ReceiptService:
         
         self.db.add(receipt)
         self.db.flush()
+        log_db_operation('INSERT', 'receipts', receipt.id)
         
         # Generate PDF
         pdf_path = self._generate_pdf(receipt, ngo, donor, campaign)
@@ -356,6 +359,7 @@ class ReceiptService:
         
         return str(filepath)
     
+    @trace_execution
     def get_receipt(self, receipt_id: str) -> Optional[Receipt]:
         """Get receipt by ID"""
         return self.db.query(Receipt).filter(Receipt.id == receipt_id).first()
@@ -407,6 +411,7 @@ class ReceiptService:
         
         return receipt_dict
     
+    @trace_execution
     def get_receipts(
         self,
         donor_id: Optional[str] = None,
@@ -520,6 +525,7 @@ class ReceiptService:
         
         return receipt_dicts
     
+    @trace_execution
     def deliver_receipt(
         self,
         receipt_id: str,
@@ -565,6 +571,7 @@ class ReceiptService:
         
         return delivery_status
     
+    @trace_execution
     def bulk_download(self, receipt_ids: List[str]) -> str:
         """
         Create archive of multiple receipts

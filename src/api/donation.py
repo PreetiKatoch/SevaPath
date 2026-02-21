@@ -15,6 +15,7 @@ from src.models.donation import (
     ScheduledDonationStatus
 )
 from src.services.donation_service import donation_service
+from src.utils.trace_logging import trace_execution, log_api_request
 from src.schemas.donation import (
     OneTimeDonationRequest,
     RecurringDonationRequest,
@@ -34,6 +35,7 @@ router = APIRouter(prefix="/api/donations", tags=["donations"])
 
 
 @router.post("/one-time", response_model=dict)
+@trace_execution
 def create_one_time_donation(
     request: OneTimeDonationRequest,
     db: Session = Depends(get_db),
@@ -88,6 +90,7 @@ def create_one_time_donation(
 
 
 @router.post("/scheduled", response_model=ScheduledDonationResponse)
+@trace_execution
 def create_scheduled_donation(
     request: ScheduledDonationRequest,
     db: Session = Depends(get_db),
@@ -140,6 +143,7 @@ def create_scheduled_donation(
 
 
 @router.get("/scheduled", response_model=List[ScheduledDonationResponse])
+@trace_execution
 def get_scheduled_donations(
     status: Optional[ScheduledDonationStatus] = Query(None, description="Filter by status"),
     db: Session = Depends(get_db),
@@ -172,6 +176,7 @@ def get_scheduled_donations(
 
 
 @router.get("/scheduled/{scheduled_donation_id}", response_model=ScheduledDonationResponse)
+@trace_execution
 def get_scheduled_donation(
     scheduled_donation_id: str,
     db: Session = Depends(get_db),
@@ -204,6 +209,7 @@ def get_scheduled_donation(
 
 
 @router.delete("/scheduled/{scheduled_donation_id}", response_model=ScheduledDonationResponse)
+@trace_execution
 def cancel_scheduled_donation(
     scheduled_donation_id: str,
     db: Session = Depends(get_db),
@@ -236,6 +242,7 @@ def cancel_scheduled_donation(
 
 
 @router.post("/recurring", response_model=RecurringDonationResponse)
+@trace_execution
 def setup_recurring_donation(
     request: RecurringDonationRequest,
     db: Session = Depends(get_db),
@@ -291,6 +298,7 @@ def setup_recurring_donation(
 
 
 @router.put("/recurring/{recurring_donation_id}", response_model=RecurringDonationResponse)
+@trace_execution
 def update_recurring_donation(
     recurring_donation_id: str,
     request: RecurringDonationUpdateRequest,
@@ -334,6 +342,7 @@ def update_recurring_donation(
 
 
 @router.delete("/recurring/{recurring_donation_id}", response_model=RecurringDonationResponse)
+@trace_execution
 def cancel_recurring_donation(
     recurring_donation_id: str,
     db: Session = Depends(get_db),
@@ -367,6 +376,7 @@ def cancel_recurring_donation(
 
 @router.get("", response_model=DonationHistoryResponse)
 @router.get("/history", response_model=DonationHistoryResponse)
+@trace_execution
 def get_donation_history(
     ngo_id: Optional[str] = Query(None, description="Filter by NGO ID"),
     campaign_id: Optional[str] = Query(None, description="Filter by campaign ID"),
@@ -487,6 +497,7 @@ def get_donation_history(
 
 
 @router.get("/recurring", response_model=List[RecurringDonationResponse])
+@trace_execution
 def get_recurring_donations(
     status: Optional[RecurringStatus] = Query(None, description="Filter by status"),
     db: Session = Depends(get_db),
@@ -519,6 +530,7 @@ def get_recurring_donations(
 
 
 @router.get("/{donation_id}", response_model=DonationResponse)
+@trace_execution
 def get_donation(
     donation_id: str,
     db: Session = Depends(get_db),
@@ -549,6 +561,7 @@ def get_donation(
 
 
 @router.get("/recurring/{recurring_donation_id}", response_model=RecurringDonationResponse)
+@trace_execution
 def get_recurring_donation(
     recurring_donation_id: str,
     db: Session = Depends(get_db),
@@ -579,6 +592,7 @@ def get_recurring_donation(
 
 
 @router.post("/process-recurring")
+@trace_execution
 def process_recurring_payments(
     db: Session = Depends(get_db)
 ):

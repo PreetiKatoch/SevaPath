@@ -104,7 +104,7 @@ class ApiService {
     
     // Fetch donor profile to get name
     try {
-      const profile = await this.getDonorProfile();
+      const profile: any = await this.getDonorProfile();
       
       // Store all user data including name
       await AsyncStorage.multiSet([
@@ -354,6 +354,30 @@ class ApiService {
 
   async getDonationDetail(id: string) {
     return this.request(API_ENDPOINTS.DONATION_DETAIL(id));
+  }
+
+  // ==================== PAYMENTS ====================
+
+  async confirmPayment(data: {
+    session_id: string;
+    payment_gateway_response: {
+      razorpay_order_id: string;
+      razorpay_payment_id: string;
+      razorpay_signature: string;
+    };
+  }) {
+    console.log('🔵 API: Confirming payment:', data);
+    try {
+      const result = await this.request(API_ENDPOINTS.CONFIRM_PAYMENT, {
+        method: 'POST',
+        body: JSON.stringify(data),
+      });
+      console.log('✅ API: Payment confirmed:', result);
+      return result;
+    } catch (error) {
+      console.error('❌ API: Failed to confirm payment:', error);
+      throw error;
+    }
   }
 
   // ==================== RECEIPTS ====================

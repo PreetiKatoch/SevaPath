@@ -25,6 +25,7 @@ from src.schemas.api_integration import (
     DonationListAPIResponse,
     DonationStatsAPIResponse
 )
+from src.utils.trace_logging import trace_execution, log_api_request
 from datetime import datetime, timedelta
 from sqlalchemy import func
 import logging

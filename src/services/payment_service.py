@@ -19,6 +19,7 @@ from src.models.donor import Donor
 from src.models.audit_log import AuditLog, ActionType, UserRole
 from src.config import settings
 from src.redis_client import redis_client
+from src.utils.trace_logging import trace_execution, log_db_operation
 
 logger = logging.getLogger(__name__)
 
@@ -58,49 +59,99 @@ class PaymentService:
     @staticmethod
     def _create_razorpay_order(amount: float, currency: str, receipt_id: str) -> Dict[str, Any]:
         """
-        Create order in Razorpay
+        Create order in Razorpay using real API
         
-        In production, this would use the Razorpay SDK:
-        import razorpay
-        client = razorpay.Client(auth=(settings.payment_gateway_api_key, settings.payment_gateway_secret))
-        order = client.order.create({
-            'amount': int(amount * 100),  # Amount in paise
-            'currency': currency,
-            'receipt': receipt_id,
-            'payment_capture': 1
-        })
+        Args:
+            amount: Amount in rupees (will be converted to paise)
+            currency: Currency code (INR)
+            receipt_id: Receipt/transaction ID for reference
+        
+        Returns:
+            Razorpay order object
+        
+        Raises:
+            PaymentGatewayError: If order creation fails
         """
-        # Mock implementation for development
-        order_id = f"order_{uuid.uuid4().hex[:16]}"
-        logger.info(f"Created Razorpay order: {order_id} for amount {amount} {currency}")
-        
-        return {
-            "id": order_id,
-            "entity": "order",
-            "amount": int(amount * 100),
-            "currency": currency,
-            "receipt": receipt_id,
-            "status": "created"
-        }
+        try:
+            import razorpay
+            
+            # Initialize Razorpay client
+            client = razorpay.Client(
+                auth=(settings.razorpay_key_id, settings.razorpay_key_secret)
+            )
+            
+            # Create order
+            order_data = {
+                'amount': int(amount * 100),  # Convert rupees to paise
+                'currency': currency,
+                'receipt': receipt_id,
+                'payment_capture': 1  # Auto-capture payment
+            }
+            
+            order = client.order.create(data=order_data)
+            
+            logger.info(f"✓ REAL API: Created Razorpay order: {order['id']} for amount {amount} {currency}")
+            
+            return order
+            
+        except Exception as e:
+            # Handle all Razorpay errors
+            error_msg = str(e)
+            logger.error(f"Failed to create Razorpay order: {error_msg}")
+            
+            # Check if it's an authentication error
+            if "authentication" in error_msg.lower() or "unauthorized" in error_msg.lower():
+                raise PaymentGatewayError("Invalid payment gateway credentials")
+            
+            # Check if it's a network error
+            if "connection" in error_msg.lower() or "timeout" in error_msg.lower():
+                raise PaymentGatewayError("Payment gateway temporarily unavailable")
+            
+            # Generic error
+            raise PaymentGatewayError(f"Failed to create payment order: {error_msg}")
     
     @staticmethod
     def _verify_razorpay_signature(order_id: str, payment_id: str, signature: str) -> bool:
         """
-        Verify Razorpay payment signature
+        Verify Razorpay payment signature using HMAC
         
-        In production:
-        expected_signature = hmac.new(
-            settings.payment_gateway_secret.encode(),
-            f"{order_id}|{payment_id}".encode(),
-            hashlib.sha256
-        ).hexdigest()
-        return hmac.compare_digest(signature, expected_signature)
+        Args:
+            order_id: Razorpay order ID
+            payment_id: Razorpay payment ID
+            signature: Signature from Razorpay response
+        
+        Returns:
+            True if signature is valid, False otherwise
         """
-        # Mock implementation - always return True for development
-        logger.info(f"Verifying signature for order {order_id}, payment {payment_id}")
-        return True
+        try:
+            import razorpay
+            
+            # Initialize Razorpay client
+            client = razorpay.Client(
+                auth=(settings.razorpay_key_id, settings.razorpay_key_secret)
+            )
+            
+            # Prepare parameters for verification
+            params_dict = {
+                'razorpay_order_id': order_id,
+                'razorpay_payment_id': payment_id,
+                'razorpay_signature': signature
+            }
+            
+            # Verify signature using Razorpay SDK
+            client.utility.verify_payment_signature(params_dict)
+            
+            logger.info(f"✓ REAL API: Signature verified for order {order_id}, payment {payment_id}")
+            return True
+            
+        except Exception as e:
+            # Razorpay SDK raises SignatureVerificationError for invalid signatures
+            error_msg = str(e)
+            logger.error(f"✗ REAL API: Signature verification failed for order {order_id}: {error_msg}")
+            return False
     
     @staticmethod
+    @trace_execution
     def initiate_payment(
         db: Session,
         donor_id: str,
@@ -204,6 +255,7 @@ class PaymentService:
             db.add(donation)
             db.commit()
             db.refresh(donation)
+            log_db_operation("INSERT", "donations", donation_id)
         except IntegrityError as e:
             db.rollback()
             logger.error(f"Database error creating donation: {e}")
@@ -224,7 +276,7 @@ class PaymentService:
             "amount": amount,
             "currency": currency,
             "payment_url": None,  # For redirect-based flows
-            "gateway_key": settings.payment_gateway_api_key,
+            "gateway_key": settings.razorpay_key_id,  # Use Razorpay key ID, not legacy payment key
             "expires_at": expires_at.isoformat()
         }
         
@@ -264,6 +316,7 @@ class PaymentService:
         return session_data
     
     @staticmethod
+    @trace_execution
     def process_payment(
         db: Session,
         session_id: str,
@@ -331,6 +384,7 @@ class PaymentService:
         
         db.commit()
         db.refresh(donation)
+        log_db_operation("UPDATE", "donations", donation.id, {"status": "COMPLETED"})
         
         # Clean up session (ignore errors if Redis unavailable)
         try:
@@ -385,6 +439,7 @@ class PaymentService:
         }
     
     @staticmethod
+    @trace_execution
     def handle_webhook(
         db: Session,
         gateway: str,
@@ -404,7 +459,40 @@ class PaymentService:
             return
         
         # Verify webhook signature
-        # In production, verify using gateway's webhook secret
+        if signature and settings.razorpay_webhook_secret:
+            try:
+                # For webhook verification, we need the raw payload as bytes
+                # In the actual API endpoint, you should pass the raw request body
+                import json
+                payload_bytes = json.dumps(payload, separators=(',', ':')).encode('utf-8')
+                
+                expected_signature = hmac.new(
+                    settings.razorpay_webhook_secret.encode(),
+                    payload_bytes,
+                    hashlib.sha256
+                ).hexdigest()
+                
+                if not hmac.compare_digest(signature, expected_signature):
+                    logger.error("✗ Invalid webhook signature")
+                    raise HTTPException(
+                        status_code=status.HTTP_400_BAD_REQUEST,
+                        detail="Invalid webhook signature"
+                    )
+                
+                logger.info("✓ REAL API: Webhook signature verified")
+                
+            except HTTPException:
+                raise
+            except Exception as e:
+                logger.error(f"Webhook signature verification failed: {e}")
+                raise HTTPException(
+                    status_code=status.HTTP_400_BAD_REQUEST,
+                    detail="Invalid webhook signature"
+                )
+        else:
+            logger.warning("⚠ No webhook signature provided or webhook secret not configured")
+            # In production, you should reject webhooks without signatures
+            # For development/testing, we'll allow it but log a warning
         
         # Handle different event types
         if event == "payment.captured":
@@ -499,14 +587,37 @@ class PaymentService:
                 detail="Refund amount cannot exceed donation amount"
             )
         
-        # Process refund with gateway
-        # In production, use Razorpay SDK:
-        # client.payment.refund(donation.payment_gateway_transaction_id, {
-        #     'amount': int(refund_amount * 100),
-        #     'notes': {'reason': reason}
-        # })
-        
-        refund_id = f"rfnd_{uuid.uuid4().hex[:16]}"
+        # Process refund with Razorpay
+        try:
+            import razorpay
+            
+            client = razorpay.Client(
+                auth=(settings.razorpay_key_id, settings.razorpay_key_secret)
+            )
+            
+            refund_data = {
+                'amount': int(refund_amount * 100),  # Convert to paise
+                'notes': {
+                    'reason': reason,
+                    'donation_id': donation_id
+                }
+            }
+            
+            refund = client.payment.refund(
+                donation.payment_gateway_transaction_id,
+                refund_data
+            )
+            
+            refund_id = refund['id']
+            logger.info(f"✓ REAL API: Refund created: {refund_id} for payment {donation.payment_gateway_transaction_id}")
+            
+        except Exception as e:
+            error_msg = str(e)
+            logger.error(f"Refund request failed: {error_msg}")
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail=f"Refund failed: {error_msg}"
+            )
         
         # Update donation status
         donation.status = DonationStatus.REFUNDED

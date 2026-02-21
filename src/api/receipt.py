@@ -18,12 +18,14 @@ from src.schemas.receipt import (
 from src.services.receipt_service import ReceiptService
 from src.middleware.auth import get_current_user
 from src.models.donor import Donor
+from src.utils.trace_logging import trace_execution, log_api_request
 
 
 router = APIRouter(prefix="/api/receipts", tags=["receipts"])
 
 
 @router.post("/generate", response_model=ReceiptResponse, status_code=status.HTTP_201_CREATED)
+@trace_execution
 def generate_receipt(
     request: ReceiptGenerateRequest,
     db: Session = Depends(get_db),
@@ -53,6 +55,7 @@ def generate_receipt(
 
 
 @router.get("/{receipt_id}", response_model=ReceiptResponse)
+@trace_execution
 def get_receipt(
     receipt_id: str,
     db: Session = Depends(get_db),
@@ -83,6 +86,7 @@ def get_receipt(
 
 
 @router.get("/{receipt_id}/download")
+@trace_execution
 def download_receipt(
     receipt_id: str,
     db: Session = Depends(get_db),
@@ -122,6 +126,7 @@ def download_receipt(
 
 
 @router.get("/donation/{donation_id}/download")
+@trace_execution
 def download_receipt_by_donation(
     donation_id: str,
     db: Session = Depends(get_db),
@@ -195,6 +200,7 @@ def download_receipt_by_donation(
 
 
 @router.get("", response_model=List[ReceiptResponse])
+@trace_execution
 def get_receipts(
     ngo_id: Optional[str] = None,
     start_date: Optional[str] = None,
@@ -251,6 +257,7 @@ def get_receipts(
 
 
 @router.post("/filter", response_model=List[ReceiptResponse])
+@trace_execution
 def filter_receipts(
     filters: ReceiptFilterRequest,
     db: Session = Depends(get_db),
@@ -286,6 +293,7 @@ def filter_receipts(
 
 
 @router.post("/deliver", response_model=ReceiptDeliveryResponse)
+@trace_execution
 def deliver_receipt(
     request: ReceiptDeliveryRequest,
     db: Session = Depends(get_db),
@@ -332,6 +340,7 @@ def deliver_receipt(
 
 
 @router.post("/bulk-download")
+@trace_execution
 def bulk_download_receipts(
     request: BulkReceiptDownloadRequest,
     db: Session = Depends(get_db),

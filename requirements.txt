@@ -52,3 +52,6 @@ pillow==11.0.0
 
 # Background Jobs
 apscheduler==3.10.4
+
+# Payment Gateway
+razorpay==1.4.2

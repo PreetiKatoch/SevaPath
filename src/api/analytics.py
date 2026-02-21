@@ -14,11 +14,13 @@ from src.schemas.analytics import (
     ExportFormat
 )
 from src.services.analytics_service import AnalyticsService
+from src.utils.trace_logging import trace_execution, log_api_request
 
 router = APIRouter(prefix="/api/analytics", tags=["analytics"])
 
 
 @router.get("/ngo/{ngo_id}", response_model=AnalyticsReport)
+@trace_execution
 async def get_ngo_analytics(
     ngo_id: str,
     time_window: Optional[str] = None,
@@ -80,6 +82,7 @@ async def get_ngo_analytics(
 
 
 @router.post("/ngo/{ngo_id}/export", response_model=AnalyticsExportResponse)
+@trace_execution
 async def export_ngo_analytics(
     ngo_id: str,
     export_request: AnalyticsExportRequest,
@@ -122,6 +125,7 @@ async def export_ngo_analytics(
 
 
 @router.get("/ngo/{ngo_id}/realtime")
+@trace_execution
 async def get_realtime_donations(
     ngo_id: str,
     db: Session = Depends(get_db),

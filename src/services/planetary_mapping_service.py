@@ -4,6 +4,7 @@ from sqlalchemy.orm import Session
 from sqlalchemy import and_
 from decimal import Decimal
 import uuid
+import logging
 
 from src.models.planetary_remedy_mapping import PlanetaryRemedyMapping
 from src.models.ngo_dasha_tag import NGODashaTag
@@ -14,6 +15,8 @@ from src.schemas.vedic_astrology import (
     NGODashaTagRequest,
     NGODashaTagResponse
 )
+
+logger = logging.getLogger(__name__)
 
 
 class PlanetaryMappingService:
@@ -37,6 +40,82 @@ class PlanetaryMappingService:
     
     # Valid planet names
     VALID_PLANETS = list(SANSKRIT_NAMES.keys())
+    
+    # Remedy item to NGO causes mapping
+    # This maps remedy items to NGO causes for searching NGOs
+    REMEDY_TO_CAUSES_MAPPING = {
+        # Jupiter remedies
+        'yellow chana dal': ['Children_education', 'Children_nutrition'],
+        'chana dal': ['Children_education', 'Children_nutrition'],
+        'channa dal': ['Children_education', 'Children_nutrition'],
+        'turmeric': ['Children_education', 'Children_nutrition'],
+        'bananas': ['Children_nutrition'],
+        'books': ['Children_education'],
+        
+        # Sun remedies
+        'wheat': ['Orphanage'],
+        'jaggery': ['Orphanage'],
+        'copper vessel': ['Temple_trust'],
+        'red cloth': ['Temple_trust'],
+        
+        # Moon remedies
+        'rice': ['Old_age_home'],
+        'milk': [ 'Animal_care'],
+        'white sweets': ['Old_age_home'],
+        'water pot': ['Old_age_home'],
+        'cow': ['Cow_care', 'Animal_care'],
+        'dog': ['Stray_dogs', 'Animal_care'],
+        
+        # Mars remedies
+        'red lentils': ['Orphanage'],
+        'masoor': ['Orphanage'],
+        'tools': ['Skill_development'],
+        'hammer': ['Skill_development'],
+        'brown dog': ['Animal_care'],
+        
+        # Mercury remedies
+        'stationery': ['Children_education'],
+        'birds': ['Bird_care'],
+        'moong dal': ['Temple_trust', 'Bird_care'],
+        'grains': ['Temple_trust', 'Bird_care'],
+        
+        # Venus remedies
+        'white clothes': ['Women_skill'],
+        'stitching': ['Women_skill'],
+        'perfume': ['Women_skill'],
+        'peda': ['Cow_care'],
+        'roti': ['Cow_care', 'Stray_dogs'],
+        
+        # Saturn remedies
+        'black sesame': ['Old_age_home'],
+        'mustard oil': ['Old_age_home'],
+        'footwear': ['Disability'],
+        'blankets': ['Old_age_home', 'Disability'],
+        'wheelchair': ['Disability'],
+        'walking sticks': ['Disability'],
+        'hearing aids': ['Disability'],
+        'prosthetics': ['Disability'],
+        'audio books': ['Disability'],
+        'braille books': ['Disability'],
+        'physiotherapy': ['Disability'],
+        'black dog': ['Stray_dogs'],
+        
+        # Rahu remedies
+        'black gram': ['Orphanage'],
+        'urad': ['Orphanage'],
+        'coconut': ['Temple_trust'],
+        'electronics recycling': ['Skill_development'],
+        'waste management': ['Sanitation', 'Skill_development'],
+        
+        # Ketu remedies
+        'mixed grains': ['Old_age_home', 'Animal_care'],
+        'brown blankets': ['Old_age_home'],
+        'spiritual books': ['Old_age_home'],
+        'mixed color dogs': ['Stray_dogs'],
+    }
+    
+    # Backward compatibility: Keep old name as alias
+    REMEDY_TO_TAG_MAPPING = REMEDY_TO_CAUSES_MAPPING
     
     def __init__(self, db: Session):
         """
@@ -297,6 +376,58 @@ class PlanetaryMappingService:
         )
         
         return query.all()
+    
+    def get_ngo_causes_for_remedy(self, remedy_item: str) -> List[str]:
+        """
+        Convert remedy item to NGO causes for searching.
+        
+        This method maps traditional Vedic remedy items to NGO cause categories,
+        enabling donors to find NGOs that can fulfill their remedy through donations.
+        
+        Args:
+            remedy_item: Remedy item name (e.g., 'books', 'channa dal', 'wheelchair')
+        
+        Returns:
+            List of NGO causes that match the remedy item
+        
+        Example:
+            get_ngo_causes_for_remedy('books') -> ['Children_education']
+            get_ngo_causes_for_remedy('channa dal') -> ['Children_education', 'Children_nutrition']
+            get_ngo_causes_for_remedy('wheelchair') -> ['Disability']
+        """
+        remedy_lower = remedy_item.lower().strip()
+        
+        # Direct match
+        if remedy_lower in self.REMEDY_TO_CAUSES_MAPPING:
+            return self.REMEDY_TO_CAUSES_MAPPING[remedy_lower]
+        
+        # Partial match - check if remedy contains any key
+        matching_causes = set()
+        for key, causes in self.REMEDY_TO_CAUSES_MAPPING.items():
+            if key in remedy_lower or remedy_lower in key:
+                matching_causes.update(causes)
+        
+        return list(matching_causes) if matching_causes else []
+    
+    def get_ngo_tags_for_remedy(self, remedy_item: str) -> List[str]:
+        """
+        Deprecated: Use get_ngo_causes_for_remedy() instead.
+        
+        This method is maintained for backward compatibility but will be removed
+        in a future version. The "tags" are actually "causes" - use the new method
+        for clearer terminology.
+        
+        Args:
+            remedy_item: Remedy item name
+        
+        Returns:
+            List of NGO causes (previously called "tags")
+        """
+        logger.warning(
+            f"get_ngo_tags_for_remedy() is deprecated. Use get_ngo_causes_for_remedy() instead. "
+            f"Called with remedy_item='{remedy_item}'"
+        )
+        return self.get_ngo_causes_for_remedy(remedy_item)
 
 
 

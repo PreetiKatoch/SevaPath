@@ -102,6 +102,108 @@ export default function DonatePage() {
     }
   };
 
+  const openRazorpayCheckout = (sessionData: any, finalAmount: string, donorId: string) => {
+    // Load Razorpay script dynamically
+    const script = document.createElement('script');
+    script.src = 'https://checkout.razorpay.com/v1/checkout.js';
+    script.async = true;
+    script.onload = () => {
+      const options = {
+        key: sessionData.gateway_key,
+        amount: sessionData.amount * 100, // Amount in paise
+        currency: sessionData.currency,
+        name: 'SevaPath',
+        description: `Donation to ${ngoName}`,
+        order_id: sessionData.gateway_order_id,
+        
+        handler: async function (razorpayResponse: any) {
+          try {
+            console.log('✓ Payment successful, confirming...');
+            
+            // Call confirmation endpoint
+            const confirmResult = await ApiService.confirmPayment({
+              session_id: sessionData.session_id,
+              payment_gateway_response: {
+                razorpay_order_id: razorpayResponse.razorpay_order_id,
+                razorpay_payment_id: razorpayResponse.razorpay_payment_id,
+                razorpay_signature: razorpayResponse.razorpay_signature
+              }
+            });
+            
+            console.log('✓ Payment confirmed:', confirmResult);
+            
+            // Store donation amount for success message
+            setDonationAmount(finalAmount);
+            
+            // Show success message
+            setShowSuccess(true);
+            setCountdown(3);
+            
+            Animated.parallel([
+              Animated.timing(fadeAnim, {
+                toValue: 1,
+                duration: 300,
+                useNativeDriver: true,
+              }),
+              Animated.spring(scaleAnim, {
+                toValue: 1,
+                friction: 8,
+                tension: 40,
+                useNativeDriver: true,
+              }),
+            ]).start();
+            
+          } catch (error: any) {
+            console.error('Payment confirmation failed:', error);
+            Alert.alert(
+              'Verification Failed',
+              'Payment was successful but verification failed. Please contact support with donation ID: ' + sessionData.donation_id
+            );
+          } finally {
+            setDonating(false);
+          }
+        },
+        
+        modal: {
+          ondismiss: function() {
+            console.log('Payment cancelled by user');
+            Alert.alert('Cancelled', 'Payment was cancelled');
+            setDonating(false);
+          }
+        },
+        
+        prefill: {
+          name: ngoData?.name || '',
+        },
+        
+        theme: {
+          color: '#fa820b'
+        }
+      };
+
+      // @ts-ignore - Razorpay is loaded dynamically
+      const rzp = new window.Razorpay(options);
+      
+      rzp.on('payment.failed', function (response: any) {
+        console.error('Payment failed:', response.error);
+        Alert.alert(
+          'Payment Failed',
+          response.error.description || 'Payment failed. Please try again.'
+        );
+        setDonating(false);
+      });
+      
+      rzp.open();
+    };
+    
+    script.onerror = () => {
+      Alert.alert('Error', 'Failed to load payment gateway. Please try again.');
+      setDonating(false);
+    };
+    
+    document.body.appendChild(script);
+  };
+
   const handleDonate = async () => {
     const finalAmount = customAmount || selectedAmount;
 
@@ -154,7 +256,7 @@ export default function DonatePage() {
           
           // Step 2: Create initial donation (shows in history immediately)
           console.log('🔵 Step 2: Creating initial donation...');
-          console.log('🔗 Linking initial donation to recurring setup ID:', recurringSetup.id);
+          console.log('🔗 Linking initial donation to recurring setup ID:', (recurringSetup as any).id);
           // Note: We create a one-time donation that will show in history
           // The recurring setup will handle future automatic payments
           const initialDonationData = {
@@ -164,15 +266,16 @@ export default function DonatePage() {
             currency: 'INR',
             payment_method: 'upi_vpa',
             is_anonymous: false,
-            recurring_donation_id: recurringSetup.id  // 🔗 Link to recurring setup
+            recurring_donation_id: (recurringSetup as any).id  // 🔗 Link to recurring setup
           };
 
-          const initialDonation = await ApiService.createDonation(initialDonationData);
-          console.log('✅ Step 2 Complete: Initial donation created:', initialDonation);
+          const sessionData = await ApiService.createDonation(initialDonationData);
+          console.log('✅ Step 2 Complete: Initial donation created:', sessionData);
           console.log('✅ Recurring donation flow completed successfully!');
           
-          // The initial donation will show in history immediately
-          // Future recurring payments will be processed automatically by the backend
+          // Open Razorpay checkout for initial payment
+          openRazorpayCheckout(sessionData, finalAmount, donorId);
+          
         } catch (recurringError: any) {
           console.error('❌ Recurring donation creation failed:', recurringError);
           throw new Error(`Recurring donation failed: ${recurringError.message}`);
@@ -188,34 +291,16 @@ export default function DonatePage() {
           is_anonymous: false
         };
 
-        await ApiService.createDonation(donationData);
+        const sessionData = await ApiService.createDonation(donationData);
+        console.log('✓ Donation created, opening Razorpay checkout...');
+        
+        // Open Razorpay checkout
+        openRazorpayCheckout(sessionData, finalAmount, donorId);
       }
-
-      // Store donation amount for success message
-      setDonationAmount(finalAmount);
-
-      // Show success message with animation
-      setShowSuccess(true);
-      setCountdown(3);
-      
-      Animated.parallel([
-        Animated.timing(fadeAnim, {
-          toValue: 1,
-          duration: 300,
-          useNativeDriver: true,
-        }),
-        Animated.spring(scaleAnim, {
-          toValue: 1,
-          friction: 8,
-          tension: 40,
-          useNativeDriver: true,
-        }),
-      ]).start();
 
     } catch (error: any) {
       console.error('Donation failed:', error);
       Alert.alert('Donation Failed', error.message || 'Please try again');
-    } finally {
       setDonating(false);
     }
   };
@@ -367,7 +452,7 @@ export default function DonatePage() {
               },
             ]}
           >
-            <Surface style={styles.successCard} elevation={8}>
+            <Surface style={styles.successCard} elevation={5}>
               {/* Success Icon */}
               <View style={styles.successIconContainer}>
                 <View style={styles.successIconCircle}>

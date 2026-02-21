@@ -3,6 +3,7 @@ from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel
 from datetime import date
 from src.services.calendar_converter import CalendarConverter
+from src.utils.trace_logging import trace_execution, log_api_request
 
 router = APIRouter(prefix="/api/calendar", tags=["calendar"])
 

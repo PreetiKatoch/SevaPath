@@ -67,6 +67,7 @@ services:
       ENCRYPTION_KEY: ${ENCRYPTION_KEY}
       DEBUG: ${DEBUG:-false}
       LOG_LEVEL: ${LOG_LEVEL:-INFO}
+      ENABLE_TRACE_LOGGING: ${ENABLE_TRACE_LOGGING:-false}
       APP_NAME: ${APP_NAME:-NGO Donation Platform}
       APP_VERSION: ${APP_VERSION:-1.0.0}
       ALGORITHM: ${ALGORITHM:-HS256}
@@ -87,9 +88,15 @@ services:
       SMTP_USER: ${SMTP_USER:-}
       SMTP_PASSWORD: ${SMTP_PASSWORD:-}
       
-      # Payment Gateway (optional)
+      # Payment Gateway (Legacy - kept for backward compatibility)
       PAYMENT_GATEWAY_KEY: ${PAYMENT_GATEWAY_KEY:-}
       PAYMENT_GATEWAY_SECRET: ${PAYMENT_GATEWAY_SECRET:-}
+      PAYMENT_GATEWAY_API_KEY: ${PAYMENT_GATEWAY_API_KEY:-}
+      
+      # Razorpay Configuration
+      RAZORPAY_KEY_ID: ${RAZORPAY_KEY_ID:-}
+      RAZORPAY_KEY_SECRET: ${RAZORPAY_KEY_SECRET:-}
+      RAZORPAY_WEBHOOK_SECRET: ${RAZORPAY_WEBHOOK_SECRET:-}
     ports:
       - "${BACKEND_PORT:-8000}:8000"
     volumes:
