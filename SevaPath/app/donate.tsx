@@ -19,6 +19,7 @@ import {
 } from "react-native";
 import { Surface } from "react-native-paper";
 import ApiService from "../services/api.service";
+import BeneficiarySelector, { Beneficiary } from "../components/BeneficiarySelector";
 
 const { width: screenWidth } = Dimensions.get("window");
 
@@ -41,6 +42,10 @@ export default function DonatePage() {
   const [showSuccess, setShowSuccess] = useState(false);
   const [countdown, setCountdown] = useState(3);
   const [donationAmount, setDonationAmount] = useState("");
+  const [selectedBeneficiary, setSelectedBeneficiary] = useState<Beneficiary>({
+    name: 'Self',
+    type: 'self',
+  });
 
   const fadeAnim = useRef(new Animated.Value(0)).current;
   const scaleAnim = useRef(new Animated.Value(0.8)).current;
@@ -266,7 +271,8 @@ export default function DonatePage() {
             currency: 'INR',
             payment_method: 'upi_vpa',
             is_anonymous: false,
-            recurring_donation_id: (recurringSetup as any).id  // 🔗 Link to recurring setup
+            recurring_donation_id: (recurringSetup as any).id,  // 🔗 Link to recurring setup
+            family_member_id: selectedBeneficiary.type === 'family_member' ? selectedBeneficiary.id : undefined,
           };
 
           const sessionData = await ApiService.createDonation(initialDonationData);
@@ -288,7 +294,8 @@ export default function DonatePage() {
           amount: parseInt(finalAmount),
           currency: 'INR',
           payment_method: 'upi_vpa',
-          is_anonymous: false
+          is_anonymous: false,
+          family_member_id: selectedBeneficiary.type === 'family_member' ? selectedBeneficiary.id : undefined,
         };
 
         const sessionData = await ApiService.createDonation(donationData);
@@ -344,6 +351,13 @@ export default function DonatePage() {
                 <Text style={styles.ngoSub}>Verified Seva Partner</Text>
               </View>
             </View>
+
+            {/* 1.5 Beneficiary Selector */}
+            <BeneficiarySelector
+              selectedBeneficiary={selectedBeneficiary}
+              onBeneficiaryChange={setSelectedBeneficiary}
+              disabled={donating}
+            />
 
             {/* 2. Amount Selection */}
             <Text style={styles.label}>Select Amount</Text>
@@ -467,6 +481,14 @@ export default function DonatePage() {
               <View style={styles.successDetails}>
                 <Text style={styles.successAmount}>₹{donationAmount}</Text>
                 <Text style={styles.successNGO}>to {ngoName}</Text>
+                {selectedBeneficiary.type === 'family_member' && (
+                  <View style={styles.successBeneficiaryBadge}>
+                    <Ionicons name="people" size={16} color="#7c3aed" />
+                    <Text style={styles.successBeneficiaryText}>
+                      For {selectedBeneficiary.name} ({selectedBeneficiary.relationship})
+                    </Text>
+                  </View>
+                )}
                 {isRecurring && (
                   <View style={styles.successRecurringBadge}>
                     <Ionicons name="repeat" size={16} color="#7c3aed" />
@@ -707,6 +729,21 @@ const styles = StyleSheet.create({
   success80GText: {
     fontSize: 13,
     color: "#15803d",
+    fontWeight: "600",
+    marginLeft: 6,
+  },
+  successBeneficiaryBadge: {
+    flexDirection: "row",
+    alignItems: "center",
+    backgroundColor: "#f5f3ff",
+    paddingHorizontal: 12,
+    paddingVertical: 8,
+    borderRadius: 12,
+    marginTop: 8,
+  },
+  successBeneficiaryText: {
+    fontSize: 13,
+    color: "#7c3aed",
     fontWeight: "600",
     marginLeft: 6,
   },

@@ -44,6 +44,19 @@ async function handleRegister(event) {
     const errorDiv = document.getElementById('error');
     const successDiv = document.getElementById('success');
     
+    // Validate cause selection first
+    if (!validateCauseSelection()) {
+        errorDiv.textContent = 'Please select between 1 and 3 causes';
+        errorDiv.classList.add('show');
+        return;
+    }
+    
+    // Get selected causes as array of cause codes
+    const causesSelect = document.getElementById('causes');
+    const selectedCauses = Array.from(causesSelect.selectedOptions).map(option => 
+        option.getAttribute('data-code')
+    );
+    
     // Get form values
     const formData = {
         name: document.getElementById('name').value,
@@ -55,7 +68,7 @@ async function handleRegister(event) {
         address: document.getElementById('address').value,
         city: document.getElementById('city').value,
         state: document.getElementById('state').value,
-        causes: document.getElementById('causes').value.split(',').map(c => c.trim()),
+        causes: selectedCauses,
         bank_account: {
             account_number: document.getElementById('account_number').value,
             ifsc_code: document.getElementById('ifsc_code').value,

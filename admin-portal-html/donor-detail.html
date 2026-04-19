@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Portal - Donor Details</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="nav-brand">Admin Portal</div>
+        <div class="nav-menu">
+            <a href="dashboard.html">Dashboard</a>
+            <a href="ngos.html">NGOs</a>
+            <a href="donors.html" class="active">Donors</a>
+            <a href="causes.html">Causes</a>
+            <a href="remedies.html">Remedies</a>
+            <a href="planets.html">Planets</a>
+            <a href="audit-logs.html">Audit Logs</a>
+            <span id="adminUsername"></span>
+            <button onclick="handleLogout()" class="btn-secondary">Logout</button>
+        </div>
+    </nav>
+    
+    <div class="container">
+        <div class="dashboard">
+            <div class="header-actions">
+                <h1>Donor Details</h1>
+                <button onclick="window.location.href='donors.html'" class="btn-secondary">
+                    Back to Donors
+                </button>
+            </div>
+            
+            <div id="error" class="error"></div>
+            <div id="success" class="success"></div>
+            
+            <div id="donorDetails">
+                <p>Loading donor details...</p>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Edit Donor Modal -->
+    <div id="editModal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeEditModal()">&times;</span>
+            <h2>Edit Donor Information</h2>
+            <form id="editForm" onsubmit="updateDonor(event)">
+                <div class="form-group">
+                    <label for="editName">Name:</label>
+                    <input type="text" id="editName" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="editEmail">Email:</label>
+                    <input type="email" id="editEmail">
+                </div>
+                
+                <div class="form-group">
+                    <label for="editPhone">Phone Number:</label>
+                    <input type="tel" id="editPhone">
+                </div>
+                
+                <div class="form-group">
+                    <label for="editAddress">Address:</label>
+                    <textarea id="editAddress" rows="3"></textarea>
+                </div>
+                
+                <div class="form-group">
+                    <label for="editPlaceOfBirth">Place of Birth:</label>
+                    <input type="text" id="editPlaceOfBirth">
+                </div>
+                
+                <div class="form-group">
+                    <label for="editDateOfBirth">Date of Birth:</label>
+                    <input type="date" id="editDateOfBirth">
+                </div>
+                
+                <div class="form-group">
+                    <label for="editTimeOfBirth">Time of Birth:</label>
+                    <input type="time" id="editTimeOfBirth">
+                </div>
+                
+                <div class="form-group">
+                    <label for="editMahadasha">Current Mahadasha:</label>
+                    <input type="text" id="editMahadasha">
+                </div>
+                
+                <div class="form-group">
+                    <label for="editAntardasha">Current Antardasha:</label>
+                    <input type="text" id="editAntardasha">
+                </div>
+                
+                <div class="form-group">
+                    <label for="editDashaSource">Dasha Source:</label>
+                    <select id="editDashaSource">
+                        <option value="calculated">Calculated</option>
+                        <option value="manual_override">Manual Override</option>
+                    </select>
+                </div>
+                
+                <div class="form-actions">
+                    <button type="submit" class="btn-primary">Save Changes</button>
+                    <button type="button" onclick="closeEditModal()" class="btn-secondary">Cancel</button>
+                </div>
+            </form>
+        </div>
+    </div>
+    
+    <script src="js/auth.js"></script>
+    <script src="js/api.js"></script>
+    <script src="js/donor-detail.js"></script>
+</body>
+</html>

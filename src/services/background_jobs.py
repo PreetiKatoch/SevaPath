@@ -94,6 +94,17 @@ class BackgroundJobsManager:
         )
         logger.info("Scheduled remedy price update job (weekly on Monday at 1 AM)")
         
+        # Job 4: Daily KYC expiry check job (runs at 4 AM)
+        self.scheduler.add_job(
+            func=check_kyc_expiry_job,
+            trigger=CronTrigger(hour=4, minute=0),
+            id='kyc_expiry_check_job',
+            name='Check KYC expiry',
+            replace_existing=True,
+            misfire_grace_time=3600
+        )
+        logger.info("Scheduled KYC expiry check job (daily at 4 AM)")
+        
         logger.info("All background jobs scheduled successfully")
 
 
@@ -377,3 +388,94 @@ def stop_background_jobs():
         _jobs_manager.shutdown()
         _jobs_manager = None
         logger.info("Background jobs stopped successfully")
+
+
+
+# Job 4: KYC Expiry Check Job
+def check_kyc_expiry_job():
+    """
+    Background job to check NGO KYC expiry and send reminders.
+    
+    This job:
+    - Checks for NGOs where kyc_expiry_date < today AND kyc_status = 'verified'
+    - Updates kyc_status to 'expired'
+    - Sends email notification to NGO
+    - Checks for NGOs where kyc_expiry_date is 30 days away
+    - Sends reminder email
+    
+    Requirements: BR-1.7, BR-7
+    
+    Runs: Daily at 4 AM
+    """
+    logger.info("Starting KYC expiry check job")
+    
+    db: Optional[Session] = None
+    try:
+        from datetime import date, timedelta
+        from src.models.ngo import NGO
+        from src.services.email_service import EmailService
+        
+        db = SessionLocal()
+        email_service = EmailService()
+        
+        today = date.today()
+        reminder_date = today + timedelta(days=30)
+        
+        # Step 1: Find and expire NGOs with expired KYC
+        expired_ngos = db.query(NGO).filter(
+            NGO.kyc_status == 'verified',
+            NGO.kyc_expiry_date < today,
+            NGO.is_active == True
+        ).all()
+        
+        logger.info(f"Found {len(expired_ngos)} NGOs with expired KYC")
+        
+        expired_count = 0
+        for ngo in expired_ngos:
+            try:
+                # Update status to expired
+                ngo.kyc_status = 'expired'
+                db.commit()
+                
+                # Send expiry notification email
+                if ngo.email:
+                    email_service.send_kyc_expired_email(ngo.email, ngo.name)
+                
+                expired_count += 1
+                logger.info(f"Marked NGO {ngo.id} KYC as expired and sent notification")
+                
+            except Exception as e:
+                logger.error(f"Failed to process expired KYC for NGO {ngo.id}: {str(e)}")
+                db.rollback()
+        
+        # Step 2: Find NGOs with KYC expiring in 30 days and send reminders
+        reminder_ngos = db.query(NGO).filter(
+            NGO.kyc_status == 'verified',
+            NGO.kyc_expiry_date == reminder_date,
+            NGO.is_active == True
+        ).all()
+        
+        logger.info(f"Found {len(reminder_ngos)} NGOs with KYC expiring in 30 days")
+        
+        reminder_count = 0
+        for ngo in reminder_ngos:
+            try:
+                # Send reminder email
+                if ngo.email:
+                    email_service.send_kyc_expiry_reminder_email(ngo.email, ngo.name, 30)
+                    reminder_count += 1
+                    logger.info(f"Sent KYC expiry reminder to NGO {ngo.id}")
+                
+            except Exception as e:
+                logger.error(f"Failed to send KYC reminder for NGO {ngo.id}: {str(e)}")
+        
+        logger.info(
+            f"KYC expiry check job completed: "
+            f"{expired_count} NGOs expired, {reminder_count} reminders sent"
+        )
+        
+    except Exception as e:
+        logger.error(f"KYC expiry check job failed: {str(e)}")
+    finally:
+        if db:
+            db.close()

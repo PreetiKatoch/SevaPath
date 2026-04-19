@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Portal - Donors</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="nav-brand">Admin Portal</div>
+        <div class="nav-menu">
+            <a href="dashboard.html">Dashboard</a>
+            <a href="ngos.html">NGOs</a>
+            <a href="donors.html" class="active">Donors</a>
+            <a href="causes.html">Causes</a>
+            <a href="remedies.html">Remedies</a>
+            <a href="planets.html">Planets</a>
+            <a href="audit-logs.html">Audit Logs</a>
+            <span id="adminUsername"></span>
+            <button onclick="handleLogout()" class="btn-secondary">Logout</button>
+        </div>
+    </nav>
+    
+    <div class="container">
+        <div class="dashboard">
+            <h1>Donor Management</h1>
+            
+            <div id="error" class="error"></div>
+            <div id="success" class="success"></div>
+            
+            <div class="card">
+                <div class="filters">
+                    <div class="filter-group">
+                        <input 
+                            type="text" 
+                            id="searchInput" 
+                            placeholder="Search by name or email..." 
+                            class="search-input"
+                        >
+                        <button onclick="searchDonors()" class="btn-primary">Search</button>
+                    </div>
+                    
+                    <div class="filter-group">
+                        <label for="dashaSourceFilter">Dasha Source:</label>
+                        <select id="dashaSourceFilter" onchange="filterDonors()">
+                            <option value="">All</option>
+                            <option value="calculated">Calculated</option>
+                            <option value="manual_override">Manual Override</option>
+                        </select>
+                        
+                        <label for="kycStatusFilter">KYC Status:</label>
+                        <select id="kycStatusFilter" onchange="filterDonors()">
+                            <option value="">All</option>
+                            <option value="pending">Pending</option>
+                            <option value="verified">Verified</option>
+                            <option value="rejected">Rejected</option>
+                            <option value="expired">Expired</option>
+                        </select>
+                    </div>
+                </div>
+                
+                <div id="donorsTable">
+                    <p>Loading donors...</p>
+                </div>
+                
+                <div id="pagination" class="pagination"></div>
+            </div>
+        </div>
+    </div>
+    
+    <script src="js/auth.js"></script>
+    <script src="js/api.js"></script>
+    <script src="js/donors.js"></script>
+</body>
+</html>

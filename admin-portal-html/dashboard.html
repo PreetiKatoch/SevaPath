@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Portal - Dashboard</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="nav-brand">Admin Portal</div>
+        <div class="nav-menu">
+            <a href="dashboard.html" class="active">Dashboard</a>
+            <a href="ngos.html">NGOs</a>
+            <a href="donors.html">Donors</a>
+            <a href="causes.html">Causes</a>
+            <a href="remedies.html">Remedies</a>
+            <a href="planets.html">Planets</a>
+            <a href="audit-logs.html">Audit Logs</a>
+            <span id="adminUsername" class="admin-username"></span>
+            <button onclick="handleLogout()" class="btn-secondary">Logout</button>
+        </div>
+    </nav>
+    
+    <div class="container">
+        <div class="dashboard">
+            <h1>Dashboard</h1>
+            
+            <div id="error" class="error"></div>
+            <div id="success" class="success"></div>
+            
+            <!-- Statistics Cards -->
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-icon">🕉️</div>
+                    <div class="stat-content">
+                        <div class="stat-value" id="totalRemedies">-</div>
+                        <div class="stat-label">Total Remedies</div>
+                    </div>
+                </div>
+                
+                <div class="stat-card">
+                    <div class="stat-icon">🎯</div>
+                    <div class="stat-content">
+                        <div class="stat-value" id="totalCauses">-</div>
+                        <div class="stat-label">Total Causes</div>
+                    </div>
+                </div>
+                
+                <div class="stat-card">
+                    <div class="stat-icon">🏛️</div>
+                    <div class="stat-content">
+                        <div class="stat-value" id="totalNGOs">-</div>
+                        <div class="stat-label">Total NGOs</div>
+                    </div>
+                </div>
+                
+                <div class="stat-card">
+                    <div class="stat-icon">👥</div>
+                    <div class="stat-content">
+                        <div class="stat-value" id="totalDonors">-</div>
+                        <div class="stat-label">Total Donors</div>
+                    </div>
+                </div>
+                
+                <div class="stat-card highlight">
+                    <div class="stat-icon">⏳</div>
+                    <div class="stat-content">
+                        <div class="stat-value" id="pendingNGOs">-</div>
+                        <div class="stat-label">Pending NGOs</div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Recent Audit Logs -->
+            <div class="card">
+                <h2>Recent Activity</h2>
+                <div id="auditLogsLoading" class="loading">Loading audit logs...</div>
+                <div id="auditLogsContainer" style="display: none;">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>Timestamp</th>
+                                <th>Admin</th>
+                                <th>Action</th>
+                                <th>Entity Type</th>
+                                <th>Entity ID</th>
+                            </tr>
+                        </thead>
+                        <tbody id="auditLogsTable">
+                            <!-- Populated by JavaScript -->
+                        </tbody>
+                    </table>
+                    <div class="view-all">
+                        <a href="audit-logs.html" class="btn-link">View All Audit Logs →</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <script src="js/auth.js"></script>
+    <script src="js/api.js"></script>
+    <script src="js/dashboard.js"></script>
+</body>
+</html>

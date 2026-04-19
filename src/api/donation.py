@@ -44,13 +44,14 @@ def create_one_time_donation(
     """
     Create a one-time donation
     
-    Requirements: 5.1, 11.5, 26.1
+    Requirements: 5.1, 7.1, 7.2, 7.3, 7.4, 11.5, 18.1, 18.4, 26.1
     
     This endpoint:
     - Validates donor, NGO, and campaign
     - Creates donation record
     - Initiates payment session
     - Stores dasha fields if provided
+    - Stores family_member_id if provided (beneficiary)
     - Updates recommendation donation count if applicable
     - Returns payment session details for client-side processing
     """
@@ -72,6 +73,7 @@ def create_one_time_donation(
             campaign_id=request.campaign_id,
             is_anonymous=request.is_anonymous,
             recurring_donation_id=request.recurring_donation_id,
+            family_member_id=request.family_member_id,
             dasha_planet=request.dasha_planet,
             is_dasha_remedy=request.is_dasha_remedy,
             remedy_item_name=request.remedy_item_name
@@ -387,6 +389,7 @@ def get_donation_history(
     max_amount: Optional[float] = Query(None, description="Filter by maximum amount"),
     is_dasha_remedy: Optional[bool] = Query(None, description="Filter by dasha remedy donations"),
     dasha_planet: Optional[str] = Query(None, description="Filter by specific dasha planet"),
+    family_member_id: Optional[str] = Query(None, description="Filter by family member beneficiary"),
     limit: int = Query(100, ge=1, le=1000, description="Maximum number of results"),
     offset: int = Query(0, ge=0, description="Offset for pagination"),
     db: Session = Depends(get_db),
@@ -395,11 +398,13 @@ def get_donation_history(
     """
     Get donation history with filtering
     
-    Requirements: 5.2, 7.1, 7.2
+    Requirements: 5.2, 7.1, 7.2, 8.1, 8.2, 8.3, 8.4, 8.5
     
     This endpoint:
     - Returns all donations for the authenticated donor
-    - Supports filtering by NGO, campaign, status, date range, amount, and dasha fields
+    - Supports filtering by NGO, campaign, status, date range, amount, dasha fields, and family member
+    - Includes family member name and relationship in response (Requirements: 8.2, 8.5)
+    - Returns donations for soft-deleted family members with their names (Requirement: 8.5)
     - Supports pagination
     """
     try:
@@ -415,19 +420,23 @@ def get_donation_history(
             max_amount=max_amount,
             is_dasha_remedy=is_dasha_remedy,
             dasha_planet=dasha_planet,
+            family_member_id=family_member_id,
             limit=limit,
             offset=offset
         )
         
-        # Manually construct donation responses to ensure NGO data is included
+        # Manually construct donation responses to ensure NGO and family member data is included
         donation_responses = []
         for d in result["donations"]:
-            # Debug: Log NGO data
+            # Debug: Log NGO and family member data
             logger.info(f"Processing donation {d.id}, NGO: {d.ngo}, NGO ID: {d.ngo_id}")
             if d.ngo:
                 logger.info(f"NGO name: {d.ngo.name}, causes: {d.ngo.causes}")
             else:
                 logger.warning(f"Donation {d.id} has no NGO object!")
+            
+            if d.family_member:
+                logger.info(f"Family member: {d.family_member.name}, relationship: {d.family_member.relationship_type}")
             
             # Convert donation to dict
             donation_dict = {
@@ -454,6 +463,9 @@ def get_donation_history(
                 "antardasha_planet": None,
                 "recurring_donation_id": d.recurring_donation_id,
                 "next_payment_date": None,
+                "family_member_id": d.family_member_id,
+                "family_member_name": None,
+                "family_member_relationship": None,
             }
             
             # Add NGO data if available
@@ -470,6 +482,12 @@ def get_donation_history(
                 donation_dict["ngo"] = None
                 logger.warning(f"No NGO data for donation {d.id}")
             
+            # Add family member data if available (Requirements: 8.2, 8.5)
+            if d.family_member:
+                donation_dict["family_member_name"] = d.family_member.name
+                donation_dict["family_member_relationship"] = d.family_member.relationship_type.value
+                logger.info(f"Added family member data: {donation_dict['family_member_name']}")
+            
             # Add recurring donation data if available
             if d.recurring_donation:
                 donation_dict["next_payment_date"] = d.recurring_donation.next_payment_date
@@ -477,7 +495,7 @@ def get_donation_history(
             
             donation_responses.append(DonationResponse(**donation_dict))
         
-        logger.info(f"Returning {len(donation_responses)} donations with NGO data")
+        logger.info(f"Returning {len(donation_responses)} donations with NGO and family member data")
         
         return DonationHistoryResponse(
             donations=donation_responses,

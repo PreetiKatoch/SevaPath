@@ -180,46 +180,36 @@ class PlanetList(BaseModel):
 
 
 # ============================================================================
-# NGO Dasha Tag Schemas (Subtask 4.5)
+# Dasha Override Schemas (BR-3)
 # ============================================================================
 
-class NGODashaTagRequest(BaseModel):
+class DashaOverrideRequest(BaseModel):
     """
-    Request to add dasha tags to an NGO
-    Requirements: 10.1, 10.2
+    Request to manually override calculated dasha
+    Requirements: BR-3
     """
-    planet: str = Field(..., description="Planet name (e.g., 'Jupiter', 'Venus')")
-    remedy_types: List[str] = Field(..., min_length=1, description="Types of remedies supported")
+    antardasha_planet: str = Field(..., description="Antardasha planet (required)")
+    mahadasha_planet: Optional[str] = Field(None, description="Mahadasha planet (optional)")
     
-    @field_validator('planet')
+    @field_validator('antardasha_planet', 'mahadasha_planet')
     @classmethod
-    def validate_planet(cls, v: str) -> str:
+    def validate_planet(cls, v: Optional[str]) -> Optional[str]:
         """Validate planet is one of the nine Navagraha"""
+        if v is None:
+            return v
         valid_planets = ['Sun', 'Moon', 'Mars', 'Mercury', 'Jupiter', 'Venus', 'Saturn', 'Rahu', 'Ketu']
         if v not in valid_planets:
             raise ValueError(f"Planet must be one of: {', '.join(valid_planets)}")
         return v
-    
-    @field_validator('remedy_types')
-    @classmethod
-    def validate_remedy_types(cls, v: List[str]) -> List[str]:
-        """Validate remedy types are not empty"""
-        if not v:
-            raise ValueError("At least one remedy type must be specified")
-        return v
 
 
-class NGODashaTagResponse(BaseModel):
+class DashaOverrideResponse(BaseModel):
     """
-    Response containing NGO dasha tag details
-    Requirements: 10.1, 10.2
+    Response after dasha override
+    Requirements: BR-3
     """
-    id: str = Field(..., description="Tag ID")
-    ngo_id: str = Field(..., description="NGO ID")
-    planet: str = Field(..., description="Planet name")
-    remedy_types: List[str] = Field(..., description="Types of remedies supported")
-    created_at: datetime = Field(..., description="When tag was created")
-    
-    class Config:
-        from_attributes = True
+    current_mahadasha: Optional[str] = Field(None, description="Current Mahadasha planet")
+    current_antardasha: str = Field(..., description="Current Antardasha planet")
+    dasha_source: str = Field(..., description="Source of dasha (manual_override or calculated)")
+    message: str = Field(..., description="Success message")
 

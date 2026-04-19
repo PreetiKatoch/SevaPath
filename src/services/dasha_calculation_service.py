@@ -407,3 +407,97 @@ class DashaCalculationService:
         
         logger.debug(f"Retrieved cached dasha for donor {donor_id}")
         return dasha_periods
+
+    @trace_execution
+    def calculate_dasha_for_family_member(self, family_member_id: str, donor_id: str) -> DashaPeriods:
+        """
+        Calculate and store dasha periods for a family member.
+        
+        This method reuses the existing dasha calculation logic for family members:
+        1. Gets family member's birth details
+        2. Verifies ownership (family member belongs to donor)
+        3. Decrypts birth details
+        4. Calls VedicAstrologyService to calculate dasha
+        5. Stores Mahadasha and Antardasha in family_members table
+        6. Updates dasha_last_calculated timestamp
+        
+        Requirements: 5.1, 5.2, 5.3, 5.4, 5.6
+        
+        Args:
+            family_member_id: ID of the family member
+            donor_id: ID of the donor (for ownership verification)
+            
+        Returns:
+            DashaPeriods object with calculated periods
+            
+        Raises:
+            DashaCalculationError: If family member not found, ownership check fails, or calculation fails
+        """
+        from src.models.family_member import FamilyMember
+        
+        # Get family member
+        family_member = self.db.query(FamilyMember).filter(
+            FamilyMember.id == family_member_id,
+            FamilyMember.deleted_at.is_(None)
+        ).first()
+        
+        if not family_member:
+            raise DashaCalculationError(f"Family member not found: {family_member_id}")
+        
+        # Verify ownership
+        if family_member.donor_id != donor_id:
+            raise DashaCalculationError(
+                f"Family member {family_member_id} does not belong to donor {donor_id}"
+            )
+        
+        # Check if family member has complete birth details
+        if not family_member.can_calculate_dasha():
+            raise DashaCalculationError(
+                f"Family member {family_member_id} does not have complete birth details for dasha calculation"
+            )
+        
+        # Decrypt birth details (FamilyMember model properties handle decryption)
+        date_of_birth = family_member.birth_date
+        time_of_birth = family_member.birth_time
+        latitude = family_member.birth_latitude
+        longitude = family_member.birth_longitude
+        
+        # Calculate dasha periods using VedicAstrologyService
+        try:
+            dasha_periods = self.vedic_service.calculate_dasha_periods(
+                date_of_birth=date_of_birth,
+                time_of_birth=time_of_birth,
+                latitude=latitude,
+                longitude=longitude
+            )
+        except VedicAstrologyError as e:
+            logger.error(f"Dasha calculation failed for family member {family_member_id}: {str(e)}")
+            raise DashaCalculationError(f"Dasha calculation failed: {str(e)}")
+        
+        # Store Mahadasha and Antardasha in family_members table
+        family_member.current_mahadasha = dasha_periods.mahadasha.planet
+        log_db_operation('UPDATE', 'family_members', family_member.id, {'dasha_calculated': True})
+        family_member.mahadasha_start_date = dasha_periods.mahadasha.start_date
+        family_member.mahadasha_end_date = dasha_periods.mahadasha.end_date
+        
+        family_member.current_antardasha = dasha_periods.antardasha.planet
+        family_member.antardasha_start_date = dasha_periods.antardasha.start_date
+        family_member.antardasha_end_date = dasha_periods.antardasha.end_date
+        
+        # Update dasha_last_calculated timestamp
+        family_member.dasha_last_calculated = datetime.utcnow()
+        
+        # Commit changes
+        try:
+            self.db.commit()
+            self.db.refresh(family_member)
+            logger.info(
+                f"Stored dasha periods for family member {family_member_id}: "
+                f"Mahadasha={family_member.current_mahadasha}, Antardasha={family_member.current_antardasha}"
+            )
+        except Exception as e:
+            self.db.rollback()
+            logger.error(f"Failed to store dasha periods: {str(e)}")
+            raise DashaCalculationError(f"Failed to store dasha periods: {str(e)}")
+        
+        return dasha_periods

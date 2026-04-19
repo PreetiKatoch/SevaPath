@@ -50,8 +50,12 @@
                     </div>
                 </div>
                 <div class="form-group">
-                    <label for="causes">Causes (comma-separated) *</label>
-                    <input type="text" id="causes" placeholder="Education, Healthcare" required>
+                    <label for="causes">Select Causes (Min 1, Max 3) *</label>
+                    <select id="causes" multiple size="5" required>
+                        <!-- Options will be loaded dynamically from API -->
+                    </select>
+                    <small class="help-text">Hold Ctrl (Windows) or Cmd (Mac) to select multiple causes</small>
+                    <div id="causes-error" class="error"></div>
                 </div>
                 
                 <h3>Bank Account Details</h3>
@@ -84,5 +88,6 @@
         </div>
     </div>
     <script src="auth.js"></script>
+    <script src="register.js"></script>
 </body>
 </html>

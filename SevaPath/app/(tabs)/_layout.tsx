@@ -34,6 +34,19 @@ export default function TabsLayout() {
         }}
       />
       <Tabs.Screen
+        name="family"
+        options={{
+          title: "Family",
+          tabBarIcon: ({ color }) => (
+            <MaterialCommunityIcons
+              name="account-group"
+              size={28}
+              color={color}
+            />
+          ),
+        }}
+      />
+      <Tabs.Screen
         name="profile"
         options={{
           title: "Profile",

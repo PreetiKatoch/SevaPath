@@ -13,6 +13,7 @@ import {
 } from "react-native";
 import { Button, Surface } from "react-native-paper";
 import ApiService from "../services/api.service";
+import BeneficiarySelector, { Beneficiary } from "../components/BeneficiarySelector";
 
 const COLORS = {
   bg: "#1a162e", // Deep Purple App Background
@@ -35,6 +36,10 @@ export default function AstroSeva() {
   const [dashaPeriods, setDashaPeriods] = useState<any>(null);
   const [recommendations, setRecommendations] = useState<any[]>([]);
   const [loadingData, setLoadingData] = useState(false);
+  const [selectedBeneficiary, setSelectedBeneficiary] = useState<Beneficiary>({
+    name: 'Self',
+    type: 'self',
+  });
 
   // Check authentication and load data on page focus
   useFocusEffect(
@@ -98,21 +103,52 @@ export default function AstroSeva() {
     try {
       setLoadingData(true);
       
-      // Fetch dasha periods and recommendations in parallel
-      const [periods, recs] = await Promise.all([
-        ApiService.getDashaPeriods(),
-        ApiService.getRecommendations(),
-      ]);
+      let periods;
+      let recs;
       
-      console.log('Dasha periods:', periods);
-      console.log('Recommendations response:', recs);
+      // Load dasha and recommendations based on selected beneficiary
+      if (selectedBeneficiary.type === 'family_member' && selectedBeneficiary.id) {
+        // Fetch family member's dasha periods and recommendations
+        const [familyMemberDetails, familyMemberRecs] = await Promise.all([
+          ApiService.getFamilyMemberById(selectedBeneficiary.id),
+          ApiService.getFamilyMemberRemedies(selectedBeneficiary.id),
+        ]);
+        
+        console.log('Family member details:', familyMemberDetails);
+        console.log('Family member recommendations:', familyMemberRecs);
+        
+        // Map family member dasha to the same format as donor dasha
+        periods = {
+          mahadasha: {
+            planet: familyMemberDetails.current_mahadasha || 'Unknown',
+            start_date: familyMemberDetails.mahadasha_start_date || '',
+            end_date: familyMemberDetails.mahadasha_end_date || '',
+          },
+          antardasha: {
+            planet: familyMemberDetails.current_antardasha || 'Unknown',
+            start_date: familyMemberDetails.antardasha_start_date || '',
+            end_date: familyMemberDetails.antardasha_end_date || '',
+          },
+        };
+        
+        recs = familyMemberRecs;
+      } else {
+        // Fetch donor's dasha periods and recommendations
+        [periods, recs] = await Promise.all([
+          ApiService.getDashaPeriods(),
+          ApiService.getRecommendations(),
+        ]);
+        
+        console.log('Donor dasha periods:', periods);
+        console.log('Donor recommendations:', recs);
+      }
       
       setDashaPeriods(periods);
       
       // Map recommendations to display format
       const mappedRecs = recs.recommendations?.map((rec: any) => ({
         id: rec.id,
-        planet: rec.mahadasha_planet,
+        planet: rec.antardasha_planet || rec.mahadasha_planet,
         description: rec.description,
         amount: rec.remedy_item?.equivalent_amount || 101,
         remedyItem: rec.remedy_item?.name || '',
@@ -140,16 +176,33 @@ export default function AstroSeva() {
     router.push('/(tabs)/profile');
   };
 
+  const handleBeneficiaryChange = (beneficiary: Beneficiary) => {
+    setSelectedBeneficiary(beneficiary);
+  };
+
+  // Reload dasha data when beneficiary changes
+  useEffect(() => {
+    if (hasBirthDetails) {
+      loadDashaData();
+    }
+  }, [selectedBeneficiary]);
+
   const handleFindNGOs = async (planet: string, matchingNgos: string[]) => {
     try {
       console.log('Finding NGOs for planet:', planet);
       console.log('Matching NGOs:', matchingNgos);
+      console.log('Selected beneficiary:', selectedBeneficiary);
       
-      // Always navigate to NGO list with planet filter
+      // Always navigate to NGO list with planet filter and beneficiary info
       // The NGO page will handle the search and display results
       router.push({
         pathname: '/ngos',
-        params: { planet: planet }
+        params: { 
+          planet: planet,
+          beneficiaryId: selectedBeneficiary.type === 'family_member' ? selectedBeneficiary.id : undefined,
+          beneficiaryName: selectedBeneficiary.name,
+          beneficiaryType: selectedBeneficiary.type,
+        }
       });
     } catch (error: any) {
       console.error('Failed to navigate to NGOs:', error);
@@ -308,6 +361,14 @@ export default function AstroSeva() {
             </View>
           </Surface>
         )}
+
+        {/* Beneficiary Selector */}
+        <View style={styles.beneficiarySelectorContainer}>
+          <BeneficiarySelector
+            selectedBeneficiary={selectedBeneficiary}
+            onBeneficiaryChange={handleBeneficiaryChange}
+          />
+        </View>
 
         {/* Dasha Periods */}
         {loadingData ? (
@@ -519,6 +580,11 @@ const styles = StyleSheet.create({
     fontSize: 13,
     color: COLORS.textMuted,
     marginLeft: 8,
+  },
+
+  // Beneficiary Selector Container
+  beneficiarySelectorContainer: {
+    marginBottom: 16,
   },
 
   // Section Title

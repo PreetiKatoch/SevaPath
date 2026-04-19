@@ -81,6 +81,7 @@ class Donation(Base, TimestampMixin):
     ngo_id = Column(String(36), ForeignKey("ngos.id"), nullable=False, index=True)
     campaign_id = Column(String(36), ForeignKey("campaigns.id"), nullable=True, index=True)
     recurring_donation_id = Column(String(36), ForeignKey("recurring_donations.id"), nullable=True)
+    family_member_id = Column(String(36), ForeignKey("family_members.id"), nullable=True, index=True)
     
     # Amount
     amount = Column(Float, nullable=False)
@@ -118,6 +119,7 @@ class Donation(Base, TimestampMixin):
     campaign = relationship("Campaign", back_populates="donations")
     recurring_donation = relationship("RecurringDonation", back_populates="donations")
     receipt = relationship("Receipt", back_populates="donation", uselist=False)
+    family_member = relationship("FamilyMember", back_populates="donations")
     
     def __repr__(self):
         return f"<Donation(id={self.id}, amount={self.amount}, status={self.status})>"

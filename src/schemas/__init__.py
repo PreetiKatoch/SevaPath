@@ -37,8 +37,14 @@ from src.schemas.vedic_astrology import (
     RecommendationList,
     Planet,
     PlanetList,
-    NGODashaTagRequest,
-    NGODashaTagResponse,
+)
+from src.schemas.family_member import (
+    FamilyMemberCreate,
+    FamilyMemberUpdate,
+    FamilyMemberResponse,
+    FamilyMemberListItem,
+    FamilyMemberList,
+    RelationshipType,
 )
 
 __all__ = [
@@ -77,6 +83,11 @@ __all__ = [
     "RecommendationList",
     "Planet",
     "PlanetList",
-    "NGODashaTagRequest",
-    "NGODashaTagResponse",
+    # Family Member schemas
+    "FamilyMemberCreate",
+    "FamilyMemberUpdate",
+    "FamilyMemberResponse",
+    "FamilyMemberListItem",
+    "FamilyMemberList",
+    "RelationshipType",
 ]

@@ -133,87 +133,54 @@ class RemedyRecommendationService:
             raise RemedyRecommendationError(f"Failed to calculate equivalent amount: {str(e)}")
 
     @trace_execution
-    def find_matching_ngos(
+    def find_matching_ngos_for_remedy(
         self,
-        planet: str,
-        causes: List[str],
+        remedy_id: str,
         limit: int = 10
     ) -> List[NGO]:
         """
-        Find NGOs matching the dasha planet and associated causes.
+        Find NGOs mapped to a specific remedy by admin.
         
-        This method:
-        1. Gets causes for planet
-        2. Searches NGOs by causes
-        3. Prioritizes NGOs with matching dasha tags
-        4. Returns ranked list
+        This method uses admin-controlled mappings instead of hardcoded logic:
+        1. Queries ngo_remedy_mappings for the remedy
+        2. Returns only admin-approved NGOs
+        3. Orders by NGO rating
         
-        Requirements: 3.2, 10.5
+        Requirements: BR-2.1, BR-2.2
         
         Args:
-            planet: Planet name (e.g., 'Jupiter', 'Venus')
-            causes: List of cause categories to match
+            remedy_id: Remedy ID to find NGOs for
             limit: Maximum number of NGOs to return
             
         Returns:
-            List of NGO objects, prioritized by dasha tag match
+            List of NGO objects, ordered by rating
             
         Raises:
             RemedyRecommendationError: If search fails
         """
         try:
-            # First, get NGOs with matching dasha tags (highest priority)
-            ngos_with_dasha_tags = self.planetary_mapping_service.search_ngos_by_dasha(planet)
-            ngo_ids_with_tags = {ngo.id for ngo in ngos_with_dasha_tags}
+            from src.models.ngo_remedy_mapping import NGORemedyMapping
             
-            # Then, search for NGOs by causes
-            # NGOs must be approved and active
-            query = self.db.query(NGO).filter(
+            # Query NGOs through admin-controlled mappings
+            ngos = self.db.query(NGO).join(
+                NGORemedyMapping,
+                NGO.id == NGORemedyMapping.ngo_id
+            ).filter(
+                NGORemedyMapping.remedy_id == remedy_id,
+                NGORemedyMapping.status == 'approved',
+                NGORemedyMapping.is_active == True,
                 NGO.status == 'approved',
                 NGO.is_active == True
-            )
-            
-            # Filter by causes if provided
-            if causes:
-                # NGO.causes is a JSON array, we need to check if any cause matches
-                # For SQLite/PostgreSQL compatibility, we'll fetch and filter in Python
-                all_ngos = query.all()
-                
-                matching_ngos = []
-                for ngo in all_ngos:
-                    ngo_causes = ngo.causes or []
-                    # Check if any of the NGO's causes match the requested causes
-                    if any(cause in ngo_causes for cause in causes):
-                        matching_ngos.append(ngo)
-            else:
-                matching_ngos = query.all()
-            
-            # Prioritize NGOs with dasha tags
-            # Sort: NGOs with dasha tags first, then others
-            prioritized_ngos = []
-            
-            # Add NGOs with dasha tags first
-            for ngo in matching_ngos:
-                if ngo.id in ngo_ids_with_tags:
-                    prioritized_ngos.append(ngo)
-            
-            # Add remaining NGOs
-            for ngo in matching_ngos:
-                if ngo.id not in ngo_ids_with_tags:
-                    prioritized_ngos.append(ngo)
-            
-            # Limit results
-            result = prioritized_ngos[:limit]
+            ).order_by(NGO.rating_overall.desc()).limit(limit).all()
             
             logger.info(
-                f"Found {len(result)} matching NGOs for planet {planet} "
-                f"({len([n for n in result if n.id in ngo_ids_with_tags])} with dasha tags)"
+                f"Found {len(ngos)} admin-mapped NGOs for remedy {remedy_id}"
             )
             
-            return result
+            return ngos
             
         except Exception as e:
-            logger.error(f"Error finding matching NGOs: {str(e)}")
+            logger.error(f"Error finding matching NGOs for remedy: {str(e)}")
             raise RemedyRecommendationError(f"Failed to find matching NGOs: {str(e)}")
 
     
@@ -473,6 +440,144 @@ class RemedyRecommendationService:
             self.db.rollback()
             logger.error(f"Error generating recommendations: {str(e)}")
             raise RemedyRecommendationError(f"Failed to generate recommendations: {str(e)}")
+
+    @trace_execution
+    def generate_recommendations_for_family_member(
+        self,
+        family_member_id: str,
+        donor_id: str,
+        force_regenerate: bool = False
+    ) -> List[DashaRecommendation]:
+        """
+        Generate personalized donation recommendations for a family member based on their dasha.
+        
+        This method reuses the existing recommendation logic for family members:
+        1. Verifies ownership (family member belongs to donor)
+        2. Gets family member's current dasha
+        3. Gets remedy items for Mahadasha and Antardasha
+        4. Calculates equivalent amounts
+        5. Finds matching NGOs
+        6. Creates DashaRecommendation records with family_member_id
+        7. Prioritizes Antardasha over Mahadasha
+        
+        Requirements: 6.1, 6.2, 6.3, 6.4, 6.6
+        
+        Args:
+            family_member_id: ID of the family member
+            donor_id: ID of the donor (for ownership verification)
+            force_regenerate: If True, expire old recommendations and generate new ones
+            
+        Returns:
+            List of DashaRecommendation objects
+            
+        Raises:
+            RemedyRecommendationError: If generation fails or ownership check fails
+        """
+        from src.models.family_member import FamilyMember
+        
+        try:
+            # Get family member and verify ownership
+            family_member = self.db.query(FamilyMember).filter(
+                FamilyMember.id == family_member_id,
+                FamilyMember.deleted_at.is_(None)
+            ).first()
+            
+            if not family_member:
+                raise RemedyRecommendationError(f"Family member not found: {family_member_id}")
+            
+            # Verify ownership
+            if family_member.donor_id != donor_id:
+                raise RemedyRecommendationError(
+                    f"Family member {family_member_id} does not belong to donor {donor_id}"
+                )
+            
+            # If force_regenerate, expire old recommendations
+            if force_regenerate:
+                # Expire recommendations for this family member
+                self.db.query(DashaRecommendationModel).filter(
+                    DashaRecommendationModel.family_member_id == family_member_id,
+                    DashaRecommendationModel.is_active == True
+                ).update({"is_active": False, "expires_at": datetime.utcnow()})
+                self.db.commit()
+            
+            # Check if active recommendations already exist
+            existing_recommendations = self.db.query(DashaRecommendationModel).filter(
+                DashaRecommendationModel.family_member_id == family_member_id,
+                DashaRecommendationModel.is_active == True
+            ).all()
+            
+            if existing_recommendations and not force_regenerate:
+                logger.info(
+                    f"Returning {len(existing_recommendations)} existing recommendations "
+                    f"for family member {family_member_id}"
+                )
+                return self._convert_to_schema(existing_recommendations)
+            
+            # Get family member's current dasha
+            try:
+                dasha_periods = self.dasha_calculation_service.calculate_dasha_for_family_member(
+                    family_member_id=family_member_id,
+                    donor_id=donor_id
+                )
+            except DashaCalculationError as e:
+                raise RemedyRecommendationError(f"Cannot generate recommendations: {str(e)}")
+            
+            mahadasha_planet = dasha_periods.mahadasha.planet
+            antardasha_planet = dasha_periods.antardasha.planet
+            
+            logger.info(
+                f"Generating recommendations for family member {family_member_id}: "
+                f"Mahadasha={mahadasha_planet}, Antardasha={antardasha_planet}"
+            )
+            
+            # Generate recommendations for both Antardasha (priority 1) and Mahadasha (priority 2)
+            recommendations = []
+            
+            # Antardasha recommendations (higher priority)
+            antardasha_recommendations = self._generate_recommendations_for_planet(
+                donor_id=donor_id,
+                planet=antardasha_planet,
+                is_antardasha=True,
+                mahadasha_planet=mahadasha_planet,
+                antardasha_planet=antardasha_planet,
+                priority_base=1,
+                family_member_id=family_member_id
+            )
+            recommendations.extend(antardasha_recommendations)
+            
+            # Mahadasha recommendations (lower priority)
+            # Only generate if different from Antardasha
+            if mahadasha_planet != antardasha_planet:
+                mahadasha_recommendations = self._generate_recommendations_for_planet(
+                    donor_id=donor_id,
+                    planet=mahadasha_planet,
+                    is_antardasha=False,
+                    mahadasha_planet=mahadasha_planet,
+                    antardasha_planet=antardasha_planet,
+                    priority_base=10,
+                    family_member_id=family_member_id
+                )
+                recommendations.extend(mahadasha_recommendations)
+            
+            # Store recommendations in database
+            for rec in recommendations:
+                self.db.add(rec)
+            
+            self.db.commit()
+            
+            logger.info(
+                f"Generated {len(recommendations)} recommendations for family member {family_member_id}"
+            )
+            
+            # Convert to schema and return
+            return self._convert_to_schema(recommendations)
+            
+        except Exception as e:
+            self.db.rollback()
+            logger.error(f"Error generating recommendations for family member: {str(e)}")
+            raise RemedyRecommendationError(
+                f"Failed to generate recommendations for family member: {str(e)}"
+            )
     
     def _generate_recommendations_for_planet(
         self,
@@ -481,10 +586,18 @@ class RemedyRecommendationService:
         is_antardasha: bool,
         mahadasha_planet: str,
         antardasha_planet: str,
-        priority_base: int
+        priority_base: int,
+        family_member_id: Optional[str] = None
     ) -> List[DashaRecommendationModel]:
         """
-        Generate recommendations for a specific planet.
+        Generate recommendations for a specific planet using admin-controlled remedies.
+        
+        This method uses admin-centric matching:
+        1. Queries remedies table for the planet
+        2. For each remedy, gets admin-mapped NGOs
+        3. Creates recommendations with proper priority
+        
+        Requirements: BR-2.1, BR-2.2
         
         Args:
             donor_id: Donor ID
@@ -493,25 +606,24 @@ class RemedyRecommendationService:
             mahadasha_planet: Current Mahadasha planet
             antardasha_planet: Current Antardasha planet
             priority_base: Base priority value (lower is higher priority)
+            family_member_id: Optional family member ID (for family member recommendations)
             
         Returns:
             List of DashaRecommendationModel objects (not yet committed)
         """
+        from src.models.remedy import Remedy
+        
         recommendations = []
         
-        # Get remedy items for this planet
-        remedy_items = self.planetary_mapping_service.get_remedy_items_for_planet(planet)
+        # Query remedies table for this planet (admin-controlled)
+        remedies = self.db.query(Remedy).filter(
+            Remedy.planet == planet,
+            Remedy.is_active == True
+        ).order_by(Remedy.priority).all()
         
-        if not remedy_items:
-            logger.warning(f"No remedy items found for planet {planet}")
+        if not remedies:
+            logger.warning(f"No remedies found for planet {planet}")
             return recommendations
-        
-        # Get causes for this planet
-        causes = self.planetary_mapping_service.get_causes_for_planet(planet)
-        
-        # Find matching NGOs
-        matching_ngos = self.find_matching_ngos(planet, causes, limit=10)
-        matching_ngo_ids = [ngo.id for ngo in matching_ngos]
         
         # Calculate auspicious dates
         auspicious_dates = self.calculate_auspicious_dates(
@@ -520,32 +632,44 @@ class RemedyRecommendationService:
             count=5
         )
         
-        # Create recommendations for each remedy item
-        for idx, remedy_item in enumerate(remedy_items):
+        # Create recommendations for each remedy
+        for idx, remedy in enumerate(remedies):
+            # Get admin-mapped NGOs for this remedy
+            matching_ngos = self.find_matching_ngos_for_remedy(remedy.id, limit=10)
+            matching_ngo_ids = [ngo.id for ngo in matching_ngos]
+            
             # Calculate equivalent amount
-            equivalent_amount = self.calculate_equivalent_amount(remedy_item)
+            equivalent_amount = Decimal(str(remedy.base_price_inr)) * Decimal(str(remedy.quantity))
             
             # Create description
             period_type = "Antardasha" if is_antardasha else "Mahadasha"
+            beneficiary_text = "family member" if family_member_id else "you"
             description = (
                 f"Donation recommendation for {planet} {period_type}. "
-                f"Traditional remedy: {remedy_item.quantity} {remedy_item.unit} of {remedy_item.name}. "
-                f"This donation can help mitigate negative influences and enhance positive effects "
-                f"of {planet} in your current planetary period."
+                f"Traditional remedy: {remedy.quantity} {remedy.unit} of {remedy.item}"
+            )
+            if remedy.recipient_type:
+                description += f" for {remedy.recipient_type}"
+            description += (
+                f". This donation can help mitigate negative influences and enhance positive effects "
+                f"of {planet} in {beneficiary_text}r current planetary period."
             )
             
-            # Determine recommended cause (first cause if available)
-            recommended_cause = causes[0] if causes else "General Charity"
+            # Determine recommended cause (use first NGO's cause if available)
+            recommended_cause = "General Charity"
+            if matching_ngos and matching_ngos[0].causes:
+                recommended_cause = matching_ngos[0].causes[0]
             
             # Create recommendation model
             recommendation = DashaRecommendationModel(
                 id=str(uuid.uuid4()),
                 donor_id=donor_id,
+                family_member_id=family_member_id,
                 mahadasha_planet=mahadasha_planet,
                 antardasha_planet=antardasha_planet if is_antardasha else None,
-                remedy_item_name=remedy_item.name,
-                remedy_item_quantity=str(remedy_item.quantity),
-                remedy_item_unit=remedy_item.unit,
+                remedy_item_name=remedy.item,
+                remedy_item_quantity=remedy.quantity,
+                remedy_item_unit=remedy.unit,
                 equivalent_amount=float(equivalent_amount),
                 currency="INR",
                 recommended_cause=recommended_cause,
@@ -573,6 +697,8 @@ class RemedyRecommendationService:
         Returns:
             List of DashaRecommendation schema objects
         """
+        from src.models.remedy import Remedy
+        
         schema_recommendations = []
         
         for rec in recommendations:
@@ -594,10 +720,19 @@ class RemedyRecommendationService:
                     except (ValueError, TypeError):
                         logger.warning(f"Invalid date format in recommendation {rec.id}: {date_str}")
             
-            # Find matching NGOs for this recommendation
-            causes = self.planetary_mapping_service.get_causes_for_planet(rec.mahadasha_planet)
-            matching_ngos = self.find_matching_ngos(rec.mahadasha_planet, causes, limit=10)
-            matching_ngo_ids = [ngo.id for ngo in matching_ngos]
+            # Find remedy in database to get remedy_id for NGO lookup
+            planet = rec.antardasha_planet if rec.antardasha_planet else rec.mahadasha_planet
+            remedy = self.db.query(Remedy).filter(
+                Remedy.planet == planet,
+                Remedy.item == rec.remedy_item_name,
+                Remedy.is_active == True
+            ).first()
+            
+            # Get admin-mapped NGOs for this remedy
+            matching_ngo_ids = []
+            if remedy:
+                matching_ngos = self.find_matching_ngos_for_remedy(remedy.id, limit=10)
+                matching_ngo_ids = [ngo.id for ngo in matching_ngos]
             
             # Create schema
             schema_rec = DashaRecommendation(

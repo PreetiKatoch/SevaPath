@@ -14,9 +14,7 @@ from src.schemas.ngo import (
     NGORatingSchema
 )
 from src.schemas.auth import MessageResponse
-from src.schemas.vedic_astrology import NGODashaTagRequest, NGODashaTagResponse
 from src.services.ngo_service import ngo_service
-from src.services.planetary_mapping_service import PlanetaryMappingService
 from src.middleware.auth import get_current_active_user, AuthenticatedUser, require_role
 from src.models.role import UserRole
 from src.config import settings
@@ -469,101 +467,3 @@ async def upload_document(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
             detail="Failed to upload document"
         )
-
-
-@router.post("/{ngo_id}/dasha-tags", response_model=NGODashaTagResponse, status_code=status.HTTP_201_CREATED)
-@trace_execution
-async def add_dasha_tag(
-    ngo_id: str,
-    tag_request: NGODashaTagRequest,
-    current_user: Annotated[AuthenticatedUser, Depends(require_role(UserRole.NGO))],
-    db: Session = Depends(get_db)
-):
-    """Add dasha tag to NGO
-    
-    Allows NGO to tag themselves with specific planetary remedies they support.
-    NGO can only tag their own organization.
-    
-    Requirements: 10.1, 10.2
-    """
-    # Verify NGO is tagging their own organization
-    if current_user.user_id != ngo_id:
-        raise HTTPException(
-            status_code=status.HTTP_403_FORBIDDEN,
-            detail="You can only add dasha tags to your own NGO"
-        )
-    
-    try:
-        # Instantiate planetary mapping service
-        planetary_mapping_service = PlanetaryMappingService(db)
-        
-        # Call planetary mapping service to create tag
-        tag = planetary_mapping_service.tag_ngo_with_dasha(
-            ngo_id=ngo_id,
-            planet=tag_request.planet,
-            remedy_types=tag_request.remedy_types
-        )
-        
-        logger.info(f"Dasha tag added for NGO {ngo_id}: {tag_request.planet}")
-        
-        return tag
-        
-    except ValueError as e:
-        raise HTTPException(
-            status_code=status.HTTP_400_BAD_REQUEST,
-            detail=str(e)
-        )
-    except Exception as e:
-        logger.error(f"Failed to add dasha tag: {e}")
-        raise HTTPException(
-            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-            detail="Failed to add dasha tag"
-        )
-
-
-@router.get("/{ngo_id}/dasha-tags", response_model=List[NGODashaTagResponse])
-@trace_execution
-async def get_dasha_tags(
-    ngo_id: str,
-    db: Session = Depends(get_db)
-):
-    """Get all dasha tags for an NGO
-    
-    Returns list of all planetary remedy tags associated with the NGO.
-    Public endpoint - anyone can view NGO's dasha tags.
-    
-    Requirements: 10.3
-    """
-    try:
-        # Verify NGO exists
-        ngo = ngo_service.get_ngo_by_id(db, ngo_id)
-        if not ngo:
-            raise HTTPException(
-                status_code=status.HTTP_404_NOT_FOUND,
-                detail="NGO not found"
-            )
-        
-        # Get all tags for this NGO
-        from src.models.ngo_dasha_tag import NGODashaTag
-        tags = db.query(NGODashaTag).filter(NGODashaTag.ngo_id == ngo_id).all()
-        
-        return [
-            NGODashaTagResponse(
-                id=tag.id,
-                ngo_id=tag.ngo_id,
-                planet=tag.planet,
-                remedy_types=tag.remedy_types,
-                created_at=tag.created_at
-            )
-            for tag in tags
-        ]
-        
-    except HTTPException:
-        raise
-    except Exception as e:
-        logger.error(f"Failed to get dasha tags: {e}")
-        raise HTTPException(
-            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-            detail="Failed to get dasha tags"
-        )
-

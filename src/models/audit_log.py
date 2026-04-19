@@ -33,6 +33,10 @@ class ActionType(str, enum.Enum):
     DISPUTE_CREATED = "dispute_created"
     DISPUTE_RESOLVED = "dispute_resolved"
     UNAUTHORIZED_ACCESS_ATTEMPT = "unauthorized_access_attempt"
+    FAMILY_MEMBER_CREATED = "family_member_created"
+    FAMILY_MEMBER_UPDATED = "family_member_updated"
+    FAMILY_MEMBER_DELETED = "family_member_deleted"
+    FAMILY_MEMBER_ACCESS_DENIED = "family_member_access_denied"
 
 
 class UserRole(str, enum.Enum):

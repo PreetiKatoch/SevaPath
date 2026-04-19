@@ -10,7 +10,9 @@ from src.schemas.vedic_astrology import (
     DashaInfo,
     RecommendationList,
     PlanetList,
-    RemedyItem
+    RemedyItem,
+    DashaOverrideRequest,
+    DashaOverrideResponse
 )
 from src.schemas.ngo import NGOResponse
 from pydantic import BaseModel
@@ -78,7 +80,32 @@ async def update_birth_details(
             donor_id=current_user.user_id,
             birth_details=birth_details
         )
-        
+        if (donor and (donor.dasha_last_calculated is None)):
+            print("Donor last calculated dasha is none")
+        else:
+            print("Donor is null or dasha last calculated is none")
+
+        if (donor):
+            try:
+    
+                planetary_service = PlanetaryMappingService(db=db)
+                recommendation_service = RemedyRecommendationService(
+                    db=db,
+                    dasha_calculation_service=dasha_service,
+                    planetary_mapping_service=planetary_service
+                )
+                
+                logger.info(f"Regenerating recommendations for donor {current_user.user_id}")
+                recommendations = recommendation_service.generate_recommendations(
+                    donor_id=current_user.user_id,
+                    force_regenerate=True
+                )
+                logger.info(f"Generated {len(recommendations)} new recommendations")
+                
+            except Exception as rec_error:
+                logger.error(f"Failed to regenerate recommendations: {str(rec_error)}", exc_info=True)
+                # Don't fail the birth details update
+
         # Return birth details response
         return BirthDetailsResponse(
             date_of_birth=donor.date_of_birth,
@@ -571,6 +598,204 @@ async def convert_remedy_to_tags(
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
             detail="Failed to convert remedy to tags"
+        )
+
+
+# ============================================================================
+# Dasha Override Endpoints (BR-3)
+# ============================================================================
+
+@router.post("/dasha/override", response_model=DashaOverrideResponse, status_code=status.HTTP_200_OK)
+@trace_execution
+async def override_dasha(
+    override_request: DashaOverrideRequest,
+    current_user: Annotated[AuthenticatedUser, Depends(require_role(UserRole.DONOR))],
+    db: Session = Depends(get_db)
+):
+    """
+    Manually override calculated dasha periods.
+    
+    This endpoint:
+    - Allows donor to manually set Antardasha (required) and Mahadasha (optional)
+    - Sets dasha_source = 'manual_override'
+    - Clears calculated dates (mahadasha_start, antardasha_start)
+    - Updates recommendations based on overridden dasha
+    
+    Requirements: BR-3.2, BR-3.3, BR-3.4
+    
+    Args:
+        antardasha_planet: Required planet for Antardasha
+        mahadasha_planet: Optional planet for Mahadasha
+    
+    Returns:
+        Updated dasha information with override confirmation
+    """
+    try:
+        # Get donor
+        donor = db.query(Donor).filter(Donor.id == current_user.user_id).first()
+        
+        if not donor:
+            raise HTTPException(
+                status_code=status.HTTP_404_NOT_FOUND,
+                detail="Donor not found"
+            )
+        
+        # Update dasha with manual override
+        donor.current_antardasha = override_request.antardasha_planet
+        donor.current_mahadasha = override_request.mahadasha_planet
+        donor.dasha_source = 'manual_override'
+        
+        # Clear calculated dates as per BR-3.3
+        donor.mahadasha_start_date = None
+        donor.antardasha_start_date = None
+        donor.mahadasha_end_date = None
+        donor.antardasha_end_date = None
+        donor.dasha_last_calculated = None
+        
+        # Commit changes
+        try:
+            db.commit()
+            db.refresh(donor)
+            logger.info(f"Dasha overridden for donor {current_user.user_id}: Mahadasha={donor.current_mahadasha}, Antardasha={donor.current_antardasha}")
+        except Exception as e:
+            db.rollback()
+            logger.error(f"Failed to override dasha: {str(e)}")
+            raise HTTPException(
+                status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+                detail="Failed to override dasha"
+            )
+        
+        # Regenerate recommendations based on overridden dasha
+        try:
+            vedic_service = VedicAstrologyService()
+            dasha_service = DashaCalculationService(db=db, vedic_service=vedic_service)
+            planetary_service = PlanetaryMappingService(db=db)
+            recommendation_service = RemedyRecommendationService(
+                db=db,
+                dasha_calculation_service=dasha_service,
+                planetary_mapping_service=planetary_service
+            )
+            
+            logger.info(f"Regenerating recommendations after dasha override for donor {current_user.user_id}")
+            recommendations = recommendation_service.generate_recommendations(
+                donor_id=current_user.user_id,
+                force_regenerate=True
+            )
+            logger.info(f"Generated {len(recommendations)} new recommendations after override")
+            
+        except Exception as rec_error:
+            logger.error(f"Failed to regenerate recommendations after override: {str(rec_error)}", exc_info=True)
+            # Don't fail the override operation
+        
+        return DashaOverrideResponse(
+            current_mahadasha=donor.current_mahadasha,
+            current_antardasha=donor.current_antardasha,
+            dasha_source=donor.dasha_source,
+            message="Dasha successfully overridden. Recommendations have been updated."
+        )
+        
+    except HTTPException:
+        raise
+    except Exception as e:
+        logger.error(f"Unexpected error overriding dasha: {str(e)}")
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail="Failed to override dasha"
+        )
+
+
+@router.delete("/dasha/override", response_model=DashaOverrideResponse, status_code=status.HTTP_200_OK)
+@trace_execution
+async def clear_dasha_override(
+    current_user: Annotated[AuthenticatedUser, Depends(require_role(UserRole.DONOR))],
+    db: Session = Depends(get_db)
+):
+    """
+    Clear manual dasha override and recalculate from birth details.
+    
+    This endpoint:
+    - Clears manual override
+    - Recalculates dasha from birth details
+    - Sets dasha_source = 'calculated'
+    - Updates recommendations based on recalculated dasha
+    
+    Requirements: BR-3.5
+    
+    Returns:
+        Recalculated dasha information
+    """
+    try:
+        # Get donor
+        donor = db.query(Donor).filter(Donor.id == current_user.user_id).first()
+        
+        if not donor:
+            raise HTTPException(
+                status_code=status.HTTP_404_NOT_FOUND,
+                detail="Donor not found"
+            )
+        
+        # Check if donor has birth details for recalculation
+        if not donor.can_calculate_dasha():
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail="Cannot recalculate dasha: birth details incomplete. Please provide date of birth, time of birth, and place of birth."
+            )
+        
+        # Recalculate dasha
+        vedic_service = VedicAstrologyService()
+        dasha_service = DashaCalculationService(db=db, vedic_service=vedic_service)
+        
+        try:
+            dasha_periods = dasha_service.calculate_and_store_dasha(current_user.user_id)
+            
+            # Update dasha_source to 'calculated'
+            donor.dasha_source = 'calculated'
+            db.commit()
+            db.refresh(donor)
+            
+            logger.info(f"Dasha override cleared for donor {current_user.user_id}, recalculated: Mahadasha={donor.current_mahadasha}, Antardasha={donor.current_antardasha}")
+            
+        except DashaCalculationError as e:
+            logger.error(f"Failed to recalculate dasha: {str(e)}")
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail=f"Failed to recalculate dasha: {str(e)}"
+            )
+        
+        # Regenerate recommendations based on recalculated dasha
+        try:
+            planetary_service = PlanetaryMappingService(db=db)
+            recommendation_service = RemedyRecommendationService(
+                db=db,
+                dasha_calculation_service=dasha_service,
+                planetary_mapping_service=planetary_service
+            )
+            
+            logger.info(f"Regenerating recommendations after clearing override for donor {current_user.user_id}")
+            recommendations = recommendation_service.generate_recommendations(
+                donor_id=current_user.user_id,
+                force_regenerate=True
+            )
+            logger.info(f"Generated {len(recommendations)} new recommendations after recalculation")
+            
+        except Exception as rec_error:
+            logger.error(f"Failed to regenerate recommendations after clearing override: {str(rec_error)}", exc_info=True)
+            # Don't fail the clear operation
+        
+        return DashaOverrideResponse(
+            current_mahadasha=donor.current_mahadasha,
+            current_antardasha=donor.current_antardasha,
+            dasha_source=donor.dasha_source,
+            message="Dasha override cleared. Dasha has been recalculated from birth details and recommendations updated."
+        )
+        
+    except HTTPException:
+        raise
+    except Exception as e:
+        logger.error(f"Unexpected error clearing dasha override: {str(e)}")
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail="Failed to clear dasha override"
         )
 
 

@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Portal - NGO Details</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="nav-brand">Admin Portal</div>
+        <div class="nav-menu">
+            <a href="dashboard.html">Dashboard</a>
+            <a href="ngos.html" class="active">NGOs</a>
+            <a href="donors.html">Donors</a>
+            <a href="causes.html">Causes</a>
+            <a href="remedies.html">Remedies</a>
+            <a href="planets.html">Planets</a>
+            <a href="audit-logs.html">Audit Logs</a>
+            <span id="adminUsername"></span>
+            <button onclick="handleLogout()" class="btn-secondary">Logout</button>
+        </div>
+    </nav>
+    
+    <div class="container">
+        <div class="dashboard">
+            <div class="page-header">
+                <h1>NGO Details</h1>
+                <button onclick="window.location.href='ngos.html'" class="btn-secondary">Back to List</button>
+            </div>
+            
+            <div id="error" class="error"></div>
+            <div id="success" class="success"></div>
+            
+            <div id="loading" class="loading">Loading NGO details...</div>
+            
+            <div id="ngoDetails" style="display: none;">
+                <!-- Basic Information -->
+                <div class="card">
+                    <h2>Basic Information</h2>
+                    <div class="detail-grid">
+                        <div class="detail-item">
+                            <label>Name:</label>
+                            <span id="ngoName"></span>
+                        </div>
+                        <div class="detail-item">
+                            <label>Registration Number:</label>
+                            <span id="ngoRegNumber"></span>
+                        </div>
+                        <div class="detail-item">
+                            <label>PAN:</label>
+                            <span id="ngoPan"></span>
+                        </div>
+                        <div class="detail-item">
+                            <label>Status:</label>
+                            <span id="ngoStatus"></span>
+                        </div>
+                        <div class="detail-item">
+                            <label>KYC Status:</label>
+                            <span id="ngoKycStatus"></span>
+                        </div>
+                        <div class="detail-item">
+                            <label>Rating:</label>
+                            <span id="ngoRating"></span>
+                        </div>
+                        <div class="detail-item full-width">
+                            <label>Description:</label>
+                            <span id="ngoDescription"></span>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Contact Information -->
+                <div class="card">
+                    <h2>Contact Information</h2>
+                    <div class="detail-grid">
+                        <div class="detail-item">
+                            <label>Email:</label>
+                            <span id="ngoEmail"></span>
+                        </div>
+                        <div class="detail-item">
+                            <label>Phone:</label>
+                            <span id="ngoPhone"></span>
+                        </div>
+                        <div class="detail-item">
+                            <label>Website:</label>
+                            <span id="ngoWebsite"></span>
+                        </div>
+                        <div class="detail-item full-width">
+                            <label>Address:</label>
+                            <span id="ngoAddress"></span>
+                        </div>
+                        <div class="detail-item">
+                            <label>City:</label>
+                            <span id="ngoCity"></span>
+                        </div>
+                        <div class="detail-item">
+                            <label>State:</label>
+                            <span id="ngoState"></span>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Causes -->
+                <div class="card">
+                    <h2>Causes</h2>
+                    <div id="ngoCauses"></div>
+                </div>
+                
+                <!-- Remedy Mappings -->
+                <div class="card">
+                    <h2>Remedy Mappings</h2>
+                    <div id="remedyMappings">
+                        <p>Loading remedy mappings...</p>
+                    </div>
+                    <button onclick="showMapRemedyModal()" class="btn-primary">Map New Remedy</button>
+                </div>
+                
+                <!-- Action Buttons -->
+                <div class="card">
+                    <h2>Actions</h2>
+                    <div class="action-buttons">
+                        <button id="approveBtn" onclick="approveNGO()" class="btn-success" style="display: none;">Approve NGO</button>
+                        <button id="rejectBtn" onclick="showRejectModal()" class="btn-danger" style="display: none;">Reject NGO</button>
+                        <button onclick="showUpdateKYCModal()" class="btn-primary">Update KYC Status</button>
+                        <button onclick="showEditModal()" class="btn-primary">Edit NGO Details</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Reject Modal -->
+    <div id="rejectModal" class="modal">
+        <div class="modal-content">
+            <h2>Reject NGO</h2>
+            <p>Please provide a reason for rejection (minimum 10 characters):</p>
+            <textarea id="rejectReason" rows="4" placeholder="Enter rejection reason..."></textarea>
+            <div class="modal-actions">
+                <button onclick="confirmReject()" class="btn-danger">Confirm Reject</button>
+                <button onclick="closeModal('rejectModal')" class="btn-secondary">Cancel</button>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Map Remedy Modal -->
+    <div id="mapRemedyModal" class="modal">
+        <div class="modal-content">
+            <h2>Map Remedy to NGO</h2>
+            <div class="form-group">
+                <label for="remedySelect">Select Remedy:</label>
+                <select id="remedySelect">
+                    <option value="">Loading remedies...</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label for="mappingReason">Mapping Reason (minimum 10 characters):</label>
+                <textarea id="mappingReason" rows="4" placeholder="Enter reason for mapping..."></textarea>
+            </div>
+            <div class="modal-actions">
+                <button onclick="confirmMapRemedy()" class="btn-primary">Map Remedy</button>
+                <button onclick="closeModal('mapRemedyModal')" class="btn-secondary">Cancel</button>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Update KYC Modal -->
+    <div id="updateKYCModal" class="modal">
+        <div class="modal-content">
+            <h2>Update KYC Status</h2>
+            <div class="form-group">
+                <label for="kycStatusSelect">KYC Status:</label>
+                <select id="kycStatusSelect">
+                    <option value="pending">Pending</option>
+                    <option value="verified">Verified</option>
+                    <option value="expired">Expired</option>
+                    <option value="rejected">Rejected</option>
+                </select>
+            </div>
+            <div class="modal-actions">
+                <button onclick="confirmUpdateKYC()" class="btn-primary">Update KYC</button>
+                <button onclick="closeModal('updateKYCModal')" class="btn-secondary">Cancel</button>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Edit NGO Modal -->
+    <div id="editModal" class="modal">
+        <div class="modal-content large">
+            <h2>Edit NGO Details</h2>
+            <form id="editForm">
+                <div class="form-group">
+                    <label for="editName">Name:</label>
+                    <input type="text" id="editName" required>
+                </div>
+                <div class="form-group">
+                    <label for="editDescription">Description:</label>
+                    <textarea id="editDescription" rows="3"></textarea>
+                </div>
+                <div class="form-group">
+                    <label for="editEmail">Email:</label>
+                    <input type="email" id="editEmail">
+                </div>
+                <div class="form-group">
+                    <label for="editPhone">Phone:</label>
+                    <input type="tel" id="editPhone" required>
+                </div>
+                <div class="form-group">
+                    <label for="editWebsite">Website:</label>
+                    <input type="url" id="editWebsite">
+                </div>
+                <div class="form-group">
+                    <label for="editAddress">Address:</label>
+                    <textarea id="editAddress" rows="2"></textarea>
+                </div>
+                <div class="form-group">
+                    <label for="editCity">City:</label>
+                    <input type="text" id="editCity" required>
+                </div>
+                <div class="form-group">
+                    <label for="editState">State:</label>
+                    <input type="text" id="editState" required>
+                </div>
+            </form>
+            <div class="modal-actions">
+                <button onclick="confirmEdit()" class="btn-primary">Save Changes</button>
+                <button onclick="closeModal('editModal')" class="btn-secondary">Cancel</button>
+            </div>
+        </div>
+    </div>
+    
+    <script src="js/auth.js"></script>
+    <script src="js/api.js"></script>
+    <script src="js/ngo-detail.js"></script>
+</body>
+</html>

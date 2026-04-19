@@ -284,6 +284,57 @@ class ApiService {
     return this.request(API_ENDPOINTS.NGO_DASHA_TAGS(ngoId));
   }
 
+  // ==================== FAMILY MEMBERS ====================
+
+  async createFamilyMember(familyMemberData: {
+    name: string;
+    relationship_type: 'Child' | 'Spouse' | 'Parent' | 'Sibling' | 'Grandparent' | 'Grandchild' | 'Other';
+    birth_date: string;  // YYYY-MM-DD format
+    birth_time: string;  // HH:MM:SS format
+    birth_place: string;
+  }) {
+    return this.request(API_ENDPOINTS.FAMILY_MEMBERS, {
+      method: 'POST',
+      body: JSON.stringify(familyMemberData),
+    });
+  }
+
+  async getFamilyMembers(params?: {
+    include_deleted?: boolean;
+    limit?: number;
+    offset?: number;
+  }) {
+    const queryString = params ? `?${new URLSearchParams(params as any)}` : '';
+    return this.request(`${API_ENDPOINTS.FAMILY_MEMBERS}${queryString}`);
+  }
+
+  async getFamilyMemberById(id: string) {
+    return this.request(API_ENDPOINTS.FAMILY_MEMBER_DETAIL(id));
+  }
+
+  async updateFamilyMember(id: string, updateData: {
+    name?: string;
+    relationship_type?: 'Child' | 'Spouse' | 'Parent' | 'Sibling' | 'Grandparent' | 'Grandchild' | 'Other';
+    birth_date?: string;  // YYYY-MM-DD format
+    birth_time?: string;  // HH:MM:SS format
+    birth_place?: string;
+  }) {
+    return this.request(API_ENDPOINTS.FAMILY_MEMBER_DETAIL(id), {
+      method: 'PUT',
+      body: JSON.stringify(updateData),
+    });
+  }
+
+  async deleteFamilyMember(id: string) {
+    return this.request(API_ENDPOINTS.FAMILY_MEMBER_DETAIL(id), {
+      method: 'DELETE',
+    });
+  }
+
+  async getFamilyMemberRemedies(id: string) {
+    return this.request(API_ENDPOINTS.FAMILY_MEMBER_REMEDIES(id));
+  }
+
   // ==================== DONATIONS ====================
 
   async createDonation(donationData: {
@@ -298,6 +349,7 @@ class ApiService {
     is_dasha_remedy?: boolean;
     remedy_item_name?: string;
     recurring_donation_id?: string;  // 🔗 Link to recurring setup
+    family_member_id?: string;  // 🆕 Optional beneficiary
   }) {
     console.log('🔵 API: Creating one-time donation:', donationData);
     try {
@@ -347,6 +399,7 @@ class ApiService {
     offset?: number;
     start_date?: string;
     end_date?: string;
+    family_member_id?: string;  // 🆕 Optional filter by family member
   }) {
     const queryString = params ? `?${new URLSearchParams(params as any)}` : '';
     return this.request(`${API_ENDPOINTS.DONATION_HISTORY}${queryString}`);

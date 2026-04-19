@@ -1,9 +1,8 @@
 """Search and discovery service for NGOs"""
 from typing import List, Optional, Tuple
 from sqlalchemy.orm import Session
-from sqlalchemy import or_, and_, func, case, String, exists
+from sqlalchemy import or_, and_, func, case, String
 from src.models.ngo import NGO, NGOStatus
-from src.models.ngo_dasha_tag import NGODashaTag
 from src.schemas.search import SearchQuery, NGOSearchResult, SortCriteria
 import logging
 from src.utils.trace_logging import trace_execution, log_db_operation
@@ -75,53 +74,16 @@ class SearchService:
                 NGO.rating_overall >= query.min_rating
             )
         
-        # Apply dasha planet filter (Requirement 10.4, 11.3)
-        if query.dasha_planet:
-            base_query = base_query.filter(
-                exists().where(
-                    and_(
-                        NGODashaTag.ngo_id == NGO.id,
-                        NGODashaTag.planet == query.dasha_planet
-                    )
-                )
-            )
-        
-        # Apply has_dasha_tags filter (Requirement 10.4, 11.3)
-        if query.has_dasha_tags is not None:
-            if query.has_dasha_tags:
-                # Only NGOs with at least one dasha tag
-                base_query = base_query.filter(
-                    exists().where(NGODashaTag.ngo_id == NGO.id)
-                )
-            else:
-                # Only NGOs without any dasha tags
-                base_query = base_query.filter(
-                    ~exists().where(NGODashaTag.ngo_id == NGO.id)
-                )
-        
         # Get total count before pagination
         total = base_query.count()
         
-        # Apply sorting (Requirement 2.7, 11.3)
+        # Apply sorting (Requirement 2.7)
         if query.sort_by == SortCriteria.RATING:
             base_query = base_query.order_by(NGO.rating_overall.desc())
         elif query.sort_by == SortCriteria.NAME:
             base_query = base_query.order_by(NGO.name.asc())
         elif query.sort_by == SortCriteria.CREATED_DATE:
             base_query = base_query.order_by(NGO.created_at.desc())
-        elif query.sort_by == SortCriteria.DASHA_MATCH and query.dasha_planet:
-            # Sort by dasha match: NGOs with matching planet tag first, then by rating
-            # Use a subquery to check if NGO has the matching dasha tag
-            has_matching_tag = exists().where(
-                and_(
-                    NGODashaTag.ngo_id == NGO.id,
-                    NGODashaTag.planet == query.dasha_planet
-                )
-            )
-            base_query = base_query.order_by(
-                case((has_matching_tag, 1), else_=0).desc(),
-                NGO.rating_overall.desc()
-            )
         elif query.sort_by == SortCriteria.RELEVANCE and query.text:
             # For relevance, prioritize exact name matches, then rating
             search_term = query.text.lower()

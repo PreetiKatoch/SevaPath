@@ -72,6 +72,11 @@ class NGO(Base, TimestampMixin):
     # Status
     status = Column(SQLEnum(NGOStatus, values_callable=lambda x: [e.value for e in x]), default=NGOStatus.PENDING, nullable=False, index=True)
     
+    # KYC fields (added in migration 016)
+    last_kyc_updated = Column(Date, nullable=True)
+    kyc_status = Column(String(20), default='pending', nullable=True)
+    kyc_expiry_date = Column(Date, nullable=True)
+    
     # Verification
     verified_at = Column(Date)
     verified_by = Column(String(36))

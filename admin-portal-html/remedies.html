@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Portal - Remedies Management</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="nav-brand">Admin Portal</div>
+        <div class="nav-menu">
+            <a href="dashboard.html">Dashboard</a>
+            <a href="ngos.html">NGOs</a>
+            <a href="donors.html">Donors</a>
+            <a href="causes.html">Causes</a>
+            <a href="remedies.html" class="active">Remedies</a>
+            <a href="planets.html">Planets</a>
+            <a href="audit-logs.html">Audit Logs</a>
+            <span id="adminUsername" class="admin-username"></span>
+            <button onclick="handleLogout()" class="btn-secondary">Logout</button>
+        </div>
+    </nav>
+    
+    <div class="container">
+        <div class="dashboard">
+            <div class="page-header">
+                <h1>Remedies Management</h1>
+                <button onclick="openCreateModal()" class="btn-primary">Create Remedy</button>
+            </div>
+            
+            <div id="error" class="error"></div>
+            <div id="success" class="success"></div>
+            
+            <!-- Filter Controls -->
+            <div class="filters">
+                <div class="filter-row">
+                    <div class="form-group">
+                        <label for="planetFilter">Filter by Planet</label>
+                        <select id="planetFilter" onchange="applyFilters()">
+                            <option value="">All Planets</option>
+                            <option value="Sun">Sun (Surya)</option>
+                            <option value="Moon">Moon (Chandra)</option>
+                            <option value="Mars">Mars (Mangal)</option>
+                            <option value="Mercury">Mercury (Budha)</option>
+                            <option value="Jupiter">Jupiter (Guru)</option>
+                            <option value="Venus">Venus (Shukra)</option>
+                            <option value="Saturn">Saturn (Shani)</option>
+                            <option value="Rahu">Rahu</option>
+                            <option value="Ketu">Ketu</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Remedies List Table -->
+            <div class="card">
+                <div id="loading" class="loading">Loading remedies...</div>
+                <div id="remediesTableContainer" style="display: none;">
+                    <table id="remediesTable">
+                        <thead>
+                            <tr>
+                                <th>Planet</th>
+                                <th>Item</th>
+                                <th>Quantity</th>
+                                <th>Unit</th>
+                                <th>Recipient Type</th>
+                                <th>Base Price (₹)</th>
+                                <th>Priority</th>
+                                <th>Status</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="remediesTableBody">
+                            <!-- Populated dynamically -->
+                        </tbody>
+                    </table>
+                </div>
+                
+                <div id="noResults" style="display: none;">
+                    <p class="empty-state-text">No remedies found. Create your first remedy to get started.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Create/Edit Remedy Modal -->
+    <div id="remedyModal" class="modal-overlay">
+        <div class="modal">
+            <div class="modal-header">
+                <h2 id="modalTitle">Create Remedy</h2>
+                <button class="modal-close" onclick="closeModal()">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form id="remedyForm" onsubmit="saveRemedy(event)">
+                    <input type="hidden" id="remedyId">
+                    
+                    <div class="form-group">
+                        <label for="planet">Planet *</label>
+                        <select id="planet" required>
+                            <option value="">Select a planet</option>
+                            <option value="Sun">Sun (Surya)</option>
+                            <option value="Moon">Moon (Chandra)</option>
+                            <option value="Mars">Mars (Mangal)</option>
+                            <option value="Mercury">Mercury (Budha)</option>
+                            <option value="Jupiter">Jupiter (Guru)</option>
+                            <option value="Venus">Venus (Shukra)</option>
+                            <option value="Saturn">Saturn (Shani)</option>
+                            <option value="Rahu">Rahu</option>
+                            <option value="Ketu">Ketu</option>
+                        </select>
+                        <span class="help-text">Select one of the 9 Navagraha planets</span>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="item">Item *</label>
+                        <input 
+                            type="text" 
+                            id="item" 
+                            required 
+                            placeholder="e.g., Rice, Wheat, Sesame Seeds"
+                        >
+                        <span class="help-text">The item to be donated as remedy</span>
+                    </div>
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="quantity">Quantity *</label>
+                            <input 
+                                type="number" 
+                                id="quantity" 
+                                required 
+                                min="0.01"
+                                step="0.01"
+                                placeholder="e.g., 1, 2.5"
+                            >
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="unit">Unit *</label>
+                            <input 
+                                type="text" 
+                                id="unit" 
+                                required 
+                                placeholder="e.g., kg, liters, pieces"
+                            >
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="recipientType">Recipient Type *</label>
+                        <select id="recipientType" required>
+                            <option value="">Select recipient type</option>
+                            <option value="ngo">NGO</option>
+                            <option value="temple">Temple</option>
+                            <option value="individual">Individual</option>
+                        </select>
+                        <span class="help-text">Who will receive this remedy donation</span>
+                    </div>
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="basePriceInr">Base Price (₹) *</label>
+                            <input 
+                                type="number" 
+                                id="basePriceInr" 
+                                required 
+                                min="0.01"
+                                step="0.01"
+                                placeholder="e.g., 100.00"
+                            >
+                            <span class="help-text">Must be greater than 0</span>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="priority">Priority *</label>
+                            <input 
+                                type="number" 
+                                id="priority" 
+                                required 
+                                min="1"
+                                max="99"
+                                placeholder="e.g., 1"
+                            >
+                            <span class="help-text">Priority (1-99, lower is higher priority)</span>
+                        </div>
+                    </div>
+                    
+                    <div class="modal-footer">
+                        <button type="button" onclick="closeModal()" class="btn-secondary">Cancel</button>
+                        <button type="submit" class="btn-primary" id="saveButton">Create Remedy</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Delete Confirmation Modal -->
+    <div id="deleteModal" class="modal-overlay">
+        <div class="modal">
+            <div class="modal-header">
+                <h2>Confirm Delete</h2>
+                <button class="modal-close" onclick="closeDeleteModal()">&times;</button>
+            </div>
+            <div class="modal-body">
+                <p>Are you sure you want to delete this remedy? This will deactivate the remedy and it will no longer be available for recommendations.</p>
+                <p><strong id="deleteTargetName"></strong></p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" onclick="closeDeleteModal()" class="btn-secondary">Cancel</button>
+                <button type="button" onclick="confirmDelete()" class="btn-danger">Delete Remedy</button>
+            </div>
+        </div>
+    </div>
+    
+    <script src="js/auth.js"></script>
+    <script src="js/api.js"></script>
+    <script src="js/remedies.js"></script>
+</body>
+</html>

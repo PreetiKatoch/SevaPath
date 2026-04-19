@@ -22,7 +22,12 @@ from src.models.api_key import APIKey
 from src.models.webhook import Webhook, WebhookDelivery, WebhookEvent, WebhookStatus
 from src.models.dasha_recommendation import DashaRecommendation
 from src.models.planetary_remedy_mapping import PlanetaryRemedyMapping
-from src.models.ngo_dasha_tag import NGODashaTag
+from src.models.admin_user import AdminUser
+from src.models.admin_audit_log import AdminAuditLog
+from src.models.remedy import Remedy
+from src.models.ngo_cause import NGOCause
+from src.models.ngo_remedy_mapping import NGORemedyMapping
+from src.models.family_member import FamilyMember, RelationshipType
 
 __all__ = [
     # Donor
@@ -67,5 +72,13 @@ __all__ = [
     # Vedic Astrology
     "DashaRecommendation",
     "PlanetaryRemedyMapping",
-    "NGODashaTag",
+    # Admin Portal
+    "AdminUser",
+    "AdminAuditLog",
+    "Remedy",
+    "NGOCause",
+    "NGORemedyMapping",
+    # Family Members
+    "FamilyMember",
+    "RelationshipType",
 ]

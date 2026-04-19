@@ -28,6 +28,8 @@ type Donation = {
   status: string; // Donation status (pending, completed, failed, etc.)
   isRecurring: boolean; // Whether this is a recurring donation
   nextPaymentDate?: string; // Next payment date for recurring donations
+  familyMemberName?: string; // Family member name if donation is for a family member
+  familyMemberRelationship?: string; // Family member relationship
 };
 
 export default function HistoryScreen() {
@@ -69,7 +71,7 @@ export default function HistoryScreen() {
       console.log('Full data:', JSON.stringify(data, null, 2));
       
       // API returns DonationHistoryResponse with donations array
-      const donationsArray = data.donations || [];
+      const donationsArray = (data as any).donations || [];
       
       // DEBUG: Log first donation to see structure
       if (donationsArray.length > 0) {
@@ -109,7 +111,9 @@ export default function HistoryScreen() {
           createdAt: donation.created_at,
           status: donation.status,
           isRecurring: donation.is_recurring || false,
-          nextPaymentDate: nextPaymentDate
+          nextPaymentDate: nextPaymentDate,
+          familyMemberName: donation.family_member_name || null,
+          familyMemberRelationship: donation.family_member_relationship || null,
         };
       });
       
@@ -225,6 +229,18 @@ export default function HistoryScreen() {
                 <Ionicons name="repeat" size={12} color="#7c3aed" />
                 <Text style={styles.recurringText}>
                   Recurring{item.nextPaymentDate ? ` • Next: ${item.nextPaymentDate}` : ''}
+                </Text>
+              </View>
+            </View>
+          )}
+
+          {/* Beneficiary Badge - Show if donation is for a family member */}
+          {item.familyMemberName && (
+            <View style={{ marginTop: 8 }}>
+              <View style={styles.beneficiaryBadge}>
+                <Ionicons name="people" size={12} color="#7c3aed" />
+                <Text style={styles.beneficiaryText}>
+                  For {item.familyMemberName} ({item.familyMemberRelationship})
                 </Text>
               </View>
             </View>
@@ -489,6 +505,24 @@ const styles = StyleSheet.create({
     alignSelf: "flex-start",
   },
   recurringText: {
+    fontSize: 11,
+    fontWeight: "600",
+    color: "#7c3aed",
+    marginLeft: 4,
+  },
+
+  beneficiaryBadge: {
+    flexDirection: "row",
+    alignItems: "center",
+    backgroundColor: "#f5f3ff",
+    paddingHorizontal: 10,
+    paddingVertical: 6,
+    borderRadius: 8,
+    borderWidth: 1,
+    borderColor: "#ddd6fe",
+    alignSelf: "flex-start",
+  },
+  beneficiaryText: {
     fontSize: 11,
     fontWeight: "600",
     color: "#7c3aed",

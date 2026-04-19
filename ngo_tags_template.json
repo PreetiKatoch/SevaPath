@@ -1,0 +1,321 @@
+{
+  "planets": [
+    {
+      "name": "Sun",
+      "sanskrit_name": "Surya",
+      "ideal_day": "Sunday",
+      "side_effects": [
+        "Ego clashes",
+        "Authority issues",
+        "BP",
+        "Father-related stress"
+      ],
+      "donation_items": [
+        "Wheat",
+        "Jaggery",
+        "Copper vessel",
+        "Red cloth"
+      ],
+      "donation_recipients": [
+        "Government worker",
+        "Temple trust",
+        "Orphanage"
+      ],
+      "modern_interpretation": "Builds humility, balances authority & self-worth",
+      "ngo_tags": [
+        "Orphanage",
+        "Temple_trust"
+      ]
+    },
+    {
+      "name": "Moon",
+      "sanskrit_name": "Chandra",
+      "ideal_day": "Monday",
+      "side_effects": [
+        "Anxiety",
+        "Mood swings",
+        "Sleep issues",
+        "Mother-related worries"
+      ],
+      "donation_items": [
+        "Rice",
+        "Milk",
+        "White sweets",
+        "Water pot",
+        "Feed light color Cow dogs with grass and roti"
+      ],
+      "donation_recipients": [
+        "Women",
+        "Elderly",
+        "Caregivers"
+      ],
+      "modern_interpretation": "Stabilizes emotions, nurtures empathy",
+      "ngo_tags": [
+        "Old_Age_care_giver",
+        "Animal_care"
+      ]
+    },
+    {
+      "name": "Mars",
+      "sanskrit_name": "Mangal",
+      "ideal_day": "Tuesday",
+      "side_effects": [
+        "Anger",
+        "Impulsiveness",
+        "Conflicts",
+        "Injuries",
+        "Manglik dosh"
+      ],
+      "donation_items": [
+        "Red lentils (masoor)",
+        "Jaggery",
+        "Tools like hammer, chiesel, screw drivers, hand saw",
+        "Red cloth",
+        "Feed brown dog"
+      ],
+      "donation_recipients": [
+        "Laborers",
+        "Soldiers' families",
+        "Mechanics"
+      ],
+      "modern_interpretation": "Channels aggression into service",
+      "ngo_tags": [
+        "Mechanical_skill_development",
+        "Stray_dogs"
+      ]
+    },
+    {
+      "name": "Mercury",
+      "sanskrit_name": "Budh",
+      "ideal_day": "Wednesday",
+      "side_effects": [
+        "Confusion",
+        "Communication issues",
+        "Business loss"
+      ],
+      "donation_items": [
+        "Stationery",
+        "Books",
+        "Feed birds with green moong dal or grains"
+      ],
+      "donation_recipients": [
+        "Students",
+        "Teachers",
+        "Clerks"
+      ],
+      "modern_interpretation": "Enhances clarity, learning, logic",
+      "ngo_tags": [
+        "Children_education",
+        "Bird_care"
+      ]
+    },
+    {
+      "name": "Jupiter",
+      "sanskrit_name": "Guru",
+      "ideal_day": "Thursday",
+      "side_effects": [
+        "Bad judgment",
+        "Career stagnation",
+        "Guidance issues"
+      ],
+      "donation_items": [
+        "Yellow chana dal",
+        "Turmeric",
+        "Bananas",
+        "Books"
+      ],
+      "donation_recipients": [
+        "Teachers",
+        "Priests",
+        "Mentors",
+        "Poor students"
+      ],
+      "modern_interpretation": "Restores wisdom, ethics, optimism",
+      "ngo_tags": [
+        "Children_education",
+        "Children_nutrition"
+      ]
+    },
+    {
+      "name": "Venus",
+      "sanskrit_name": "Shukra",
+      "ideal_day": "Friday",
+      "side_effects": [
+        "Relationship issues",
+        "Delay in marriage",
+        "Indulgence",
+        "Luxury imbalance"
+      ],
+      "donation_items": [
+        "White sweets",
+        "Rice",
+        "White clothes",
+        "Stitching skills",
+        "Perfume raw material",
+        "Feed roti or peda to cow"
+      ],
+      "donation_recipients": [
+        "Women",
+        "Artists",
+        "Underprivileged couples"
+      ],
+      "modern_interpretation": "Balances pleasure with responsibility",
+      "ngo_tags": [
+        "Women_skill",
+        "Cow_care"
+      ]
+    },
+    {
+      "name": "Saturn",
+      "sanskrit_name": "Shani",
+      "ideal_day": "Saturday",
+      "side_effects": [
+        "Marriage Delays",
+        "Chronic stress",
+        "Isolation",
+        "Career pressure"
+      ],
+      "donation_items": [
+        "Black sesame",
+        "Mustard oil",
+        "Donate footwear",
+        "Blankets",
+        "Food for stray dogs preferrably black or cow",
+        "Support to disable people like wheelchair, walking sticks, hearing aids, prosthetics, audio books, braille books, physiotherapy"
+      ],
+      "donation_recipients": [
+        "Elderly",
+        "Disabled",
+        "Labor class"
+      ],
+      "modern_interpretation": "Builds patience, humility, discipline",
+      "ngo_tags": [
+        "Mechanical_skill_development",
+        "Old_age_home",
+        "Stray_dogs",
+        "Cow_food",
+        "Disability"
+      ]
+    },
+    {
+      "name": "Rahu",
+      "sanskrit_name": "Rahu",
+      "ideal_day": "Saturday",
+      "side_effects": [
+        "Anxiety",
+        "Obsession",
+        "Sudden rise/fall",
+        "Addictions"
+      ],
+      "donation_items": [
+        "Black gram (urad)",
+        "Coconut",
+        "Electronics recycling",
+        "Waste management",
+        "Roti to stray dog at night"
+      ],
+      "donation_recipients": [
+        "Sweepers",
+        "Sanitation workers",
+        "NGOs"
+      ],
+      "modern_interpretation": "Grounds illusion, reduces restlessness",
+      "ngo_tags": [
+        "Recycling",
+        "Sanitation",
+        "Stray_dogs"
+      ]
+    },
+    {
+      "name": "Ketu",
+      "sanskrit_name": "Ketu",
+      "ideal_day": "Tuesday / Thursday",
+      "side_effects": [
+        "Confusion",
+        "Detachment",
+        "Loss of direction"
+      ],
+      "donation_items": [
+        "Mixed grains",
+        "Brown blankets",
+        "Spiritual books",
+        "Food for mixed color dogs or cows"
+      ],
+      "donation_recipients": [
+        "Ashrams",
+        "Old-age homes"
+      ],
+      "modern_interpretation": "Anchors detachment with purpose",
+      "ngo_tags": [
+        "Old_Age_care_giver",
+        "Animal_care"
+      ]
+    }
+  ],
+  "ngo_tag_definitions": {
+    "Orphanage": {
+      "description": "Organizations supporting orphaned children",
+      "category": "Child Welfare"
+    },
+    "Temple_trust": {
+      "description": "Religious trusts managing temples",
+      "category": "Religious"
+    },
+    "Old_Age_care_giver": {
+      "description": "Organizations providing care for elderly",
+      "category": "Elder Care"
+    },
+    "Animal_care": {
+      "description": "Organizations caring for animals",
+      "category": "Animal Welfare"
+    },
+    "Mechanical_skill_development": {
+      "description": "Organizations providing mechanical skill training",
+      "category": "Skill Development"
+    },
+    "Stray_dogs": {
+      "description": "Organizations caring for stray dogs",
+      "category": "Animal Welfare"
+    },
+    "Children_education": {
+      "description": "Organizations providing education to children",
+      "category": "Education"
+    },
+    "Bird_care": {
+      "description": "Organizations caring for birds",
+      "category": "Animal Welfare"
+    },
+    "Children_nutrition": {
+      "description": "Organizations providing nutrition to children",
+      "category": "Child Welfare"
+    },
+    "Women_skill": {
+      "description": "Organizations providing skill development for women",
+      "category": "Women Empowerment"
+    },
+    "Cow_care": {
+      "description": "Organizations caring for cows",
+      "category": "Animal Welfare"
+    },
+    "Old_age_home": {
+      "description": "Organizations running old age homes",
+      "category": "Elder Care"
+    },
+    "Cow_food": {
+      "description": "Organizations providing food for cows",
+      "category": "Animal Welfare"
+    },
+    "Disability": {
+      "description": "Organizations supporting people with disabilities",
+      "category": "Disability Support"
+    },
+    "Recycling": {
+      "description": "Organizations involved in recycling activities",
+      "category": "Environment"
+    },
+    "Sanitation": {
+      "description": "Organizations working on sanitation",
+      "category": "Environment"
+    }
+  }
+}

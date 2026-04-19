@@ -43,6 +43,11 @@ export const API_ENDPOINTS = {
   RECEIPT_DOWNLOAD: (id: string) => `${API_BASE_URL}/receipts/${id}/download`,
   RECEIPT_DOWNLOAD_BY_DONATION: (donationId: string) => `${API_BASE_URL}/api/receipts/donation/${donationId}/download`,
   
+  // Family Members
+  FAMILY_MEMBERS: `${API_BASE_URL}/api/family-members`,
+  FAMILY_MEMBER_DETAIL: (id: string) => `${API_BASE_URL}/api/family-members/${id}`,
+  FAMILY_MEMBER_REMEDIES: (id: string) => `${API_BASE_URL}/api/family-members/${id}/remedies`,
+  
   // Vedic Astrology
   BIRTH_DETAILS: `${API_BASE_URL}/api/donors/me/birth-details`,
   DASHA_INFO: `${API_BASE_URL}/api/donors/me/dasha`,

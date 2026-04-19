@@ -38,6 +38,7 @@ class DonationService:
         campaign_id: Optional[str] = None,
         is_anonymous: bool = False,
         recurring_donation_id: Optional[str] = None,
+        family_member_id: Optional[str] = None,
         dasha_planet: Optional[str] = None,
         is_dasha_remedy: bool = False,
         remedy_item_name: Optional[str] = None
@@ -45,7 +46,7 @@ class DonationService:
         """
         Create a one-time donation
         
-        Requirements: 5.1, 11.5, 26.1
+        Requirements: 5.1, 7.1, 7.2, 7.3, 7.4, 11.5, 18.1, 18.4, 26.1
         
         Args:
             db: Database session
@@ -56,6 +57,8 @@ class DonationService:
             payment_method: Payment method
             campaign_id: Optional campaign ID
             is_anonymous: Whether donation is anonymous
+            recurring_donation_id: Optional recurring donation ID
+            family_member_id: Optional family member ID (beneficiary)
             dasha_planet: Optional planet for dasha remedy
             is_dasha_remedy: Whether this is a dasha remedy donation
             remedy_item_name: Optional remedy item name
@@ -66,6 +69,8 @@ class DonationService:
         Raises:
             HTTPException: If validation fails
         """
+        from src.models.family_member import FamilyMember
+        
         # Validate donor exists
         donor = db.query(Donor).filter(Donor.id == donor_id).first()
         if not donor:
@@ -73,6 +78,26 @@ class DonationService:
                 status_code=status.HTTP_404_NOT_FOUND,
                 detail="Donor not found"
             )
+        
+        # Validate family member if provided (Requirements: 7.3, 7.4)
+        if family_member_id:
+            family_member = db.query(FamilyMember).filter(
+                FamilyMember.id == family_member_id,
+                FamilyMember.deleted_at.is_(None)
+            ).first()
+            
+            if not family_member:
+                raise HTTPException(
+                    status_code=status.HTTP_404_NOT_FOUND,
+                    detail="Family member not found"
+                )
+            
+            # Verify ownership (Requirement: 7.4)
+            if family_member.donor_id != donor_id:
+                raise HTTPException(
+                    status_code=status.HTTP_403_FORBIDDEN,
+                    detail="Family member does not belong to this donor"
+                )
         
         # Validate NGO exists and is approved
         ngo = db.query(NGO).filter(NGO.id == ngo_id).first()
@@ -141,6 +166,10 @@ class DonationService:
                 if is_anonymous:
                     donation.is_anonymous = is_anonymous
                 
+                # Store family member beneficiary (Requirements: 7.2, 18.4)
+                if family_member_id:
+                    donation.family_member_id = family_member_id
+                
                 # Store dasha fields (Requirements: 5.1, 11.5)
                 if dasha_planet:
                     donation.dasha_planet = dasha_planet
@@ -150,7 +179,11 @@ class DonationService:
                     donation.remedy_item_name = remedy_item_name
                 
                 db.commit()
-                log_db_operation("UPDATE", "donations", donation.id, {"is_anonymous": is_anonymous, "is_dasha_remedy": is_dasha_remedy})
+                log_db_operation("UPDATE", "donations", donation.id, {
+                    "is_anonymous": is_anonymous,
+                    "is_dasha_remedy": is_dasha_remedy,
+                    "family_member_id": family_member_id
+                })
                 
                 # Update recommendation donation count if applicable (Requirement: 11.5)
                 if is_dasha_remedy and dasha_planet:
@@ -731,13 +764,14 @@ class DonationService:
         max_amount: Optional[float] = None,
         is_dasha_remedy: Optional[bool] = None,
         dasha_planet: Optional[str] = None,
+        family_member_id: Optional[str] = None,
         limit: int = 100,
         offset: int = 0
     ) -> Dict[str, Any]:
         """
         Get donation history with filtering
         
-        Requirements: 5.2, 7.1, 7.2
+        Requirements: 5.2, 7.1, 7.2, 8.1, 8.2, 8.3, 8.4, 8.5
         
         Args:
             db: Database session
@@ -751,6 +785,7 @@ class DonationService:
             max_amount: Optional maximum amount filter
             is_dasha_remedy: Optional filter for dasha remedy donations
             dasha_planet: Optional filter for specific dasha planet
+            family_member_id: Optional filter for family member beneficiary
             limit: Maximum number of results
             offset: Offset for pagination
             
@@ -758,11 +793,13 @@ class DonationService:
             Dictionary with donations list and total count
         """
         from sqlalchemy.orm import joinedload
+        from src.models.family_member import FamilyMember
         
-        # Build query with eager loading of NGO and RecurringDonation relationships
+        # Build query with eager loading of NGO, RecurringDonation, and FamilyMember relationships
         query = db.query(Donation).options(
             joinedload(Donation.ngo),
-            joinedload(Donation.recurring_donation)
+            joinedload(Donation.recurring_donation),
+            joinedload(Donation.family_member)
         ).filter(Donation.donor_id == donor_id)
         
         # Apply filters
@@ -797,17 +834,28 @@ class DonationService:
         if dasha_planet:
             query = query.filter(Donation.dasha_planet == dasha_planet)
         
+        # Filter by family member beneficiary (Requirements: 8.1, 8.3)
+        if family_member_id:
+            query = query.filter(Donation.family_member_id == family_member_id)
+        
         # Get total count
         total_count = query.count()
         
         # Apply ordering, limit, and offset
         donations = query.order_by(desc(Donation.created_at)).limit(limit).offset(offset).all()
         
-        # Explicitly access NGO relationship to ensure it's loaded before session closes
+        # Explicitly access NGO and FamilyMember relationships to ensure they're loaded before session closes
+        # Requirements: 8.2, 8.5 - Include family member name and relationship in response
         for donation in donations:
             if donation.ngo:
                 # Access NGO attributes to trigger loading
                 _ = donation.ngo.name
+            
+            if donation.family_member:
+                # Access FamilyMember attributes to trigger loading
+                # This also decrypts the name (Requirement: 8.5)
+                _ = donation.family_member.name
+                _ = donation.family_member.relationship_type
         
         logger.info(f"Retrieved {len(donations)} donations for donor {donor_id}")
         

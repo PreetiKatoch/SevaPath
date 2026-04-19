@@ -4,7 +4,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from src.config import settings
 from src.database import init_db
 from src.redis_client import redis_client
-from src.api import auth, donor, ngo, rating, search, fraud, payment, donation, receipt, campaign, analytics, api_integration, calendar, vedic_astrology
+from src.api import auth, donor, ngo, rating, search, fraud, payment, donation, receipt, campaign, analytics, api_integration, calendar, vedic_astrology, admin_auth, admin_remedies, admin_causes, admin_planets, admin_ngos, admin_donors, causes, family_members
 import logging
 import os
 
@@ -93,6 +93,14 @@ app.include_router(api_integration.router)
 app.include_router(calendar.router)
 app.include_router(vedic_astrology.router)
 app.include_router(vedic_astrology.dasha_router)
+app.include_router(family_members.router)
+app.include_router(admin_auth.router)
+app.include_router(admin_remedies.router)
+app.include_router(admin_causes.router)
+app.include_router(admin_planets.router)
+app.include_router(admin_ngos.router)
+app.include_router(admin_donors.router)
+app.include_router(causes.router)
 
 # Static files removed - using mobile app frontend
 # Templates directory kept for potential email templates

@@ -113,7 +113,7 @@ export default function RegisterScreen() {
         [
           {
             text: "OK",
-            onPress: () => router.replace("/(tabs)/profile"),
+            onPress: () => router.replace("/(tabs)/"),
           },
         ]
       );

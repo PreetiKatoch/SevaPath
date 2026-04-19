@@ -48,7 +48,7 @@ class NGOBase(BaseModel):
     description: Optional[str] = Field(None, max_length=2000)
     city: str = Field(..., min_length=1, max_length=100)
     state: str = Field(..., min_length=1, max_length=100)
-    causes: List[str] = Field(..., min_items=1)
+    causes: List[str] = Field(..., min_items=1, max_items=3)
 
 
 class NGOCreate(NGOBase):

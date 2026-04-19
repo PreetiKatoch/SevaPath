@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Portal - NGO Management</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="nav-brand">Admin Portal</div>
+        <div class="nav-menu">
+            <a href="dashboard.html">Dashboard</a>
+            <a href="ngos.html" class="active">NGOs</a>
+            <a href="donors.html">Donors</a>
+            <a href="causes.html">Causes</a>
+            <a href="remedies.html">Remedies</a>
+            <a href="planets.html">Planets</a>
+            <a href="audit-logs.html">Audit Logs</a>
+            <span id="adminUsername"></span>
+            <button onclick="handleLogout()" class="btn-secondary">Logout</button>
+        </div>
+    </nav>
+    
+    <div class="container">
+        <div class="dashboard">
+            <h1>NGO Management</h1>
+            
+            <div id="error" class="error"></div>
+            <div id="success" class="success"></div>
+            
+            <!-- Search and Filter Controls -->
+            <div class="card">
+                <div class="filters">
+                    <div class="filter-group">
+                        <input 
+                            type="text" 
+                            id="searchInput" 
+                            placeholder="Search by name or registration number..."
+                            class="search-input"
+                        >
+                        <button onclick="searchNGOs()" class="btn-primary">Search</button>
+                    </div>
+                    
+                    <div class="filter-group">
+                        <select id="statusFilter" onchange="applyFilters()">
+                            <option value="">All Statuses</option>
+                            <option value="pending">Pending</option>
+                            <option value="approved">Approved</option>
+                            <option value="rejected">Rejected</option>
+                        </select>
+                        
+                        <select id="causeFilter" onchange="applyFilters()">
+                            <option value="">All Causes</option>
+                            <!-- Populated dynamically -->
+                        </select>
+                        
+                        <select id="kycFilter" onchange="applyFilters()">
+                            <option value="">All KYC Status</option>
+                            <option value="pending">Pending</option>
+                            <option value="verified">Verified</option>
+                            <option value="expired">Expired</option>
+                            <option value="rejected">Rejected</option>
+                        </select>
+                        
+                        <button onclick="clearFilters()" class="btn-secondary">Clear Filters</button>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- NGO List Table -->
+            <div class="card">
+                <div id="loading" class="loading">Loading NGOs...</div>
+                <div id="ngoTableContainer" style="display: none;">
+                    <table id="ngoTable">
+                        <thead>
+                            <tr>
+                                <th>Name</th>
+                                <th>Registration Number</th>
+                                <th>Status</th>
+                                <th>Causes</th>
+                                <th>KYC Status</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="ngoTableBody">
+                            <!-- Populated dynamically -->
+                        </tbody>
+                    </table>
+                    
+                    <!-- Pagination Controls -->
+                    <div class="pagination">
+                        <button id="prevPage" onclick="previousPage()" class="btn-secondary" disabled>Previous</button>
+                        <span id="pageInfo">Page 1 of 1</span>
+                        <button id="nextPage" onclick="nextPage()" class="btn-secondary" disabled>Next</button>
+                    </div>
+                </div>
+                
+                <div id="noResults" style="display: none;">
+                    <p>No NGOs found matching your criteria.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <script src="js/auth.js"></script>
+    <script src="js/api.js"></script>
+    <script src="js/ngos.js"></script>
+</body>
+</html>

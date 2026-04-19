@@ -73,6 +73,11 @@ class Donor(Base, TimestampMixin):
     antardasha_start_date = Column(Date, nullable=True)
     antardasha_end_date = Column(Date, nullable=True)
     dasha_last_calculated = Column(DateTime, nullable=True)
+    dasha_source = Column(String(20), default='calculated', nullable=True)  # 'calculated' or 'manual_override'
+    
+    # KYC fields (optional)
+    kyc_status = Column(String(20), nullable=True)
+    kyc_document_url = Column(String(500), nullable=True)
     
     # Authentication
     password_hash = Column(String(255), nullable=False)
@@ -83,6 +88,7 @@ class Donor(Base, TimestampMixin):
     donations = relationship("Donation", back_populates="donor", lazy="dynamic")
     recurring_donations = relationship("RecurringDonation", back_populates="donor", lazy="dynamic")
     dasha_recommendations = relationship("DashaRecommendation", back_populates="donor", lazy="dynamic")
+    family_members = relationship("FamilyMember", back_populates="donor", lazy="dynamic")
     
     @property
     def pan(self) -> str:

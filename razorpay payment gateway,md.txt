@@ -1,0 +1,266 @@
+git remote add origin https://github.com/gitjamwal/ProjectD.git
+
+control statement 
+
+
+
+Perfect choice 👍
+Razorpay is widely used in India and has a **clean, well-documented sandbox**. I’ll walk you through this **step by step**, mapping it to **your current setup** (FastAPI backend, laptop environment, sandbox testing).
+
+I’ll keep this **practical and implementation-focused**, not marketing-level.
+
+---
+
+# Razorpay End-to-End Flow (Sandbox → Production-ready)
+
+## High-level payment flow (mental model)
+
+```
+Mobile App (Frontend)
+    ↓  (Create order)
+FastAPI Backend
+    ↓  (Order ID)
+Razorpay Checkout (Sandbox)
+    ↓  (Payment)
+Razorpay → Webhook
+    ↓  (Signature verification)
+FastAPI Backend
+    ↓
+Mark payment SUCCESS / FAIL
+```
+
+---
+
+# STEP 0: use razorpay payment gateway for sandbox testing
+3. Generated **Test API Key**
+
+   * `key_id`- "rzp_test_S1JikSYf6tWwAT"
+   * `key_secret` - "BZhPYKk5NDoFQphMANUGum2H"
+4. Sandbox is **enabled by default**
+
+
+---
+
+# STEP 1: Install Razorpay SDK (Backend)
+
+already installed
+
+---
+
+# STEP 2: Backend – Create Order (FastAPI)
+
+### Why?
+
+Razorpay requires an **order** before accepting payment.
+
+### FastAPI endpoint
+
+```python
+import razorpay
+from fastapi import FastAPI
+
+app = FastAPI()
+
+client = razorpay.Client(
+    auth=("rzp_test_S1JikSYf6tWwAT", "BZhPYKk5NDoFQphMANUGum2H")
+)
+
+ something similar but tailor for our app
+@app.post("/payments/create-order")
+def create_order(amount: int):
+    """
+    amount in paise
+    """
+    order = client.order.create({
+        "amount": amount,
+        "currency": "INR",
+        "payment_capture": 1
+    })
+
+    return {
+        "order_id": order["id"],
+        "amount": order["amount"],
+        "currency": order["currency"]
+    }
+```
+
+---
+
+# STEP 3: Frontend – Razorpay Checkout (Sandbox)
+
+### Include Razorpay script (web example)
+
+```html
+<script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+```
+
+### Open checkout
+
+```javascript
+const options = {
+  key: "rzp_test_xxxxx",
+  amount: order.amount,
+  currency: "INR",
+  order_id: order.order_id,
+  name: "My App",
+  handler: function (response) {
+    // Send payment details to backend
+    fetch("/payments/verify", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(response)
+    })
+  }
+}
+
+const rzp = new Razorpay(options)
+rzp.open()
+```
+
+---
+
+# STEP 4: Use Sandbox Test Payment Methods
+
+
+
+### Test UPI
+
+```
+success@razorpay
+failure@razorpay
+```
+
+No real money is involved.
+
+---
+
+# STEP 5: Backend – Verify Payment Signature
+
+### Why?
+
+Frontend success ≠ real payment
+
+---
+
+### Razorpay sends back:
+
+```json
+{
+  "razorpay_payment_id": "pay_ABC",
+  "razorpay_order_id": "order_XYZ",
+  "razorpay_signature": "generated_signature"
+}
+```
+
+---
+
+### Backend verification endpoint
+
+```python
+from fastapi import HTTPException
+
+@app.post("/payments/verify")
+def verify_payment(data: dict):
+    try:
+        client.utility.verify_payment_signature({
+            "razorpay_payment_id": data["razorpay_payment_id"],
+            "razorpay_order_id": data["razorpay_order_id"],
+            "razorpay_signature": data["razorpay_signature"]
+        })
+        return {"status": "payment_verified"}
+    except razorpay.errors.SignatureVerificationError:
+        raise HTTPException(status_code=400, detail="Invalid signature")
+```
+
+✔ This is mandatory
+✔ Prevents fraud
+
+---
+
+# STEP 6: Webhooks (Most Important Part)
+
+Frontend callbacks are **not reliable**. Webhooks are.
+
+---
+
+## Create Webhook in Razorpay Dashboard
+
+Dashboard → Settings → Webhooks
+
+* URL:
+
+```
+https://<your-ngrok-url>/payments/webhook
+```
+
+* Events:
+
+```
+payment.captured
+payment.failed
+```
+
+* Secret:
+
+```
+WEBHOOK_SECRET
+```
+
+---
+
+## Expose your local laptop (ngrok)
+
+```bash
+ngrok http 8000
+```
+
+---
+
+## Webhook endpoint in FastAPI
+
+```python
+import hmac
+import hashlib
+from fastapi import Request
+
+@app.post("/payments/webhook")
+async def webhook(request: Request):
+    body = await request.body()
+    signature = request.headers.get("X-Razorpay-Signature")
+
+    expected = hmac.new(
+        WEBHOOK_SECRET.encode(),
+        body,
+        hashlib.sha256
+    ).hexdigest()
+
+    if expected != signature:
+        raise HTTPException(status_code=400, detail="Invalid webhook")
+
+    payload = await request.json()
+
+    event = payload["event"]
+
+    if event == "payment.captured":
+        # mark payment success in DB
+        pass
+
+    return {"status": "ok"}
+```
+
+
+
+---
+
+# STEP 7: Payment State Machine (Recommended)
+
+| State      | Meaning            |
+| ---------- | ------------------ |
+| CREATED    | Order created      |
+| ATTEMPTED  | Checkout opened    |
+| AUTHORIZED | Payment authorized |
+| CAPTURED   | Money confirmed    |
+| FAILED     | Payment failed     |
+
+Never jump states.
+

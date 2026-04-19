@@ -23,6 +23,9 @@ class OneTimeDonationRequest(BaseModel):
     is_anonymous: bool = Field(default=False, description="Whether donation is anonymous")
     recurring_donation_id: Optional[str] = Field(None, description="Recurring donation ID if this is part of a recurring series")
     
+    # Family member beneficiary (Requirements: 7.1, 7.2, 18.1, 18.4)
+    family_member_id: Optional[str] = Field(None, description="Family member ID if donating on behalf of a family member")
+    
     # Vedic Astrology fields (Requirements: 5.1, 11.5)
     dasha_planet: Optional[str] = Field(None, description="Planet this donation is for (if dasha remedy)")
     is_dasha_remedy: bool = Field(default=False, description="Whether this is a dasha remedy donation")
@@ -406,6 +409,11 @@ class DonationResponse(BaseModel):
     created_at: datetime = Field(..., description="Creation timestamp")
     updated_at: datetime = Field(..., description="Last update timestamp")
     
+    # Family member beneficiary (Requirements: 8.2, 8.3)
+    family_member_id: Optional[str] = Field(None, description="Family member ID if donation is for a family member")
+    family_member_name: Optional[str] = Field(None, description="Family member name")
+    family_member_relationship: Optional[str] = Field(None, description="Family member relationship")
+    
     # Recurring donation fields
     recurring_donation_id: Optional[str] = Field(None, description="Recurring donation ID if this is a recurring donation")
     next_payment_date: Optional[date] = Field(None, description="Next payment date for recurring donations")
@@ -467,6 +475,7 @@ class DonationHistoryFilters(BaseModel):
     max_amount: Optional[float] = Field(None, description="Filter by maximum amount")
     is_dasha_remedy: Optional[bool] = Field(None, description="Filter by dasha remedy donations (Requirements: 5.2)")
     dasha_planet: Optional[str] = Field(None, description="Filter by specific dasha planet (Requirements: 5.2)")
+    family_member_id: Optional[str] = Field(None, description="Filter by family member beneficiary (Requirements: 8.1, 8.3)")
 
 
 class DonationHistoryResponse(BaseModel):

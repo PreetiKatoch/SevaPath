@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Portal - Audit Logs</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="nav-brand">Admin Portal</div>
+        <div class="nav-menu">
+            <a href="dashboard.html">Dashboard</a>
+            <a href="ngos.html">NGOs</a>
+            <a href="donors.html">Donors</a>
+            <a href="causes.html">Causes</a>
+            <a href="remedies.html">Remedies</a>
+            <a href="planets.html">Planets</a>
+            <a href="audit-logs.html" class="active">Audit Logs</a>
+            <span id="adminUsername"></span>
+            <button onclick="handleLogout()" class="btn-secondary">Logout</button>
+        </div>
+    </nav>
+    
+    <div class="container">
+        <div class="dashboard">
+            <div id="error" class="error"></div>
+            <div id="success" class="success"></div>
+            
+            <div class="card">
+                <h1>Audit Logs</h1>
+                
+                <div class="filters">
+                    <div class="filter-group">
+                        <label for="entityTypeFilter">Entity Type:</label>
+                        <select id="entityTypeFilter" onchange="applyFilters()">
+                            <option value="">All</option>
+                            <option value="NGO">NGO</option>
+                            <option value="Donor">Donor</option>
+                            <option value="Cause">Cause</option>
+                            <option value="Remedy">Remedy</option>
+                        </select>
+                    </div>
+                    
+                    <div class="filter-group">
+                        <label for="actionFilter">Action:</label>
+                        <select id="actionFilter" onchange="applyFilters()">
+                            <option value="">All</option>
+                            <option value="create">Create</option>
+                            <option value="update">Update</option>
+                            <option value="delete">Delete</option>
+                            <option value="approve">Approve</option>
+                            <option value="reject">Reject</option>
+                        </select>
+                    </div>
+                    
+                    <div class="filter-group">
+                        <label for="startDate">Start Date:</label>
+                        <input type="date" id="startDate" onchange="applyFilters()">
+                    </div>
+                    
+                    <div class="filter-group">
+                        <label for="endDate">End Date:</label>
+                        <input type="date" id="endDate" onchange="applyFilters()">
+                    </div>
+                    
+                    <button onclick="clearFilters()" class="btn-secondary">Clear Filters</button>
+                </div>
+                
+                <div id="logsTable"></div>
+                
+                <div id="pagination" class="pagination"></div>
+            </div>
+        </div>
+    </div>
+    
+    <script src="js/auth.js"></script>
+    <script src="js/api.js"></script>
+    <script src="js/audit-logs.js"></script>
+</body>
+</html>

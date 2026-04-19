@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Portal - Planets Information</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="nav-brand">Admin Portal</div>
+        <div class="nav-menu">
+            <a href="dashboard.html">Dashboard</a>
+            <a href="ngos.html">NGOs</a>
+            <a href="donors.html">Donors</a>
+            <a href="causes.html">Causes</a>
+            <a href="remedies.html">Remedies</a>
+            <a href="planets.html" class="active">Planets</a>
+            <a href="audit-logs.html">Audit Logs</a>
+            <span id="adminUsername" class="admin-username"></span>
+            <button onclick="handleLogout()" class="btn-secondary">Logout</button>
+        </div>
+    </nav>
+    
+    <div class="container">
+        <div class="dashboard">
+            <div class="page-header">
+                <h1>Navagraha Planets Information</h1>
+                <p class="page-description">View information about the 9 Navagraha planets and their associated remedies</p>
+            </div>
+            
+            <div id="error" class="error"></div>
+            <div id="success" class="success"></div>
+            
+            <!-- Loading State -->
+            <div id="loading" class="loading">Loading planets information...</div>
+            
+            <!-- Planets Grid -->
+            <div id="planetsGrid" class="planets-grid" style="display: none;">
+                <!-- Populated dynamically -->
+            </div>
+            
+            <!-- No Results -->
+            <div id="noResults" style="display: none;">
+                <p class="empty-state-text">No planets information available.</p>
+            </div>
+        </div>
+    </div>
+    
+    <script src="js/auth.js"></script>
+    <script src="js/api.js"></script>
+    <script src="js/planets.js"></script>
+</body>
+</html>

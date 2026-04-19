@@ -15,6 +15,7 @@ class DashaRecommendation(Base):
     
     # Foreign key
     donor_id = Column(String(36), ForeignKey("donors.id"), nullable=False, index=True)
+    family_member_id = Column(String(36), ForeignKey("family_members.id"), nullable=True, index=True)
     
     # Dasha periods
     mahadasha_planet = Column(String(50), nullable=False, index=True)
@@ -48,6 +49,7 @@ class DashaRecommendation(Base):
     
     # Relationships
     donor = relationship("Donor", back_populates="dasha_recommendations")
+    family_member = relationship("FamilyMember", back_populates="dasha_recommendations")
     
     def __repr__(self):
         return f"<DashaRecommendation(id={self.id}, donor_id={self.donor_id}, mahadasha={self.mahadasha_planet})>"
