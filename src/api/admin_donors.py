@@ -468,3 +468,118 @@ async def verify_donor_kyc(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
             detail=f"Failed to update donor KYC: {str(e)}"
         )
+
+
+
+@router.post("/{donor_id}/verify", response_model=DonorResponse)
+async def verify_donor_account(
+    donor_id: str,
+    request: Request,
+    current_admin: Annotated[AdminUser, Depends(get_current_admin_user)] = None,
+    db: Session = Depends(get_db)
+):
+    """
+    Verify a donor account (admin action)
+    
+    Marks the donor as verified, allowing them to login.
+    """
+    try:
+        donor_service = AdminDonorService(db)
+        
+        # Get existing donor
+        donor = donor_service.get_donor_by_id(donor_id)
+        if not donor:
+            raise HTTPException(
+                status_code=status.HTTP_404_NOT_FOUND,
+                detail="Donor not found"
+            )
+        
+        # Update verification status
+        donor.is_verified = True
+        db.commit()
+        db.refresh(donor)
+        
+        logger.info(f"Admin {current_admin.username} verified donor {donor_id}")
+        
+        return DonorResponse(
+            id=donor.id,
+            name=donor.name,
+            email=donor.email,
+            phone_number=donor.phone_number,
+            address=donor.address,
+            place_of_birth=donor.place_of_birth,
+            current_mahadasha=donor.current_mahadasha,
+            current_antardasha=donor.current_antardasha,
+            dasha_source=donor.dasha_source,
+            kyc_status=donor.kyc_status,
+            is_active=donor.is_active,
+            is_verified=donor.is_verified,
+            created_at=donor.created_at.isoformat() if donor.created_at else "",
+            updated_at=donor.updated_at.isoformat() if donor.updated_at else ""
+        )
+    
+    except HTTPException:
+        raise
+    except Exception as e:
+        logger.error(f"Error verifying donor {donor_id}: {str(e)}")
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail=f"Failed to verify donor: {str(e)}"
+        )
+
+
+@router.post("/{donor_id}/unverify", response_model=DonorResponse)
+async def unverify_donor_account(
+    donor_id: str,
+    request: Request,
+    current_admin: Annotated[AdminUser, Depends(get_current_admin_user)] = None,
+    db: Session = Depends(get_db)
+):
+    """
+    Unverify a donor account (admin action)
+    
+    Marks the donor as unverified, preventing them from logging in.
+    """
+    try:
+        donor_service = AdminDonorService(db)
+        
+        # Get existing donor
+        donor = donor_service.get_donor_by_id(donor_id)
+        if not donor:
+            raise HTTPException(
+                status_code=status.HTTP_404_NOT_FOUND,
+                detail="Donor not found"
+            )
+        
+        # Update verification status
+        donor.is_verified = False
+        db.commit()
+        db.refresh(donor)
+        
+        logger.info(f"Admin {current_admin.username} unverified donor {donor_id}")
+        
+        return DonorResponse(
+            id=donor.id,
+            name=donor.name,
+            email=donor.email,
+            phone_number=donor.phone_number,
+            address=donor.address,
+            place_of_birth=donor.place_of_birth,
+            current_mahadasha=donor.current_mahadasha,
+            current_antardasha=donor.current_antardasha,
+            dasha_source=donor.dasha_source,
+            kyc_status=donor.kyc_status,
+            is_active=donor.is_active,
+            is_verified=donor.is_verified,
+            created_at=donor.created_at.isoformat() if donor.created_at else "",
+            updated_at=donor.updated_at.isoformat() if donor.updated_at else ""
+        )
+    
+    except HTTPException:
+        raise
+    except Exception as e:
+        logger.error(f"Error unverifying donor {donor_id}: {str(e)}")
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail=f"Failed to unverify donor: {str(e)}"
+        )

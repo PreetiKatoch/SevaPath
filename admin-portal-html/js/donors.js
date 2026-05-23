@@ -64,9 +64,11 @@ function displayDonors(donors) {
         <table>
             <thead>
                 <tr>
+                    <th><input type="checkbox" id="selectAll" onchange="toggleSelectAll(this)"></th>
                     <th>Name</th>
                     <th>Email</th>
                     <th>Phone</th>
+                    <th>Verified</th>
                     <th>Dasha Source</th>
                     <th>KYC Status</th>
                     <th>Status</th>
@@ -75,12 +77,18 @@ function displayDonors(donors) {
             </thead>
             <tbody>
                 ${donors.length === 0 ? 
-                    '<tr><td colspan="7" style="text-align: center;">No donors found</td></tr>' :
+                    '<tr><td colspan="9" style="text-align: center;">No donors found</td></tr>' :
                     donors.map(donor => `
                         <tr>
+                            <td><input type="checkbox" class="donor-checkbox" value="${donor.id}" data-verified="${donor.is_verified}"></td>
                             <td>${escapeHtml(donor.name)}</td>
                             <td>${escapeHtml(donor.email || 'N/A')}</td>
                             <td>${escapeHtml(donor.phone_number || 'N/A')}</td>
+                            <td>
+                                <span class="badge ${donor.is_verified ? 'badge-success' : 'badge-warning'}">
+                                    ${donor.is_verified ? 'Verified' : 'Not Verified'}
+                                </span>
+                            </td>
                             <td>
                                 <span class="badge ${getDashaSourceClass(donor.dasha_source)}">
                                     ${formatDashaSource(donor.dasha_source)}
@@ -100,12 +108,28 @@ function displayDonors(donors) {
                                 <button onclick="viewDonor('${donor.id}')" class="btn-small btn-primary">
                                     View Details
                                 </button>
+                                ${!donor.is_verified ? `
+                                    <button onclick="verifyDonor('${donor.id}')" class="btn-small btn-success">
+                                        Verify
+                                    </button>
+                                ` : ''}
                             </td>
                         </tr>
                     `).join('')
                 }
             </tbody>
         </table>
+        ${donors.length > 0 ? `
+            <div class="bulk-actions" style="margin-top: 20px; display: flex; gap: 10px;">
+                <button onclick="bulkVerifyDonors()" class="btn-success">
+                    Verify Selected
+                </button>
+                <button onclick="bulkUnverifyDonors()" class="btn-secondary">
+                    Unverify Selected
+                </button>
+                <span id="selectedCount" style="margin-left: 10px; color: #666;"></span>
+            </div>
+        ` : ''}
     `;
     
     document.getElementById('donorsTable').innerHTML = tableHtml;
@@ -216,3 +240,149 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 });
+
+
+// Toggle select all checkboxes
+function toggleSelectAll(checkbox) {
+    const checkboxes = document.querySelectorAll('.donor-checkbox');
+    checkboxes.forEach(cb => cb.checked = checkbox.checked);
+    updateSelectedCount();
+}
+
+// Update selected count display
+function updateSelectedCount() {
+    const checkboxes = document.querySelectorAll('.donor-checkbox:checked');
+    const countElement = document.getElementById('selectedCount');
+    if (countElement) {
+        countElement.textContent = `${checkboxes.length} donor(s) selected`;
+    }
+}
+
+// Add event listeners to checkboxes when table is rendered
+document.addEventListener('click', (e) => {
+    if (e.target.classList.contains('donor-checkbox')) {
+        updateSelectedCount();
+    }
+});
+
+// Verify single donor
+async function verifyDonor(donorId) {
+    if (!confirm('Are you sure you want to verify this donor?')) {
+        return;
+    }
+    
+    try {
+        const response = await fetchWithAuth(
+            `${API_BASE_URL}/api/admin/donors/${donorId}/verify`,
+            { method: 'POST' }
+        );
+        
+        const data = await response.json();
+        
+        if (!response.ok) {
+            throw new Error(data.detail || 'Failed to verify donor');
+        }
+        
+        showSuccess('Donor verified successfully');
+        fetchDonors(currentPage); // Reload current page
+        
+    } catch (error) {
+        showError(`Error verifying donor: ${error.message}`);
+    }
+}
+
+// Bulk verify donors
+async function bulkVerifyDonors() {
+    const checkboxes = document.querySelectorAll('.donor-checkbox:checked');
+    const donorIds = Array.from(checkboxes)
+        .filter(cb => cb.dataset.verified === 'false')
+        .map(cb => cb.value);
+    
+    if (donorIds.length === 0) {
+        showError('Please select at least one unverified donor');
+        return;
+    }
+    
+    if (!confirm(`Are you sure you want to verify ${donorIds.length} donor(s)?`)) {
+        return;
+    }
+    
+    let successCount = 0;
+    let errorCount = 0;
+    
+    for (const donorId of donorIds) {
+        try {
+            const response = await fetchWithAuth(
+                `${API_BASE_URL}/api/admin/donors/${donorId}/verify`,
+                { method: 'POST' }
+            );
+            
+            if (response.ok) {
+                successCount++;
+            } else {
+                errorCount++;
+            }
+        } catch (error) {
+            errorCount++;
+        }
+    }
+    
+    if (successCount > 0) {
+        showSuccess(`Successfully verified ${successCount} donor(s)`);
+    }
+    if (errorCount > 0) {
+        showError(`Failed to verify ${errorCount} donor(s)`);
+    }
+    
+    // Uncheck all and reload
+    document.getElementById('selectAll').checked = false;
+    fetchDonors(currentPage);
+}
+
+// Bulk unverify donors
+async function bulkUnverifyDonors() {
+    const checkboxes = document.querySelectorAll('.donor-checkbox:checked');
+    const donorIds = Array.from(checkboxes)
+        .filter(cb => cb.dataset.verified === 'true')
+        .map(cb => cb.value);
+    
+    if (donorIds.length === 0) {
+        showError('Please select at least one verified donor');
+        return;
+    }
+    
+    if (!confirm(`Are you sure you want to unverify ${donorIds.length} donor(s)?`)) {
+        return;
+    }
+    
+    let successCount = 0;
+    let errorCount = 0;
+    
+    for (const donorId of donorIds) {
+        try {
+            const response = await fetchWithAuth(
+                `${API_BASE_URL}/api/admin/donors/${donorId}/unverify`,
+                { method: 'POST' }
+            );
+            
+            if (response.ok) {
+                successCount++;
+            } else {
+                errorCount++;
+            }
+        } catch (error) {
+            errorCount++;
+        }
+    }
+    
+    if (successCount > 0) {
+        showSuccess(`Successfully unverified ${successCount} donor(s)`);
+    }
+    if (errorCount > 0) {
+        showError(`Failed to unverify ${errorCount} donor(s)`);
+    }
+    
+    // Uncheck all and reload
+    document.getElementById('selectAll').checked = false;
+    fetchDonors(currentPage);
+}

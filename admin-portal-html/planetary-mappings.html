@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+    <meta http-equiv="Pragma" content="no-cache">
+    <meta http-equiv="Expires" content="0">
+    <title>Admin Portal - Planetary Mappings</title>
+    <link rel="stylesheet" href="styles.css">
+    <style>
+        .mapping-filters {
+            display: flex;
+            gap: 15px;
+            align-items: center;
+            flex-wrap: wrap;
+            margin-bottom: 20px;
+            padding: 15px;
+            background: #f8f9fa;
+            border-radius: 8px;
+        }
+        .mapping-filters select,
+        .mapping-filters input {
+            padding: 8px 12px;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            font-size: 14px;
+        }
+        .mapping-filters input {
+            min-width: 250px;
+        }
+        .summary-cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+        .summary-card {
+            background: linear-gradient(135deg, #ffb347 0%, #ff8c42 100%);
+            color: white;
+            padding: 18px;
+            border-radius: 10px;
+            text-align: center;
+        }
+        .summary-card .value {
+            font-size: 28px;
+            font-weight: 700;
+        }
+        .summary-card .label {
+            font-size: 13px;
+            opacity: 0.9;
+            margin-top: 4px;
+        }
+        .planet-section {
+            margin-bottom: 30px;
+            border: 1px solid #e0e0e0;
+            border-radius: 10px;
+            overflow: hidden;
+        }
+        .planet-header-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px 20px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            cursor: pointer;
+            user-select: none;
+        }
+        .planet-header-bar:hover {
+            opacity: 0.95;
+        }
+        .planet-header-bar h2 {
+            margin: 0;
+            font-size: 18px;
+        }
+        .planet-header-bar .planet-stats-inline {
+            display: flex;
+            gap: 20px;
+            font-size: 13px;
+        }
+        .planet-header-bar .planet-stats-inline span {
+            background: rgba(255,255,255,0.2);
+            padding: 3px 10px;
+            border-radius: 12px;
+        }
+        .planet-body {
+            padding: 20px;
+            display: none;
+        }
+        .planet-body.expanded {
+            display: block;
+        }
+        .causes-row {
+            margin-bottom: 15px;
+        }
+        .causes-row .badge {
+            margin-right: 6px;
+            margin-bottom: 4px;
+            display: inline-block;
+        }
+        .remedy-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            padding: 12px 15px;
+            border-bottom: 1px solid #f0f0f0;
+            gap: 15px;
+        }
+        .remedy-row:last-child {
+            border-bottom: none;
+        }
+        .remedy-row:hover {
+            background: #fafafa;
+        }
+        .remedy-info {
+            flex: 1;
+        }
+        .remedy-info .remedy-name {
+            font-weight: 600;
+            font-size: 14px;
+        }
+        .remedy-info .remedy-detail {
+            font-size: 12px;
+            color: #666;
+            margin-top: 2px;
+        }
+        .remedy-ngos {
+            flex: 1;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+        }
+        .ngo-chip {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            padding: 4px 10px;
+            background: #e8f5e9;
+            border: 1px solid #c8e6c9;
+            border-radius: 15px;
+            font-size: 12px;
+            cursor: pointer;
+        }
+        .ngo-chip:hover {
+            background: #c8e6c9;
+        }
+        .ngo-chip.pending {
+            background: #fff3e0;
+            border-color: #ffe0b2;
+        }
+        .no-ngo-label {
+            font-size: 12px;
+            color: #999;
+            font-style: italic;
+        }
+        .collapse-icon {
+            transition: transform 0.2s;
+            font-size: 18px;
+        }
+        .collapse-icon.expanded {
+            transform: rotate(180deg);
+        }
+        .section-label {
+            font-size: 12px;
+            font-weight: 600;
+            color: #888;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 8px;
+        }
+        .remedies-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        .remedies-table th {
+            text-align: left;
+            padding: 10px 12px;
+            background: #f5f5f5;
+            font-size: 12px;
+            font-weight: 600;
+            color: #666;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        .remedies-table td {
+            padding: 10px 12px;
+            border-bottom: 1px solid #f0f0f0;
+            font-size: 13px;
+            vertical-align: top;
+        }
+        .remedies-table tr:hover td {
+            background: #fafafa;
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="nav-brand">Admin Portal</div>
+        <div class="nav-menu">
+            <a href="dashboard.html">Dashboard</a>
+            <a href="ngos.html">NGOs</a>
+            <a href="donors.html">Donors</a>
+            <a href="causes.html">Causes</a>
+            <a href="remedies.html">Remedies</a>
+            <a href="planets.html">Planets</a>
+            <a href="planetary-mappings.html" class="active">Mappings</a>
+            <a href="audit-logs.html">Audit Logs</a>
+            <span id="adminUsername" class="admin-username"></span>
+            <button onclick="handleLogout()" class="btn-secondary">Logout</button>
+        </div>
+    </nav>
+    
+    <div class="container">
+        <div class="dashboard">
+            <div class="page-header">
+                <h1>Planetary Mappings</h1>
+                <p class="page-description">Single view of Planet → Causes → Remedies → NGO mappings</p>
+            </div>
+            
+            <div id="error" class="error"></div>
+            <div id="success" class="success"></div>
+            
+            <!-- Summary Cards -->
+            <div id="summaryCards" class="summary-cards" style="display: none;"></div>
+            
+            <!-- Filters -->
+            <div class="mapping-filters">
+                <select id="planetFilter" onchange="applyFilters()">
+                    <option value="">All Planets</option>
+                    <option value="Sun">☀️ Sun (Surya)</option>
+                    <option value="Moon">🌙 Moon (Chandra)</option>
+                    <option value="Mars">♂ Mars (Mangal)</option>
+                    <option value="Mercury">☿ Mercury (Budha)</option>
+                    <option value="Jupiter">♃ Jupiter (Guru)</option>
+                    <option value="Venus">♀ Venus (Shukra)</option>
+                    <option value="Saturn">♄ Saturn (Shani)</option>
+                    <option value="Rahu">☊ Rahu</option>
+                    <option value="Ketu">☋ Ketu</option>
+                </select>
+                <input type="text" id="searchFilter" placeholder="Search remedy, NGO, or cause..." oninput="applyFilters()">
+                <label style="font-size: 13px;">
+                    <input type="checkbox" id="onlyMapped" onchange="applyFilters()"> Only with NGO mappings
+                </label>
+            </div>
+            
+            <!-- Loading -->
+            <div id="loading" class="loading">Loading planetary mappings...</div>
+            
+            <!-- Mappings Content -->
+            <div id="mappingsContent" style="display: none;"></div>
+            
+            <!-- No Results -->
+            <div id="noResults" style="display: none;">
+                <p class="empty-state-text">No mappings match your filters.</p>
+            </div>
+        </div>
+    </div>
+    
+    <script src="js/auth.js"></script>
+    <script src="js/api.js"></script>
+    <script src="js/planetary-mappings.js"></script>
+</body>
+</html>

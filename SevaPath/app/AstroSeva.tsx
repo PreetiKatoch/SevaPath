@@ -1,7 +1,7 @@
 import { Ionicons } from "@expo/vector-icons";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { useFocusEffect, useRouter } from "expo-router";
-import React, { useCallback, useState } from "react";
+import React, { useCallback, useState, useEffect } from "react";
 import {
   Alert,
   ScrollView,
@@ -45,6 +45,7 @@ export default function AstroSeva() {
   useFocusEffect(
     useCallback(() => {
       checkAuthAndLoadData();
+      return () => {};
     }, [])
   );
 
@@ -64,6 +65,15 @@ export default function AstroSeva() {
       
       setIsLoggedIn(true);
       setUserName(name || "Sevak");
+      
+      // Check if birth details were updated (from profile page)
+      const birthUpdated = await AsyncStorage.getItem('birthDetailsUpdated');
+      if (birthUpdated === 'true') {
+        await AsyncStorage.removeItem('birthDetailsUpdated');
+        // Force full reload - clear cached state first
+        setDashaPeriods(null);
+        setRecommendations([]);
+      }
       
       // Try to fetch birth details
       await loadBirthDetails();

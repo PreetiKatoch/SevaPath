@@ -310,7 +310,6 @@ export default function HistoryScreen() {
           renderItem={renderDonation}
           keyExtractor={(item) => item.id}
           style={styles.donationsList}
-          showsVerticalScrollIndicator={false}
           contentContainerStyle={{ paddingBottom: 20 }}
           refreshControl={
             <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />

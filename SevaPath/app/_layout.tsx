@@ -6,6 +6,8 @@ import {
 import { Stack } from "expo-router";
 import { StatusBar } from "expo-status-bar";
 import "react-native-reanimated";
+import { useEffect } from "react";
+import { Platform } from "react-native";
 
 import { useColorScheme } from "@/hooks/use-color-scheme";
 
@@ -15,6 +17,47 @@ export const unstable_settings = {
 
 export default function RootLayout() {
   const colorScheme = useColorScheme();
+
+  // On web, ensure scrollbars are always visible when content overflows
+  useEffect(() => {
+    if (Platform.OS === 'web' && typeof document !== 'undefined') {
+      const style = document.createElement('style');
+      style.textContent = `
+        /* Always show scrollbars on web when content overflows */
+        [data-testid="scroll-view"], [class*="r-overflow"] {
+          overflow: auto !important;
+        }
+        /* High-contrast orange scrollbar */
+        ::-webkit-scrollbar {
+          width: 10px;
+          height: 10px;
+        }
+        ::-webkit-scrollbar-track {
+          background: rgba(255, 255, 255, 0.15);
+          border-radius: 5px;
+        }
+        ::-webkit-scrollbar-thumb {
+          background: #fa820b;
+          border-radius: 5px;
+          border: 1px solid rgba(255, 255, 255, 0.3);
+        }
+        ::-webkit-scrollbar-thumb:hover {
+          background: #e0720a;
+        }
+        /* Firefox scrollbar */
+        * {
+          scrollbar-width: auto;
+          scrollbar-color: #fa820b rgba(255, 255, 255, 0.15);
+        }
+        /* Ensure html/body allow scrolling */
+        html, body, #root {
+          overflow: auto;
+        }
+      `;
+      document.head.appendChild(style);
+      return () => { document.head.removeChild(style); };
+    }
+  }, []);
 
   return (
     <ThemeProvider value={colorScheme === "dark" ? DarkTheme : DefaultTheme}>

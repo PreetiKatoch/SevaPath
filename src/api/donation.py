@@ -376,6 +376,105 @@ def cancel_recurring_donation(
         )
 
 
+@router.get("/ngo/me", response_model=DonationHistoryResponse)
+@trace_execution
+def get_ngo_donations(
+    status_filter: Optional[DonationStatus] = Query(None, alias="status", description="Filter by status"),
+    start_date: Optional[date] = Query(None, description="Filter by start date"),
+    end_date: Optional[date] = Query(None, description="Filter by end date"),
+    limit: int = Query(100, ge=1, le=1000, description="Maximum number of results"),
+    offset: int = Query(0, ge=0, description="Offset for pagination"),
+    db: Session = Depends(get_db),
+    current_user = Depends(get_current_user)
+):
+    """
+    Get donations received by the authenticated NGO.
+    
+    This endpoint is for NGO users to see donations made to their organization.
+    Filters by ngo_id = current_user.user_id (the logged-in NGO).
+    """
+    try:
+        from src.models.role import UserRole
+        
+        # Verify the user is an NGO
+        if current_user.role != UserRole.NGO:
+            raise HTTPException(
+                status_code=status.HTTP_403_FORBIDDEN,
+                detail="Only NGO users can access this endpoint"
+            )
+        
+        ngo_id = current_user.user_id
+        
+        # Build query
+        query = db.query(Donation).filter(Donation.ngo_id == ngo_id)
+        
+        # Apply filters
+        if status_filter:
+            query = query.filter(Donation.status == status_filter)
+        if start_date:
+            query = query.filter(Donation.created_at >= start_date)
+        if end_date:
+            from datetime import datetime as dt, timedelta
+            end_datetime = dt.combine(end_date, dt.max.time())
+            query = query.filter(Donation.created_at <= end_datetime)
+        
+        # Get total count
+        total_count = query.count()
+        
+        # Apply pagination and ordering
+        donations = query.order_by(Donation.created_at.desc()).offset(offset).limit(limit).all()
+        
+        # Convert to response using DonationResponse.from_attributes
+        from src.schemas.donation import DonationResponse as DR
+        donation_responses = []
+        for d in donations:
+            try:
+                resp = DR(
+                    id=d.id,
+                    transaction_id=d.transaction_id,
+                    donor_id=d.donor_id,
+                    ngo_id=d.ngo_id,
+                    campaign_id=d.campaign_id,
+                    amount=d.amount,
+                    currency=d.currency or "INR",
+                    payment_method=d.payment_method,
+                    payment_gateway=d.payment_gateway or "",
+                    status=d.status,
+                    is_recurring=d.is_recurring or False,
+                    is_anonymous=d.is_anonymous or False,
+                    recurring_donation_id=d.recurring_donation_id,
+                    receipt_id=d.receipt_id,
+                    dasha_planet=getattr(d, 'dasha_planet', None),
+                    is_dasha_remedy=getattr(d, 'is_dasha_remedy', False),
+                    remedy_item_name=getattr(d, 'remedy_item_name', None),
+                    family_member_id=getattr(d, 'family_member_id', None),
+                    created_at=d.created_at,
+                    updated_at=d.updated_at
+                )
+                donation_responses.append(resp)
+            except Exception as e:
+                logger.warning(f"Error converting donation {d.id}: {e}")
+                continue
+        
+        logger.info(f"NGO {ngo_id} retrieved {len(donation_responses)} donations (total: {total_count})")
+        
+        return DonationHistoryResponse(
+            donations=donation_responses,
+            total_count=total_count,
+            limit=limit,
+            offset=offset
+        )
+    
+    except HTTPException:
+        raise
+    except Exception as e:
+        logger.error(f"Error fetching NGO donations: {e}")
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail=f"Failed to fetch donations: {str(e)}"
+        )
+
+
 @router.get("", response_model=DonationHistoryResponse)
 @router.get("/history", response_model=DonationHistoryResponse)
 @trace_execution

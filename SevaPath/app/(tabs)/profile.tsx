@@ -12,6 +12,7 @@ import {
   TextInput,
   Alert,
   Platform,
+  ScrollView,
 } from "react-native";
 import SignInContent from "../SignInContent";
 import ApiService from "../../services/api.service";
@@ -83,7 +84,9 @@ export default function ProfileScreen() {
       setEmail(profileData.email);
       
       // Load donation stats
-      const donations = await ApiService.getDonationHistory({ limit: 1000 });
+      const donationsResponse = await ApiService.getDonationHistory({ limit: 1000 });
+      // Handle both array and paginated response
+      const donations = Array.isArray(donationsResponse) ? donationsResponse : (donationsResponse.donations || []);
       const totalAmount = donations.reduce((sum: number, d: any) => sum + d.amount, 0);
       
       setStats({
@@ -161,6 +164,9 @@ export default function ProfileScreen() {
         place_of_birth: birthPlace.trim(),
       });
       
+      // Signal AstroSeva to refresh data on next focus
+      await AsyncStorage.setItem('birthDetailsUpdated', 'true');
+      
       // Reload birth details
       await loadBirthDetails();
       
@@ -232,9 +238,10 @@ export default function ProfileScreen() {
         ]}
         style={styles.gradientOverlay}
         locations={[0, 0.4, 1]}
+        pointerEvents="none"
       />
 
-      <View style={styles.container}>
+      <ScrollView style={styles.container} contentContainerStyle={styles.scrollContent}>
         {/* Hero Greeting */}
         <Text style={styles.heroText}>🙏 Namaste, {name} 🙏</Text>
         <Text style={styles.subHero}>You have been a consistent Sevak</Text>
@@ -317,19 +324,30 @@ export default function ProfileScreen() {
                 <View>
                   <Text style={styles.formLabel}>Birth Date</Text>
                   {Platform.OS === 'web' ? (
-                    // Web: Use HTML5 date input
-                    <TextInput
-                      style={styles.dateInput}
-                      value={birthDate.toISOString().split('T')[0]}
-                      onChangeText={(text) => {
-                        const date = new Date(text);
-                        if (!isNaN(date.getTime())) {
-                          setBirthDate(date);
-                        }
-                      }}
-                      placeholder="YYYY-MM-DD"
-                      placeholderTextColor="#999"
-                    />
+                    // Web: Use native HTML5 date picker for proper UX
+                    <View style={styles.dateInput}>
+                      <input
+                        type="date"
+                        value={birthDate.toISOString().split('T')[0]}
+                        max={new Date().toISOString().split('T')[0]}
+                        onChange={(e: any) => {
+                          const date = new Date(e.target.value + 'T00:00:00');
+                          if (!isNaN(date.getTime())) {
+                            setBirthDate(date);
+                          }
+                        }}
+                        style={{
+                          width: '100%',
+                          height: 40,
+                          fontSize: 16,
+                          color: '#333',
+                          backgroundColor: 'transparent',
+                          border: 'none',
+                          outline: 'none',
+                          fontFamily: 'inherit',
+                        } as any}
+                      />
+                    </View>
                   ) : (
                     // Native: Use native date picker
                     <>
@@ -358,21 +376,31 @@ export default function ProfileScreen() {
 
                   <Text style={styles.formLabel}>Birth Time</Text>
                   {Platform.OS === 'web' ? (
-                    // Web: Use HTML5 time input
-                    <TextInput
-                      style={styles.dateInput}
-                      value={`${birthTime.getHours().toString().padStart(2, '0')}:${birthTime.getMinutes().toString().padStart(2, '0')}`}
-                      onChangeText={(text) => {
-                        const [hours, minutes] = text.split(':');
-                        if (hours && minutes) {
-                          const time = new Date();
-                          time.setHours(parseInt(hours), parseInt(minutes));
-                          setBirthTime(time);
-                        }
-                      }}
-                      placeholder="HH:MM"
-                      placeholderTextColor="#999"
-                    />
+                    // Web: Use native HTML5 time picker for proper UX
+                    <View style={styles.dateInput}>
+                      <input
+                        type="time"
+                        value={`${birthTime.getHours().toString().padStart(2, '0')}:${birthTime.getMinutes().toString().padStart(2, '0')}`}
+                        onChange={(e: any) => {
+                          const [hours, minutes] = (e.target.value || '').split(':');
+                          if (hours !== undefined && minutes !== undefined) {
+                            const time = new Date();
+                            time.setHours(parseInt(hours), parseInt(minutes), 0, 0);
+                            setBirthTime(time);
+                          }
+                        }}
+                        style={{
+                          width: '100%',
+                          height: 40,
+                          fontSize: 16,
+                          color: '#333',
+                          backgroundColor: 'transparent',
+                          border: 'none',
+                          outline: 'none',
+                          fontFamily: 'inherit',
+                        } as any}
+                      />
+                    </View>
                   ) : (
                     // Native: Use native time picker
                     <>
@@ -447,7 +475,7 @@ export default function ProfileScreen() {
           {"\n"}
           <Text style={styles.footerSub}>– Keep shining! 🌟</Text>
         </Text>
-      </View>
+      </ScrollView>
     </ImageBackground>
   );
 }
@@ -465,6 +493,9 @@ const styles = StyleSheet.create({
     padding: 24,
     paddingTop: 80,
     zIndex: 2, // Above gradient
+  },
+  scrollContent: {
+    paddingBottom: 40,
   },
   center: {
     flex: 1,

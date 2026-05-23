@@ -16,22 +16,28 @@ async function fetchStatistics() {
         const remediesResponse = await fetchWithAuth(`${API_BASE_URL}/api/admin/remedies`);
         if (remediesResponse && remediesResponse.ok) {
             const remediesData = await remediesResponse.json();
-            document.getElementById('totalRemedies').textContent = remediesData.length || 0;
+            // Handle paginated response or array response
+            const remedyCount = remediesData.total || remediesData.remedies?.length || remediesData.length || 0;
+            document.getElementById('totalRemedies').textContent = remedyCount;
         }
         
         // Fetch causes count
         const causesResponse = await fetchWithAuth(`${API_BASE_URL}/api/admin/causes`);
         if (causesResponse && causesResponse.ok) {
             const causesData = await causesResponse.json();
-            document.getElementById('totalCauses').textContent = causesData.length || 0;
+            // Handle paginated response or array response
+            const causeCount = causesData.total || causesData.causes?.length || causesData.length || 0;
+            document.getElementById('totalCauses').textContent = causeCount;
         }
         
         // Fetch NGOs statistics
         const ngosResponse = await fetchWithAuth(`${API_BASE_URL}/api/admin/ngos`);
         if (ngosResponse && ngosResponse.ok) {
             const ngosData = await ngosResponse.json();
-            const totalNGOs = ngosData.length || 0;
-            const pendingNGOs = ngosData.filter(ngo => ngo.status === 'pending').length || 0;
+            // Handle paginated response or array response
+            const ngosArray = ngosData.ngos || ngosData;
+            const totalNGOs = ngosData.total || ngosArray.length || 0;
+            const pendingNGOs = ngosArray.filter(ngo => ngo.status === 'pending').length || 0;
             
             document.getElementById('totalNGOs').textContent = totalNGOs;
             document.getElementById('pendingNGOs').textContent = pendingNGOs;
@@ -39,9 +45,18 @@ async function fetchStatistics() {
         
         // Fetch donors count
         const donorsResponse = await fetchWithAuth(`${API_BASE_URL}/api/admin/donors`);
+        console.log('Donors response:', donorsResponse);
         if (donorsResponse && donorsResponse.ok) {
             const donorsData = await donorsResponse.json();
-            document.getElementById('totalDonors').textContent = donorsData.length || 0;
+            console.log('Donors data:', donorsData);
+            console.log('donorsData.total:', donorsData.total);
+            console.log('donorsData.donors?.length:', donorsData.donors?.length);
+            // Handle paginated response (has 'total' field) or array response
+            const donorCount = donorsData.total || donorsData.donors?.length || donorsData.length || 0;
+            console.log('Final donor count:', donorCount);
+            document.getElementById('totalDonors').textContent = donorCount;
+        } else {
+            console.error('Donors response not OK:', donorsResponse);
         }
         
     } catch (error) {

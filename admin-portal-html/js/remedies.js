@@ -1,4 +1,6 @@
 // Remedies Management JavaScript
+// Version: 2026-05-12 - quantity fix applied
+console.log('[remedies.js] Loaded version 2026-05-12');
 
 let remedies = [];
 let allRemedies = []; // Store all remedies for filtering
@@ -179,7 +181,7 @@ async function saveRemedy(event) {
     
     const planet = document.getElementById('planet').value.trim();
     const item = document.getElementById('item').value.trim();
-    const quantity = parseFloat(document.getElementById('quantity').value);
+    const quantity = document.getElementById('quantity').value.trim();
     const unit = document.getElementById('unit').value.trim();
     const recipientType = document.getElementById('recipientType').value;
     const basePriceInr = parseFloat(document.getElementById('basePriceInr').value);
@@ -204,7 +206,7 @@ async function saveRemedy(event) {
     }
     
     // Validate quantity > 0
-    if (quantity <= 0) {
+    if (!quantity || parseFloat(quantity) <= 0) {
         showError('Quantity must be greater than 0');
         return;
     }
@@ -212,12 +214,14 @@ async function saveRemedy(event) {
     const remedyData = {
         planet: planet,
         item: item,
-        quantity: quantity,
+        quantity: String(quantity),  // Ensure string
         unit: unit,
         recipient_type: recipientType,
         base_price_inr: basePriceInr,
         priority: priority
     };
+    
+    console.log('[remedies.js] Sending remedyData:', JSON.stringify(remedyData));
     
     try {
         document.getElementById('saveButton').disabled = true;

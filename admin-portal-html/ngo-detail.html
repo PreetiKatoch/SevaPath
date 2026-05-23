@@ -3,6 +3,9 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+    <meta http-equiv="Pragma" content="no-cache">
+    <meta http-equiv="Expires" content="0">
     <title>Admin Portal - NGO Details</title>
     <link rel="stylesheet" href="styles.css">
 </head>
@@ -16,6 +19,7 @@
             <a href="causes.html">Causes</a>
             <a href="remedies.html">Remedies</a>
             <a href="planets.html">Planets</a>
+            <a href="planetary-mappings.html">Mappings</a>
             <a href="audit-logs.html">Audit Logs</a>
             <span id="adminUsername"></span>
             <button onclick="handleLogout()" class="btn-secondary">Logout</button>
@@ -147,6 +151,23 @@
     <div id="mapRemedyModal" class="modal">
         <div class="modal-content">
             <h2>Map Remedy to NGO</h2>
+            <div id="mapRemedyError" class="error"></div>
+            <div id="mapRemedySuccess" class="success"></div>
+            <div class="form-group">
+                <label for="remedyPlanetFilter">Filter by Planet:</label>
+                <select id="remedyPlanetFilter" onchange="filterRemediesByPlanet()">
+                    <option value="">All Planets</option>
+                    <option value="Sun">Sun</option>
+                    <option value="Moon">Moon</option>
+                    <option value="Mars">Mars</option>
+                    <option value="Mercury">Mercury</option>
+                    <option value="Jupiter">Jupiter</option>
+                    <option value="Venus">Venus</option>
+                    <option value="Saturn">Saturn</option>
+                    <option value="Rahu">Rahu</option>
+                    <option value="Ketu">Ketu</option>
+                </select>
+            </div>
             <div class="form-group">
                 <label for="remedySelect">Select Remedy:</label>
                 <select id="remedySelect">

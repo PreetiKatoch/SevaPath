@@ -1,7 +1,7 @@
 // NGO Registration - Cause Dropdown Management
 // Requirements: BR-6.3, BR-6.4
 
-const API_BASE_URL = 'http://localhost:8000';
+// API_BASE_URL is already defined in auth.js (loaded first)
 
 // Load causes from API on page load
 async function loadCauses() {

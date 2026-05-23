@@ -19,6 +19,7 @@ wheels/
 *.egg-info/
 .installed.cfg
 *.egg
+*next-swc.win32-x64-msvc.node
 
 # Virtual Environment
 venv/

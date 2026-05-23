@@ -143,7 +143,6 @@ export default function SignInContent({ onSignedIn }: Props) {
       >
         <ScrollView
           contentContainerStyle={styles.scrollContent}
-          showsVerticalScrollIndicator={false}
           keyboardShouldPersistTaps="handled"
         >
           {/* THE CARD CONTAINER */}

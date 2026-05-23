@@ -517,8 +517,12 @@ class MappingResponse(BaseModel):
     id: str
     ngo_id: str
     remedy_id: str
+    planet: Optional[str] = None
+    remedy_item: Optional[str] = None
+    remedy_quantity: Optional[str] = None
+    remedy_unit: Optional[str] = None
     status: str
-    mapped_by: Optional[str]
+    mapped_by: Optional[str] = None
     mapped_at: str
     mapping_reason: str
     is_active: bool
@@ -573,10 +577,30 @@ async def map_ngo_to_remedy(
             f"Mapping ID: {mapping.id}"
         )
         
+        # Look up remedy details for response
+        planet = None
+        remedy_item = None
+        remedy_quantity = None
+        remedy_unit = None
+        try:
+            from src.models.remedy import Remedy
+            remedy = db.query(Remedy).filter(Remedy.id == mapping.remedy_id).first()
+            if remedy:
+                planet = remedy.planet
+                remedy_item = remedy.item
+                remedy_quantity = remedy.quantity
+                remedy_unit = remedy.unit
+        except Exception as e:
+            logger.warning(f"Could not load remedy details for response: {e}")
+        
         return MappingResponse(
             id=mapping.id,
             ngo_id=mapping.ngo_id,
             remedy_id=mapping.remedy_id,
+            planet=planet,
+            remedy_item=remedy_item,
+            remedy_quantity=remedy_quantity,
+            remedy_unit=remedy_unit,
             status=mapping.status,
             mapped_by=mapping.mapped_by,
             mapped_at=mapping.mapped_at.isoformat() if mapping.mapped_at else "",
@@ -689,13 +713,33 @@ async def get_ngo_mappings(
             include_inactive=include_inactive
         )
         
-        # Convert to response format
+        # Convert to response format with remedy details
         mapping_responses = []
         for mapping in mappings:
+            # Look up remedy details
+            planet = None
+            remedy_item = None
+            remedy_quantity = None
+            remedy_unit = None
+            try:
+                from src.models.remedy import Remedy
+                remedy = db.query(Remedy).filter(Remedy.id == mapping.remedy_id).first()
+                if remedy:
+                    planet = remedy.planet
+                    remedy_item = remedy.item
+                    remedy_quantity = remedy.quantity
+                    remedy_unit = remedy.unit
+            except Exception as e:
+                logger.warning(f"Could not load remedy details for {mapping.remedy_id}: {e}")
+            
             mapping_responses.append(MappingResponse(
                 id=mapping.id,
                 ngo_id=mapping.ngo_id,
                 remedy_id=mapping.remedy_id,
+                planet=planet,
+                remedy_item=remedy_item,
+                remedy_quantity=remedy_quantity,
+                remedy_unit=remedy_unit,
                 status=mapping.status,
                 mapped_by=mapping.mapped_by,
                 mapped_at=mapping.mapped_at.isoformat() if mapping.mapped_at else "",

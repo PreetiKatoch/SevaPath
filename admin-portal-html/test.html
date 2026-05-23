@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Test API.js Loading</title>
+</head>
+<body>
+    <h1>Testing API.js Loading</h1>
+    <div id="result"></div>
+    
+    <script src="js/api.js"></script>
+    <script>
+        const resultDiv = document.getElementById('result');
+        
+        // Test if functions are defined
+        if (typeof fetchWithAuth === 'function') {
+            resultDiv.innerHTML += '<p style="color: green;">✅ fetchWithAuth is defined</p>';
+        } else {
+            resultDiv.innerHTML += '<p style="color: red;">❌ fetchWithAuth is NOT defined</p>';
+        }
+        
+        if (typeof showError === 'function') {
+            resultDiv.innerHTML += '<p style="color: green;">✅ showError is defined</p>';
+        } else {
+            resultDiv.innerHTML += '<p style="color: red;">❌ showError is NOT defined</p>';
+        }
+        
+        if (typeof API_BASE_URL !== 'undefined') {
+            resultDiv.innerHTML += '<p style="color: green;">✅ API_BASE_URL is defined: ' + API_BASE_URL + '</p>';
+        } else {
+            resultDiv.innerHTML += '<p style="color: red;">❌ API_BASE_URL is NOT defined</p>';
+        }
+        
+        console.log('fetchWithAuth:', typeof fetchWithAuth);
+        console.log('showError:', typeof showError);
+        console.log('API_BASE_URL:', typeof API_BASE_URL !== 'undefined' ? API_BASE_URL : 'undefined');
+    </script>
+</body>
+</html>

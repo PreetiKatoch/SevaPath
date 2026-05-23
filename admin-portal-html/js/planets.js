@@ -68,7 +68,7 @@ async function fetchPlanets() {
         planetsGrid.style.display = 'none';
         noResults.style.display = 'none';
         
-        const response = await fetchWithAuth(`${API_BASE_URL}/admin/planets`);
+        const response = await fetchWithAuth(`${API_BASE_URL}/api/admin/planets`);
         
         if (!response) return;
         

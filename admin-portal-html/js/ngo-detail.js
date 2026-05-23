@@ -148,22 +148,43 @@ function displayRemedyMappings(mappings) {
                 <th>Planet</th>
                 <th>Remedy</th>
                 <th>Reason</th>
+                <th>Status</th>
                 <th>Mapped Date</th>
                 <th>Actions</th>
             </tr>
         </thead>
         <tbody>
-            ${mappings.map(mapping => `
+            ${mappings.map(mapping => {
+                // Use backend fields if available, otherwise look up from loaded remedies
+                let planet = mapping.planet || '';
+                let remedyItem = mapping.remedy_item || '';
+                let remedyQty = mapping.remedy_quantity || '';
+                let remedyUnit = mapping.remedy_unit || '';
+                
+                if ((!planet || !remedyItem) && allRemedies.length > 0) {
+                    const remedy = allRemedies.find(r => r.id === mapping.remedy_id);
+                    if (remedy) {
+                        planet = planet || remedy.planet;
+                        remedyItem = remedyItem || remedy.item;
+                        remedyQty = remedyQty || remedy.quantity;
+                        remedyUnit = remedyUnit || remedy.unit;
+                    }
+                }
+                
+                const remedyDisplay = remedyItem ? `${remedyItem} (${remedyQty} ${remedyUnit})` : mapping.remedy_id;
+                
+                return `
                 <tr>
-                    <td>${escapeHtml(mapping.planet)}</td>
-                    <td>${escapeHtml(mapping.remedy_item)}</td>
+                    <td><span class="badge badge-info">${escapeHtml(planet || 'N/A')}</span></td>
+                    <td>${escapeHtml(remedyDisplay)}</td>
                     <td>${escapeHtml(mapping.mapping_reason || 'N/A')}</td>
-                    <td>${formatDate(mapping.created_at)}</td>
+                    <td><span class="badge ${mapping.status === 'approved' ? 'status-approved' : 'status-pending'}">${escapeHtml(mapping.status)}</span></td>
+                    <td>${formatDate(mapping.mapped_at)}</td>
                     <td>
                         <button onclick="unmapRemedy('${mapping.id}')" class="btn-small btn-danger">Unmap</button>
                     </td>
                 </tr>
-            `).join('')}
+            `}).join('')}
         </tbody>
     `;
     
@@ -172,27 +193,63 @@ function displayRemedyMappings(mappings) {
 }
 
 // Load remedies for mapping dropdown
+let allRemedies = []; // Store all remedies for filtering
+
 async function loadRemedies() {
     try {
-        const response = await fetchWithAuth(`${API_BASE_URL}/api/admin/remedies`);
+        const response = await fetchWithAuth(`${API_BASE_URL}/api/admin/remedies?limit=200`);
         const data = await response.json();
         
         if (response.ok && data.remedies) {
-            const select = document.getElementById('remedySelect');
-            select.innerHTML = '<option value="">Select a remedy...</option>';
-            
-            data.remedies.forEach(remedy => {
-                if (remedy.is_active) {
-                    const option = document.createElement('option');
-                    option.value = remedy.id;
-                    option.textContent = `${remedy.planet} - ${remedy.item} (${remedy.quantity} ${remedy.unit})`;
-                    select.appendChild(option);
-                }
-            });
+            allRemedies = data.remedies.filter(r => r.is_active);
+            populateRemedyDropdown(allRemedies);
         }
     } catch (error) {
         console.error('Error loading remedies:', error);
     }
+}
+
+// Populate remedy dropdown with given list
+function populateRemedyDropdown(remedies) {
+    const select = document.getElementById('remedySelect');
+    select.innerHTML = '<option value="">Select a remedy...</option>';
+    
+    remedies.forEach(remedy => {
+        const option = document.createElement('option');
+        option.value = remedy.id;
+        option.textContent = `${remedy.planet} - ${remedy.item} (${remedy.quantity} ${remedy.unit}) - ₹${remedy.base_price_inr}`;
+        select.appendChild(option);
+    });
+}
+
+// Filter remedies by planet
+function filterRemediesByPlanet() {
+    const planet = document.getElementById('remedyPlanetFilter').value;
+    const filtered = planet ? allRemedies.filter(r => r.planet === planet) : allRemedies;
+    populateRemedyDropdown(filtered);
+}
+
+// Show modal error (inside modal, not behind it)
+function showModalError(modalPrefix, message) {
+    const errorDiv = document.getElementById(`${modalPrefix}Error`);
+    const successDiv = document.getElementById(`${modalPrefix}Success`);
+    if (errorDiv) {
+        errorDiv.textContent = message;
+        errorDiv.classList.add('show');
+        errorDiv.style.display = 'block';
+    }
+    if (successDiv) {
+        successDiv.classList.remove('show');
+        successDiv.style.display = 'none';
+    }
+}
+
+// Clear modal messages
+function clearModalMessages(modalPrefix) {
+    const errorDiv = document.getElementById(`${modalPrefix}Error`);
+    const successDiv = document.getElementById(`${modalPrefix}Success`);
+    if (errorDiv) { errorDiv.classList.remove('show'); errorDiv.style.display = 'none'; }
+    if (successDiv) { successDiv.classList.remove('show'); successDiv.style.display = 'none'; }
 }
 
 // Approve NGO
@@ -262,42 +319,51 @@ async function confirmReject() {
 
 // Show map remedy modal
 function showMapRemedyModal() {
+    clearModalMessages('mapRemedy');
     document.getElementById('mapRemedyModal').style.display = 'flex';
     document.getElementById('remedySelect').value = '';
+    document.getElementById('remedyPlanetFilter').value = '';
     document.getElementById('mappingReason').value = '';
+    // Reset to show all remedies
+    populateRemedyDropdown(allRemedies);
 }
 
 // Confirm map remedy
 async function confirmMapRemedy() {
+    clearModalMessages('mapRemedy');
+    
     const remedyId = document.getElementById('remedySelect').value;
     const reason = document.getElementById('mappingReason').value.trim();
     
     if (!remedyId) {
-        showError('Please select a remedy');
+        showModalError('mapRemedy', 'Please select a remedy');
         return;
     }
     
     if (reason.length < 10) {
-        showError('Mapping reason must be at least 10 characters');
+        showModalError('mapRemedy', 'Mapping reason must be at least 10 characters');
         return;
     }
     
     try {
-        const response = await fetchWithAuth(
-            `${API_BASE_URL}/api/admin/ngos/${ngoId}/map-remedy`,
-            {
-                method: 'POST',
-                body: JSON.stringify({
-                    remedy_id: remedyId,
-                    mapping_reason: reason
-                })
-            }
-        );
+        const response = await fetch(`${API_BASE_URL}/api/admin/ngos/${ngoId}/map-remedy`, {
+            method: 'POST',
+            headers: {
+                'Authorization': `Bearer ${localStorage.getItem('admin_token')}`,
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({
+                remedy_id: remedyId,
+                mapping_reason: reason
+            })
+        });
         
         const data = await response.json();
         
         if (!response.ok) {
-            throw new Error(data.detail || 'Failed to map remedy');
+            const errorMsg = data.detail || 'Failed to map remedy';
+            showModalError('mapRemedy', errorMsg);
+            return;
         }
         
         closeModal('mapRemedyModal');
@@ -305,7 +371,7 @@ async function confirmMapRemedy() {
         await fetchRemedyMappings();
         
     } catch (error) {
-        showError(error.message);
+        showModalError('mapRemedy', error.message || 'Network error. Please try again.');
     }
 }
 
@@ -316,9 +382,16 @@ async function unmapRemedy(mappingId) {
     }
     
     try {
-        const response = await fetchWithAuth(
-            `${API_BASE_URL}/api/admin/ngos/${ngoId}/unmap-remedy/${mappingId}`,
-            { method: 'DELETE' }
+        // Backend expects a reason in the body for DELETE
+        const response = await fetch(
+            `${API_BASE_URL}/api/admin/ngos/${ngoId}/mappings/${mappingId}`, {
+                method: 'DELETE',
+                headers: {
+                    'Authorization': `Bearer ${localStorage.getItem('admin_token')}`,
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({ reason: 'Unmapped by admin from NGO detail page' })
+            }
         );
         
         if (!response.ok) {

@@ -55,7 +55,6 @@ export default function NavagrahaRemediesScreen() {
       <ScrollView
         ref={scrollRef}
         contentContainerStyle={styles.content}
-        showsVerticalScrollIndicator={false}
         stickyHeaderIndices={[1]}
       >
         {/* Hero Header */}

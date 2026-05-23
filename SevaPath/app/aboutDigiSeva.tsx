@@ -51,7 +51,6 @@ export default function AboutDigiSeva() {
       <View style={styles.sheetContainer}>
         <ScrollView
           contentContainerStyle={styles.scrollContent}
-          showsVerticalScrollIndicator={false}
         >
           {/* Section: Who We Are */}
           <View style={styles.textSection}>

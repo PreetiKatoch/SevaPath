@@ -100,6 +100,7 @@ services:
     ports:
       - "${BACKEND_PORT:-8000}:8000"
     volumes:
+      - ./src:/app/src
       - ./storage:/app/storage
       - ./alembic:/app/alembic
     depends_on:

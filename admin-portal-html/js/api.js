@@ -1,4 +1,4 @@
-const API_BASE_URL = 'http://localhost:8000';
+// API_BASE_URL is defined in auth.js (loaded first)
 
 /**
  * Fetch with authentication
@@ -71,8 +71,10 @@ async function fetchWithAuth(url, options = {}) {
         
         // Handle not found errors (404 Not Found)
         if (response.status === 404) {
-            showError('Resource not found');
-            throw new Error('Not Found');
+            // Don't show error for 404 - let the caller handle it
+            // showError('Resource not found');
+            // Just return the response so caller can check status
+            return response;
         }
         
         return response;
