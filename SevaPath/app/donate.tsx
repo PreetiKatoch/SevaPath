@@ -19,6 +19,7 @@ import {
   View,
 } from "react-native";
 import { Surface } from "react-native-paper";
+import { useTranslation } from "react-i18next";
 import ApiService from "../services/api.service";
 import BeneficiarySelector, { Beneficiary } from "../components/BeneficiarySelector";
 
@@ -26,6 +27,7 @@ const { width: screenWidth } = Dimensions.get("window");
 
 export default function DonatePage() {
   const router = useRouter();
+  const { t } = useTranslation("donate");
   const params = useLocalSearchParams();
   const { ngoId, graha, amount, recurring } = params as {
     ngoId?: string;
@@ -104,7 +106,7 @@ export default function DonatePage() {
       setNgoData(data);
     } catch (error: any) {
       console.error('Failed to load NGO:', error);
-      Alert.alert('Error', 'Failed to load NGO details');
+      Alert.alert(t('errorTitle'), t('ngoLoadErrorBody'));
     } finally {
       setLoadingNGO(false);
     }
@@ -165,8 +167,8 @@ export default function DonatePage() {
           } catch (error: any) {
             console.error('Payment confirmation failed:', error);
             Alert.alert(
-              'Verification Failed',
-              'Payment was successful but verification failed. Please contact support with donation ID: ' + sessionData.donation_id
+              t('verificationFailedTitle'),
+              t('verificationFailedBody', { id: sessionData.donation_id })
             );
           } finally {
             setDonating(false);
@@ -176,7 +178,7 @@ export default function DonatePage() {
         modal: {
           ondismiss: function() {
             console.log('Payment cancelled by user');
-            Alert.alert('Cancelled', 'Payment was cancelled');
+            Alert.alert(t('cancelledTitle'), t('cancelledBody'));
             setDonating(false);
           }
         },
@@ -196,8 +198,8 @@ export default function DonatePage() {
       rzp.on('payment.failed', function (response: any) {
         console.error('Payment failed:', response.error);
         Alert.alert(
-          'Payment Failed',
-          response.error.description || 'Payment failed. Please try again.'
+          t('paymentFailedTitle'),
+          response.error.description || t('paymentFailedBody')
         );
         setDonating(false);
       });
@@ -206,7 +208,7 @@ export default function DonatePage() {
     };
     
     script.onerror = () => {
-      Alert.alert('Error', 'Failed to load payment gateway. Please try again.');
+      Alert.alert(t('gatewayLoadErrorTitle'), t('gatewayLoadErrorBody'));
       setDonating(false);
     };
     
@@ -218,12 +220,12 @@ export default function DonatePage() {
 
     // Validate amount
     if (!finalAmount || parseInt(finalAmount) < 1) {
-      Alert.alert('Invalid Amount', 'Please enter a valid donation amount');
+      Alert.alert(t('invalidAmountTitle'), t('invalidAmountBody'));
       return;
     }
 
     if (!ngoId) {
-      Alert.alert('Error', 'NGO information is missing');
+      Alert.alert(t('errorTitle'), t('ngoMissingBody'));
       return;
     }
 
@@ -233,7 +235,7 @@ export default function DonatePage() {
       // Get donor_id from AsyncStorage
       const donorId = await AsyncStorage.getItem('userId');
       if (!donorId) {
-        Alert.alert('Error', 'Please log in to make a donation');
+        Alert.alert(t('errorTitle'), t('loginRequiredBody'));
         router.push('/(tabs)/profile');
         return;
       }
@@ -311,7 +313,7 @@ export default function DonatePage() {
 
     } catch (error: any) {
       console.error('Donation failed:', error);
-      Alert.alert('Donation Failed', error.message || 'Please try again');
+      Alert.alert(t('donationFailedTitle'), error.message || t('paymentFailedBody'));
       setDonating(false);
     }
   };
@@ -338,7 +340,7 @@ export default function DonatePage() {
   const handleShare = async () => {
     try {
       await Share.share({
-        message: `I just donated ₹${donationAmount} to ${ngoName} through SevaPath. Join me in giving: https://sevapath.example.com`,
+        message: t('success.shareMessage', { amount: donationAmount, name: ngoName }),
       });
     } catch (error) {
       console.error("Share failed:", error);
@@ -359,20 +361,20 @@ export default function DonatePage() {
         document.body.removeChild(a);
         URL.revokeObjectURL(url);
       } else {
-        Alert.alert("Receipt", "Your receipt is ready to view from My Donations.");
+        Alert.alert(t('success.receiptReadyTitle'), t('success.receiptReadyBody'));
       }
     } catch (error: any) {
       console.error("Failed to download receipt:", error);
-      Alert.alert("Receipt unavailable", "The receipt isn't ready yet. You can find it later in My Donations.");
+      Alert.alert(t('success.receiptUnavailableTitle'), t('success.receiptUnavailableBody'));
     }
   };
 
-  const ngoName = loadingNGO ? "Loading..." : (ngoData?.name || "NGO Partner");
+  const ngoName = loadingNGO ? t('loadingNGO') : (ngoData?.name || t('ngoPartnerFallback'));
   return (
     <LinearGradient colors={["#1a162e", "#2a2250"]} style={{ flex: 1 }}>
       <SafeAreaView style={{ flex: 1 }}>
         <View style={styles.header}>
-          <Text style={styles.headerTitle}>Make a Donation</Text>
+          <Text style={styles.headerTitle}>{t('headerTitle')}</Text>
         </View>
 
         <ScrollView contentContainerStyle={styles.centerContainer}>
@@ -384,7 +386,7 @@ export default function DonatePage() {
               </View>
               <View>
                 <Text style={styles.ngoName}>{ngoName}</Text>
-                <Text style={styles.ngoSub}>Verified Seva Partner</Text>
+                <Text style={styles.ngoSub}>{t('verifiedPartner')}</Text>
               </View>
             </View>
 
@@ -396,7 +398,7 @@ export default function DonatePage() {
             />
 
             {/* 2. Amount Selection */}
-            <Text style={styles.label}>Select Amount</Text>
+            <Text style={styles.label}>{t('selectAmount')}</Text>
             <View style={styles.chipRow}>
               {suggestedAmounts.map((amt) => {
                 const isActive = selectedAmount === amt && !customAmount;
@@ -426,12 +428,12 @@ export default function DonatePage() {
               <Text style={styles.rupee}>₹</Text>
               <TextInput
                 style={styles.input}
-                placeholder="Other Amount"
+                placeholder={t('otherAmount')}
                 placeholderTextColor="#999"
                 keyboardType="numeric"
                 value={customAmount}
-                onChangeText={(t) => {
-                  setCustomAmount(t);
+                onChangeText={(value) => {
+                  setCustomAmount(value);
                   setSelectedAmount("");
                 }}
               />
@@ -439,7 +441,7 @@ export default function DonatePage() {
 
             {/* 3. Recurring Toggle */}
             <View style={styles.toggleRow}>
-              <Text style={styles.toggleText}>Make this monthly</Text>
+              <Text style={styles.toggleText}>{t('makeMonthly')}</Text>
               <Switch
                 value={isRecurring}
                 onValueChange={setIsRecurring}
@@ -457,10 +459,9 @@ export default function DonatePage() {
                   color="#15803d"
                 />
                 <Text style={styles.taxBenefitText}>
-                  You opted for{" "}
-                  <Text style={{ fontWeight: "700" }}>80G Certificate</Text>.
-                  This donation will be added to your history tab for tax
-                  exemption.
+                  {t('taxBenefitPrefix')}
+                  <Text style={{ fontWeight: "700" }}>{t('taxBenefitBold')}</Text>
+                  {t('taxBenefitSuffix')}
                 </Text>
               </View>
             )}
@@ -479,14 +480,14 @@ export default function DonatePage() {
                   <ActivityIndicator color="#fff" />
                 ) : (
                   <Text style={styles.payText}>
-                    Pay ₹{customAmount || selectedAmount}
+                    {t('pay', { amount: customAmount || selectedAmount })}
                   </Text>
                 )}
               </LinearGradient>
             </TouchableOpacity>
 
             <Text style={styles.secureText}>
-              🔒 100% Secure Payment by SevaPath
+              🔒 {t('secureText')}
             </Text>
           </Surface>
         </ScrollView>
@@ -511,17 +512,20 @@ export default function DonatePage() {
               </View>
 
               {/* Success Title */}
-              <Text style={styles.successTitle}>Donation Successful!</Text>
+              <Text style={styles.successTitle}>{t('success.title')}</Text>
 
               {/* Donation Details */}
               <View style={styles.successDetails}>
                 <Text style={styles.successAmount}>₹{donationAmount}</Text>
-                <Text style={styles.successNGO}>to {ngoName}</Text>
+                <Text style={styles.successNGO}>{t('success.toNGO', { name: ngoName })}</Text>
                 {selectedBeneficiary.type === 'family_member' && (
                   <View style={styles.successBeneficiaryBadge}>
                     <Ionicons name="people" size={16} color="#7c3aed" />
                     <Text style={styles.successBeneficiaryText}>
-                      For {selectedBeneficiary.name} ({selectedBeneficiary.relationship})
+                      {t('success.beneficiary', {
+                        name: selectedBeneficiary.name,
+                        relationship: selectedBeneficiary.relationship,
+                      })}
                     </Text>
                   </View>
                 )}
@@ -529,7 +533,7 @@ export default function DonatePage() {
                   <View style={styles.successRecurringBadge}>
                     <Ionicons name="repeat" size={16} color="#7c3aed" />
                     <Text style={styles.successRecurringText}>
-                      Monthly Recurring Donation
+                      {t('success.recurring')}
                     </Text>
                   </View>
                 )}
@@ -537,7 +541,7 @@ export default function DonatePage() {
                   <View style={styles.success80GBadge}>
                     <Ionicons name="document-text" size={16} color="#15803d" />
                     <Text style={styles.success80GText}>
-                      80G Receipt will be generated
+                      {t('success.receiptWillGenerate')}
                     </Text>
                   </View>
                 )}
@@ -547,19 +551,19 @@ export default function DonatePage() {
               <View style={styles.quickActionsRow}>
                 <TouchableOpacity style={styles.quickActionBtn} onPress={handleShare}>
                   <Ionicons name="share-social-outline" size={16} color="#7c3aed" />
-                  <Text style={styles.quickActionText}>Share</Text>
+                  <Text style={styles.quickActionText}>{t('success.share')}</Text>
                 </TouchableOpacity>
                 {completedDonationId && (
                   <TouchableOpacity style={styles.quickActionBtn} onPress={handleViewReceipt}>
                     <Ionicons name="receipt-outline" size={16} color="#7c3aed" />
-                    <Text style={styles.quickActionText}>View Receipt</Text>
+                    <Text style={styles.quickActionText}>{t('success.viewReceipt')}</Text>
                   </TouchableOpacity>
                 )}
               </View>
 
               {/* Countdown */}
               <Text style={styles.countdownText}>
-                Redirecting to history in {countdown} second{countdown !== 1 ? 's' : ''}...
+                {t('success.countdown', { count: countdown })}
               </Text>
 
               {/* Action Buttons */}
@@ -569,7 +573,7 @@ export default function DonatePage() {
                   onPress={handleViewHistoryNow}
                 >
                   <Text style={styles.successButtonPrimaryText}>
-                    View History Now
+                    {t('success.viewHistoryNow')}
                   </Text>
                 </TouchableOpacity>
 
@@ -578,7 +582,7 @@ export default function DonatePage() {
                   onPress={handleMakeAnotherDonation}
                 >
                   <Text style={styles.successButtonSecondaryText}>
-                    Make Another Donation
+                    {t('success.makeAnother')}
                   </Text>
                 </TouchableOpacity>
               </View>

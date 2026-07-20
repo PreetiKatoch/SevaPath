@@ -1,0 +1,20 @@
+{
+  "titleDefault": "NGOs for Your Seva",
+  "fallbackBlurb": "Supporting community welfare",
+  "generalCause": "General",
+  "titleForPlanet": "NGOs for {{planet}} Seva",
+  "empty": "No NGOs found",
+  "readMore": "Read More",
+  "donate": "Donate",
+  "suggestTitle": "Can't find the right NGO?",
+  "suggestBody": "Browse every verified NGO on SevaPath.",
+  "browseAll": "Browse all NGOs ›",
+  "notFound": "NGO not found",
+  "donateNow": "Donate Now",
+  "startMonthlySeva": "Start Monthly Seva",
+  "taxBenefitText": "Donations to SevaPath's verified NGOs may qualify for 80G tax benefits. Opt in for a tax receipt when you donate.",
+  "contactAddress": "Contact & Address",
+  "phone": "Phone: {{value}}",
+  "email": "Email: {{value}}",
+  "website": "Website: {{value}}"
+}

@@ -3,6 +3,7 @@ import { useFocusEffect, useRouter } from "expo-router"; // ✅ ADD useFocusEffe
 import React, { useCallback, useEffect, useState } from "react";
 import { StyleSheet, TouchableOpacity, View } from "react-native";
 import { Button, Text } from "react-native-paper";
+import { useTranslation } from "react-i18next";
 
 const COLORS = {
   primary: "#fa820bff",
@@ -10,6 +11,7 @@ const COLORS = {
 
 export default function HomeHeader() {
   const router = useRouter();
+  const { t } = useTranslation("home");
   const [userName, setUserName] = useState("");
   const [isLoggedIn, setIsLoggedIn] = useState(false);
 
@@ -69,7 +71,7 @@ export default function HomeHeader() {
         </TouchableOpacity>
 
         <Text variant="bodySmall" style={styles.tagline}>
-          {"Namaste! Start your journey 🙏"}
+          {t("headerTagline")}
         </Text>
       </View>
 
@@ -82,7 +84,7 @@ export default function HomeHeader() {
             <Text style={styles.profileName}>{displayName}</Text>
           </TouchableOpacity>
           <TouchableOpacity onPress={handleLogout} style={styles.logoutButton}>
-            <Text style={styles.logoutText}>Logout</Text>
+            <Text style={styles.logoutText}>{t("logout")}</Text>
           </TouchableOpacity>
         </View>
       ) : (
@@ -93,7 +95,7 @@ export default function HomeHeader() {
           compact
           onPress={() => router.push("/(tabs)/profile")} // ✅ FIXED: Go to Profile tab
         >
-          Sign In
+          {t("signIn")}
         </Button>
       )}
     </View>

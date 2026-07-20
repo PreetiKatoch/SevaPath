@@ -3,11 +3,13 @@ import { useRouter } from "expo-router";
 import React from "react";
 import { Platform, StyleSheet, TouchableOpacity, View } from "react-native";
 import { Text } from "react-native-paper";
+import { useTranslation } from "react-i18next";
 
 import { gradients, radius } from "@/constants/sevapath-theme";
 
 export default function SevaCircleCard() {
   const router = useRouter();
+  const { t } = useTranslation("home");
 
   // Navigate to Universal Donate with Seva Circle params
   const handleJoinSevaCircle = () => {
@@ -34,10 +36,8 @@ export default function SevaCircleCard() {
           {/* Content Container */}
           <View style={styles.contentContainer}>
             <View style={styles.textContainer}>
-              <Text style={styles.title}>Seva Circle</Text>
-              <Text style={styles.subtitle}>
-                Join a monthly giving circle and create steady impact.
-              </Text>
+              <Text style={styles.title}>{t("sevaCircle.title")}</Text>
+              <Text style={styles.subtitle}>{t("sevaCircle.subtitle")}</Text>
             </View>
 
             {/* CTA Button */}
@@ -46,7 +46,7 @@ export default function SevaCircleCard() {
               style={styles.ctaButton}
               onPress={handleJoinSevaCircle}
             >
-              <Text style={styles.ctaText}>Start monthly Seva from ₹50</Text>
+              <Text style={styles.ctaText}>{t("sevaCircle.cta")}</Text>
             </TouchableOpacity>
           </View>
         </LinearGradient>

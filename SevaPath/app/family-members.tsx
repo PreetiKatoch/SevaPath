@@ -12,6 +12,7 @@ import {
   TouchableOpacity,
   View,
 } from "react-native";
+import { useTranslation } from "react-i18next";
 import ApiService from "../services/api.service";
 
 interface FamilyMemberListItem {
@@ -24,6 +25,7 @@ interface FamilyMemberListItem {
 
 export default function FamilyMembersScreen() {
   const router = useRouter();
+  const { t } = useTranslation("family");
   const [familyMembers, setFamilyMembers] = useState<FamilyMemberListItem[]>([]);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
@@ -82,11 +84,8 @@ export default function FamilyMembersScreen() {
           color="#9ca3af"
         />
       </View>
-      <Text style={styles.emptyTitle}>No Family Members Yet</Text>
-      <Text style={styles.emptyText}>
-        Add family members to get personalized astrological recommendations and
-        make donations on their behalf.
-      </Text>
+      <Text style={styles.emptyTitle}>{t("list.emptyTitle")}</Text>
+      <Text style={styles.emptyText}>{t("list.emptyBody")}</Text>
       <TouchableOpacity style={styles.emptyButton} onPress={handleAddMember}>
         <LinearGradient
           colors={["#fa820b", "#e67e22"]}
@@ -98,7 +97,7 @@ export default function FamilyMembersScreen() {
             color="#fff"
             style={{ marginRight: 8 }}
           />
-          <Text style={styles.emptyButtonText}>Add First Family Member</Text>
+          <Text style={styles.emptyButtonText}>{t("list.addFirst")}</Text>
         </LinearGradient>
       </TouchableOpacity>
     </View>
@@ -113,7 +112,7 @@ export default function FamilyMembersScreen() {
           color="#ef4444"
         />
       </View>
-      <Text style={styles.emptyTitle}>Failed to Load</Text>
+      <Text style={styles.emptyTitle}>{t("list.loadFailedTitle")}</Text>
       <Text style={styles.emptyText}>{error}</Text>
       <TouchableOpacity
         style={styles.retryButton}
@@ -122,7 +121,7 @@ export default function FamilyMembersScreen() {
           loadFamilyMembers();
         }}
       >
-        <Text style={styles.retryButtonText}>Try Again</Text>
+        <Text style={styles.retryButtonText}>{t("list.tryAgain")}</Text>
       </TouchableOpacity>
     </View>
   );
@@ -154,7 +153,9 @@ export default function FamilyMembersScreen() {
             </View>
           )}
         </View>
-        <Text style={styles.memberRelationship}>{member.relationship_type}</Text>
+        <Text style={styles.memberRelationship}>
+          {t(`relationships.${member.relationship_type}`, { defaultValue: member.relationship_type })}
+        </Text>
         {member.current_mahadasha && (
           <View style={styles.dashaContainer}>
             <MaterialCommunityIcons
@@ -162,7 +163,7 @@ export default function FamilyMembersScreen() {
               size={14}
               color="#7c3aed"
             />
-            <Text style={styles.dashaText}>{member.current_mahadasha} Dasha</Text>
+            <Text style={styles.dashaText}>{t("list.dashaSuffix", { planet: member.current_mahadasha })}</Text>
           </View>
         )}
       </View>
@@ -189,7 +190,7 @@ export default function FamilyMembersScreen() {
               color="#fff"
             />
           </TouchableOpacity>
-          <Text style={styles.headerTitle}>Family Members</Text>
+          <Text style={styles.headerTitle}>{t("list.headerTitle")}</Text>
           <View style={{ width: 40 }} />
         </View>
 
@@ -197,7 +198,7 @@ export default function FamilyMembersScreen() {
         {loading ? (
           <View style={styles.loadingContainer}>
             <ActivityIndicator size="large" color="#fa820b" />
-            <Text style={styles.loadingText}>Loading family members...</Text>
+            <Text style={styles.loadingText}>{t("list.loadingText")}</Text>
           </View>
         ) : error ? (
           renderErrorState()
@@ -208,7 +209,7 @@ export default function FamilyMembersScreen() {
             {/* Count Header */}
             <View style={styles.countHeader}>
               <Text style={styles.countText}>
-                {familyMembers.length} {familyMembers.length === 1 ? "Member" : "Members"}
+                {t("list.memberCount", { count: familyMembers.length })}
               </Text>
             </View>
 

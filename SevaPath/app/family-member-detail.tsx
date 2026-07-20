@@ -13,6 +13,7 @@ import {
   View,
   Modal,
 } from "react-native";
+import { useTranslation } from "react-i18next";
 import ApiService from "../services/api.service";
 
 interface FamilyMemberDetail {
@@ -48,6 +49,7 @@ interface DonationSummary {
 
 export default function FamilyMemberDetailScreen() {
   const router = useRouter();
+  const { t } = useTranslation("family");
   const params = useLocalSearchParams();
   const { id } = params as { id: string };
 
@@ -75,7 +77,7 @@ export default function FamilyMemberDetailScreen() {
       setFamilyMember(memberData as FamilyMemberDetail);
     } catch (err: any) {
       console.error("Failed to load family member:", err);
-      setError(err.message || "Failed to load family member details");
+      setError(err.message || t("detail.loadFailedBody"));
     } finally {
       setLoading(false);
     }
@@ -132,8 +134,8 @@ export default function FamilyMemberDetailScreen() {
       await ApiService.deleteFamilyMember(id);
       setShowDeleteModal(false);
       Alert.alert(
-        "Success",
-        "Family member deleted successfully",
+        t("detail.deleteSuccessTitle"),
+        t("detail.deleteSuccessBody"),
         [
           {
             text: "OK",
@@ -143,7 +145,7 @@ export default function FamilyMemberDetailScreen() {
       );
     } catch (err: any) {
       console.error("Failed to delete family member:", err);
-      Alert.alert("Error", err.message || "Failed to delete family member");
+      Alert.alert(t("detail.errorTitle"), err.message || t("detail.deleteFailedBody"));
     } finally {
       setDeleting(false);
     }
@@ -201,7 +203,7 @@ export default function FamilyMemberDetailScreen() {
       <View style={styles.errorIconCircle}>
         <MaterialCommunityIcons name="alert-circle" size={64} color="#ef4444" />
       </View>
-      <Text style={styles.errorTitle}>Failed to Load</Text>
+      <Text style={styles.errorTitle}>{t("list.loadFailedTitle")}</Text>
       <Text style={styles.errorText}>{error}</Text>
       <TouchableOpacity
         style={styles.retryButton}
@@ -210,7 +212,7 @@ export default function FamilyMemberDetailScreen() {
           loadFamilyMemberDetails();
         }}
       >
-        <Text style={styles.retryButtonText}>Try Again</Text>
+        <Text style={styles.retryButtonText}>{t("list.tryAgain")}</Text>
       </TouchableOpacity>
     </View>
   );
@@ -231,10 +233,9 @@ export default function FamilyMemberDetailScreen() {
               color="#ef4444"
             />
           </View>
-          <Text style={styles.modalTitle}>Delete Family Member?</Text>
+          <Text style={styles.modalTitle}>{t("detail.deleteConfirmTitle")}</Text>
           <Text style={styles.modalText}>
-            Are you sure you want to delete {familyMember?.name}? This action
-            cannot be undone. Past donations will be preserved.
+            {t("detail.deleteConfirmBody", { name: familyMember?.name })}
           </Text>
           <View style={styles.modalButtons}>
             <TouchableOpacity
@@ -242,7 +243,7 @@ export default function FamilyMemberDetailScreen() {
               onPress={() => setShowDeleteModal(false)}
               disabled={deleting}
             >
-              <Text style={styles.modalButtonCancelText}>Cancel</Text>
+              <Text style={styles.modalButtonCancelText}>{t("detail.cancel")}</Text>
             </TouchableOpacity>
             <TouchableOpacity
               style={styles.modalButtonDelete}
@@ -252,7 +253,7 @@ export default function FamilyMemberDetailScreen() {
               {deleting ? (
                 <ActivityIndicator color="#fff" size="small" />
               ) : (
-                <Text style={styles.modalButtonDeleteText}>Delete</Text>
+                <Text style={styles.modalButtonDeleteText}>{t("detail.delete")}</Text>
               )}
             </TouchableOpacity>
           </View>
@@ -272,12 +273,12 @@ export default function FamilyMemberDetailScreen() {
             >
               <MaterialCommunityIcons name="arrow-left" size={24} color="#fff" />
             </TouchableOpacity>
-            <Text style={styles.headerTitle}>Family Member</Text>
+            <Text style={styles.headerTitle}>{t("detail.headerTitle")}</Text>
             <View style={{ width: 40 }} />
           </View>
           <View style={styles.centerContainer}>
             <ActivityIndicator size="large" color="#fa820b" />
-            <Text style={styles.loadingText}>Loading details...</Text>
+            <Text style={styles.loadingText}>{t("detail.loadingText")}</Text>
           </View>
         </View>
       </LinearGradient>
@@ -295,7 +296,7 @@ export default function FamilyMemberDetailScreen() {
             >
               <MaterialCommunityIcons name="arrow-left" size={24} color="#fff" />
             </TouchableOpacity>
-            <Text style={styles.headerTitle}>Family Member</Text>
+            <Text style={styles.headerTitle}>{t("detail.headerTitle")}</Text>
             <View style={{ width: 40 }} />
           </View>
           {renderErrorState()}
@@ -315,7 +316,7 @@ export default function FamilyMemberDetailScreen() {
           >
             <MaterialCommunityIcons name="arrow-left" size={24} color="#fff" />
           </TouchableOpacity>
-          <Text style={styles.headerTitle}>Family Member</Text>
+          <Text style={styles.headerTitle}>{t("detail.headerTitle")}</Text>
           <View style={styles.headerActions}>
             <TouchableOpacity
               style={styles.headerActionButton}
@@ -356,7 +357,7 @@ export default function FamilyMemberDetailScreen() {
             </View>
             <Text style={styles.profileName}>{familyMember.name}</Text>
             <Text style={styles.profileRelationship}>
-              {familyMember.relationship_type}
+              {t(`relationships.${familyMember.relationship_type}`, { defaultValue: familyMember.relationship_type })}
             </Text>
           </View>
 
@@ -368,22 +369,22 @@ export default function FamilyMemberDetailScreen() {
                 size={20}
                 color="#fa820b"
               />
-              <Text style={styles.cardTitle}>Birth Details</Text>
+              <Text style={styles.cardTitle}>{t("detail.birthDetailsTitle")}</Text>
             </View>
             <View style={styles.detailRow}>
-              <Text style={styles.detailLabel}>Date of Birth</Text>
+              <Text style={styles.detailLabel}>{t("detail.dateOfBirth")}</Text>
               <Text style={styles.detailValue}>
                 {formatDate(familyMember.birth_date)}
               </Text>
             </View>
             <View style={styles.detailRow}>
-              <Text style={styles.detailLabel}>Time of Birth</Text>
+              <Text style={styles.detailLabel}>{t("detail.timeOfBirth")}</Text>
               <Text style={styles.detailValue}>
                 {formatTime(familyMember.birth_time)}
               </Text>
             </View>
             <View style={styles.detailRow}>
-              <Text style={styles.detailLabel}>Place of Birth</Text>
+              <Text style={styles.detailLabel}>{t("detail.placeOfBirth")}</Text>
               <Text style={styles.detailValue}>{familyMember.birth_place}</Text>
             </View>
           </View>
@@ -397,10 +398,10 @@ export default function FamilyMemberDetailScreen() {
                   size={20}
                   color="#7c3aed"
                 />
-                <Text style={styles.cardTitle}>Current Dasha Periods</Text>
+                <Text style={styles.cardTitle}>{t("detail.dashaPeriodsTitle")}</Text>
               </View>
               <View style={styles.dashaCard}>
-                <Text style={styles.dashaLabel}>Mahadasha</Text>
+                <Text style={styles.dashaLabel}>{t("detail.mahadasha")}</Text>
                 <Text style={styles.dashaValue}>
                   {familyMember.current_mahadasha}
                 </Text>
@@ -414,7 +415,7 @@ export default function FamilyMemberDetailScreen() {
               </View>
               {familyMember.current_antardasha && (
                 <View style={[styles.dashaCard, { marginTop: 12 }]}>
-                  <Text style={styles.dashaLabel}>Antardasha</Text>
+                  <Text style={styles.dashaLabel}>{t("detail.antardasha")}</Text>
                   <Text style={styles.dashaValue}>
                     {familyMember.current_antardasha}
                   </Text>
@@ -439,28 +440,28 @@ export default function FamilyMemberDetailScreen() {
                   size={20}
                   color="#10b981"
                 />
-                <Text style={styles.cardTitle}>Donation Summary</Text>
+                <Text style={styles.cardTitle}>{t("detail.donationSummaryTitle")}</Text>
               </View>
               <View style={styles.donationStats}>
                 <View style={styles.donationStat}>
                   <Text style={styles.donationStatValue}>
                     {donationSummary.total_donations}
                   </Text>
-                  <Text style={styles.donationStatLabel}>Total Donations</Text>
+                  <Text style={styles.donationStatLabel}>{t("detail.totalDonations")}</Text>
                 </View>
                 <View style={styles.donationStatDivider} />
                 <View style={styles.donationStat}>
                   <Text style={styles.donationStatValue}>
                     ₹{donationSummary.total_amount.toLocaleString("en-IN")}
                   </Text>
-                  <Text style={styles.donationStatLabel}>Total Amount</Text>
+                  <Text style={styles.donationStatLabel}>{t("detail.totalAmount")}</Text>
                 </View>
               </View>
               {donationSummary.recent_donations.length > 0 && (
                 <>
                   <View style={styles.recentDonationsHeader}>
                     <Text style={styles.recentDonationsTitle}>
-                      Recent Donations
+                      {t("detail.recentDonations")}
                     </Text>
                   </View>
                   {donationSummary.recent_donations.map((donation) => (
@@ -499,7 +500,7 @@ export default function FamilyMemberDetailScreen() {
                   color="#fff"
                 />
                 <Text style={styles.actionButtonPrimaryText}>
-                  View Remedy Recommendations
+                  {t("detail.viewRemedies")}
                 </Text>
               </LinearGradient>
             </TouchableOpacity>
@@ -518,7 +519,7 @@ export default function FamilyMemberDetailScreen() {
                   color="#fff"
                 />
                 <Text style={styles.actionButtonSecondaryText}>
-                  Make Donation
+                  {t("detail.makeDonation")}
                 </Text>
               </LinearGradient>
             </TouchableOpacity>

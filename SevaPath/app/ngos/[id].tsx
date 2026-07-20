@@ -2,6 +2,7 @@ import { Ionicons } from "@expo/vector-icons";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import React, { useEffect, useState } from "react";
 import { ActivityIndicator, ScrollView, StyleSheet, Text, View } from "react-native";
+import { useTranslation } from "react-i18next";
 
 import ApiService from "@/services/api.service";
 import NGOCardArt from "@/components/illustrations/NGOCardArt";
@@ -29,6 +30,7 @@ type NGODetail = {
 export default function NGODetailScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const router = useRouter();
+  const { t } = useTranslation("ngos");
   const [ngo, setNgo] = useState<NGODetail | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -39,7 +41,7 @@ export default function NGODetailScreen() {
       .then((data: any) => setNgo(data))
       .catch((err: any) => {
         console.error("Failed to load NGO:", err);
-        setError(err.message || "Failed to load NGO details");
+        setError(err.message || t("notFound"));
       })
       .finally(() => setLoading(false));
   }, [id]);
@@ -56,12 +58,12 @@ export default function NGODetailScreen() {
     return (
       <View style={[styles.container, styles.center]}>
         <Ionicons name="alert-circle-outline" size={40} color={colors.ink[300]} />
-        <Text style={styles.errorText}>{error || "NGO not found"}</Text>
+        <Text style={styles.errorText}>{error || t("notFound")}</Text>
       </View>
     );
   }
 
-  const primaryCause = ngo.causes?.[0] || "General";
+  const primaryCause = ngo.causes?.[0] || t("generalCause");
 
   return (
     <ScrollView style={styles.container} contentContainerStyle={styles.content}>
@@ -86,13 +88,13 @@ export default function NGODetailScreen() {
 
         <View style={styles.buttonRow}>
           <GradientButton
-            label="Donate Now"
+            label={t("donateNow")}
             onPress={() => router.push(`/donate?ngoId=${ngo.id}&cause=${primaryCause}`)}
             style={{ flex: 1 }}
           />
         </View>
         <GradientButton
-          label="Start Monthly Seva"
+          label={t("startMonthlySeva")}
           variant="seva"
           onPress={() =>
             router.push({
@@ -107,20 +109,17 @@ export default function NGODetailScreen() {
       <PremiumCard style={styles.card}>
         <View style={styles.taxRow}>
           <Ionicons name="document-text-outline" size={20} color={colors.success} />
-          <Text style={styles.taxText}>
-            Donations to SevaPath's verified NGOs may qualify for 80G tax benefits. Opt in
-            for a tax receipt when you donate.
-          </Text>
+          <Text style={styles.taxText}>{t("taxBenefitText")}</Text>
         </View>
       </PremiumCard>
 
       {(ngo.address || ngo.phone_number || ngo.email || ngo.website) && (
         <PremiumCard style={styles.card}>
-          <Text style={styles.sectionTitle}>Contact & Address</Text>
+          <Text style={styles.sectionTitle}>{t("contactAddress")}</Text>
           {ngo.address && <Text style={styles.contactLine}>{ngo.address}</Text>}
-          {ngo.phone_number && <Text style={styles.contactLine}>Phone: {ngo.phone_number}</Text>}
-          {ngo.email && <Text style={styles.contactLine}>Email: {ngo.email}</Text>}
-          {ngo.website && <Text style={styles.contactLine}>Website: {ngo.website}</Text>}
+          {ngo.phone_number && <Text style={styles.contactLine}>{t("phone", { value: ngo.phone_number })}</Text>}
+          {ngo.email && <Text style={styles.contactLine}>{t("email", { value: ngo.email })}</Text>}
+          {ngo.website && <Text style={styles.contactLine}>{t("website", { value: ngo.website })}</Text>}
         </PremiumCard>
       )}
     </ScrollView>

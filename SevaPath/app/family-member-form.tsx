@@ -16,6 +16,7 @@ import {
   View,
 } from "react-native";
 import DateTimePicker from "@react-native-community/datetimepicker";
+import { useTranslation } from "react-i18next";
 import ApiService from "../services/api.service";
 
 type RelationshipType = "Child" | "Spouse" | "Parent" | "Sibling" | "Grandparent" | "Grandchild" | "Other";
@@ -38,6 +39,7 @@ interface FormErrors {
 
 export default function FamilyMemberFormScreen() {
   const router = useRouter();
+  const { t } = useTranslation("family");
   const params = useLocalSearchParams();
   const { id, mode } = params as { id?: string; mode?: string };
   const isEditMode = mode === "edit" && id;
@@ -83,7 +85,7 @@ export default function FamilyMemberFormScreen() {
       });
     } catch (err: any) {
       console.error("Failed to load family member:", err);
-      Alert.alert("Error", err.message || "Failed to load family member");
+      Alert.alert(t("detail.errorTitle"), err.message || t("form.loadFailedBody"));
       router.back();
     } finally {
       setLoading(false);
@@ -95,16 +97,16 @@ export default function FamilyMemberFormScreen() {
 
     // Validate name
     if (!formData.name.trim()) {
-      newErrors.name = "Name is required";
+      newErrors.name = t("form.nameRequired");
     } else if (formData.name.trim().length < 2) {
-      newErrors.name = "Name must be at least 2 characters";
+      newErrors.name = t("form.nameTooShort");
     } else if (formData.name.trim().length > 200) {
-      newErrors.name = "Name must not exceed 200 characters";
+      newErrors.name = t("form.nameTooLong");
     }
 
     // Validate relationship type
     if (!formData.relationship_type) {
-      newErrors.relationship_type = "Relationship is required";
+      newErrors.relationship_type = t("form.relationshipRequired");
     }
 
     // Validate birth date
@@ -114,18 +116,18 @@ export default function FamilyMemberFormScreen() {
     birthDate.setHours(0, 0, 0, 0);
 
     if (birthDate > today) {
-      newErrors.birth_date = "Birth date cannot be in the future";
+      newErrors.birth_date = t("form.birthDateFuture");
     } else if (formData.birth_date.getFullYear() < 1900) {
-      newErrors.birth_date = "Birth date cannot be before 1900";
+      newErrors.birth_date = t("form.birthDateTooOld");
     }
 
     // Validate birth place
     if (!formData.birth_place.trim()) {
-      newErrors.birth_place = "Birth place is required";
+      newErrors.birth_place = t("form.birthPlaceRequired");
     } else if (formData.birth_place.trim().length < 2) {
-      newErrors.birth_place = "Birth place must be at least 2 characters";
+      newErrors.birth_place = t("form.birthPlaceTooShort");
     } else if (formData.birth_place.trim().length > 200) {
-      newErrors.birth_place = "Birth place must not exceed 200 characters";
+      newErrors.birth_place = t("form.birthPlaceTooLong");
     }
 
     setErrors(newErrors);
@@ -134,7 +136,7 @@ export default function FamilyMemberFormScreen() {
 
   const handleSubmit = async () => {
     if (!validateForm()) {
-      Alert.alert("Validation Error", "Please fix the errors in the form");
+      Alert.alert(t("form.validationErrorTitle"), t("form.validationErrorBody"));
       return;
     }
 
@@ -156,21 +158,21 @@ export default function FamilyMemberFormScreen() {
       if (isEditMode) {
         await ApiService.updateFamilyMember(id!, payload);
         Alert.alert(
-          "Success",
-          "Family member updated successfully",
+          t("detail.deleteSuccessTitle"),
+          t("form.updateSuccessBody"),
           [{ text: "OK", onPress: () => router.back() }]
         );
       } else {
         await ApiService.createFamilyMember(payload);
         Alert.alert(
-          "Success",
-          "Family member added successfully",
+          t("detail.deleteSuccessTitle"),
+          t("form.addSuccessBody"),
           [{ text: "OK", onPress: () => router.back() }]
         );
       }
     } catch (err: any) {
       console.error("Failed to save family member:", err);
-      Alert.alert("Error", err.message || "Failed to save family member");
+      Alert.alert(t("detail.errorTitle"), err.message || t("form.saveFailedBody"));
     } finally {
       setSubmitting(false);
     }
@@ -245,13 +247,13 @@ export default function FamilyMemberFormScreen() {
               <MaterialCommunityIcons name="arrow-left" size={24} color="#fff" />
             </TouchableOpacity>
             <Text style={styles.headerTitle}>
-              {isEditMode ? "Edit" : "Add"} Family Member
+              {isEditMode ? t("form.editTitle") : t("form.addTitle")}
             </Text>
             <View style={{ width: 40 }} />
           </View>
           <View style={styles.loadingContainer}>
             <ActivityIndicator size="large" color="#fa820b" />
-            <Text style={styles.loadingText}>Loading...</Text>
+            <Text style={styles.loadingText}>{t("form.loading")}</Text>
           </View>
         </View>
       </LinearGradient>
@@ -274,7 +276,7 @@ export default function FamilyMemberFormScreen() {
               <MaterialCommunityIcons name="arrow-left" size={24} color="#fff" />
             </TouchableOpacity>
             <Text style={styles.headerTitle}>
-              {isEditMode ? "Edit" : "Add"} Family Member
+              {isEditMode ? t("form.editTitle") : t("form.addTitle")}
             </Text>
             <View style={{ width: 40 }} />
           </View>
@@ -289,7 +291,7 @@ export default function FamilyMemberFormScreen() {
               {/* Name Field */}
               <View style={styles.formGroup}>
                 <Text style={styles.label}>
-                  Name <Text style={styles.required}>*</Text>
+                  {t("form.nameLabel")} <Text style={styles.required}>*</Text>
                 </Text>
                 <View style={[styles.inputContainer, errors.name && styles.inputError]}>
                   <MaterialCommunityIcons
@@ -300,7 +302,7 @@ export default function FamilyMemberFormScreen() {
                   />
                   <TextInput
                     style={styles.input}
-                    placeholder="Enter name"
+                    placeholder={t("form.namePlaceholder")}
                     placeholderTextColor="#9ca3af"
                     value={formData.name}
                     onChangeText={(text) => {
@@ -320,7 +322,7 @@ export default function FamilyMemberFormScreen() {
               {/* Relationship Field */}
               <View style={styles.formGroup}>
                 <Text style={styles.label}>
-                  Relationship <Text style={styles.required}>*</Text>
+                  {t("form.relationshipLabel")} <Text style={styles.required}>*</Text>
                 </Text>
                 <TouchableOpacity
                   style={[styles.inputContainer, errors.relationship_type && styles.inputError]}
@@ -332,7 +334,7 @@ export default function FamilyMemberFormScreen() {
                     color={errors.relationship_type ? "#ef4444" : "#9ca3af"}
                     style={styles.inputIcon}
                   />
-                  <Text style={styles.dateTimeText}>{formData.relationship_type}</Text>
+                  <Text style={styles.dateTimeText}>{t(`relationships.${formData.relationship_type}`)}</Text>
                   <MaterialCommunityIcons
                     name="chevron-down"
                     size={20}
@@ -347,7 +349,7 @@ export default function FamilyMemberFormScreen() {
               {/* Birth Date Field */}
               <View style={styles.formGroup}>
                 <Text style={styles.label}>
-                  Date of Birth <Text style={styles.required}>*</Text>
+                  {t("form.dateOfBirthLabel")} <Text style={styles.required}>*</Text>
                 </Text>
                 <TouchableOpacity
                   style={[styles.inputContainer, errors.birth_date && styles.inputError]}
@@ -374,7 +376,7 @@ export default function FamilyMemberFormScreen() {
               {/* Birth Time Field */}
               <View style={styles.formGroup}>
                 <Text style={styles.label}>
-                  Time of Birth <Text style={styles.required}>*</Text>
+                  {t("form.timeOfBirthLabel")} <Text style={styles.required}>*</Text>
                 </Text>
                 <TouchableOpacity
                   style={styles.inputContainer}
@@ -398,7 +400,7 @@ export default function FamilyMemberFormScreen() {
               {/* Birth Place Field */}
               <View style={styles.formGroup}>
                 <Text style={styles.label}>
-                  Place of Birth <Text style={styles.required}>*</Text>
+                  {t("form.placeOfBirthLabel")} <Text style={styles.required}>*</Text>
                 </Text>
                 <View style={[styles.inputContainer, errors.birth_place && styles.inputError]}>
                   <MaterialCommunityIcons
@@ -409,7 +411,7 @@ export default function FamilyMemberFormScreen() {
                   />
                   <TextInput
                     style={styles.input}
-                    placeholder="Enter birth place"
+                    placeholder={t("form.placePlaceholder")}
                     placeholderTextColor="#9ca3af"
                     value={formData.birth_place}
                     onChangeText={(text) => {
@@ -433,10 +435,7 @@ export default function FamilyMemberFormScreen() {
                   size={20}
                   color="#3b82f6"
                 />
-                <Text style={styles.infoText}>
-                  Birth details are required for accurate astrological calculations
-                  and remedy recommendations.
-                </Text>
+                <Text style={styles.infoText}>{t("form.infoText")}</Text>
               </View>
             </View>
 
@@ -447,7 +446,7 @@ export default function FamilyMemberFormScreen() {
                 onPress={() => router.back()}
                 disabled={submitting}
               >
-                <Text style={styles.cancelButtonText}>Cancel</Text>
+                <Text style={styles.cancelButtonText}>{t("form.cancel")}</Text>
               </TouchableOpacity>
 
               <TouchableOpacity
@@ -469,7 +468,7 @@ export default function FamilyMemberFormScreen() {
                         color="#fff"
                       />
                       <Text style={styles.saveButtonText}>
-                        {isEditMode ? "Update" : "Save"}
+                        {isEditMode ? t("form.update") : t("form.save")}
                       </Text>
                     </>
                   )}
@@ -510,7 +509,7 @@ export default function FamilyMemberFormScreen() {
             <View style={styles.modalOverlay}>
               <View style={styles.relationshipModal}>
                 <View style={styles.relationshipModalHeader}>
-                  <Text style={styles.relationshipModalTitle}>Select Relationship</Text>
+                  <Text style={styles.relationshipModalTitle}>{t("form.selectRelationship")}</Text>
                   <TouchableOpacity
                     onPress={() => setShowRelationshipPicker(false)}
                     style={styles.relationshipModalClose}
@@ -545,7 +544,7 @@ export default function FamilyMemberFormScreen() {
                           formData.relationship_type === option && styles.relationshipOptionTextActive,
                         ]}
                       >
-                        {option}
+                        {t(`relationships.${option}`)}
                       </Text>
                       {formData.relationship_type === option && (
                         <MaterialCommunityIcons name="check" size={24} color="#fa820b" />

@@ -1,6 +1,6 @@
 import { Ionicons } from "@expo/vector-icons";
 import { useLocalSearchParams, useRouter } from "expo-router";
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useEffect, useState } from "react";
 import {
   ActivityIndicator,
   RefreshControl,
@@ -10,6 +10,7 @@ import {
   TouchableOpacity,
   View,
 } from "react-native";
+import { useTranslation } from "react-i18next";
 
 import ApiService from "@/services/api.service";
 import NGOCardArt from "@/components/illustrations/NGOCardArt";
@@ -30,6 +31,7 @@ type NGO = {
 
 export default function NGOsScreen() {
   const router = useRouter();
+  const { t } = useTranslation("ngos");
   const params = useLocalSearchParams<{ cause?: string | string[]; planet?: string | string[] }>();
 
   const selectedCause: string | null =
@@ -65,9 +67,9 @@ export default function NGOsScreen() {
       const mapped: NGO[] = list.map((ngo: any) => ({
         id: ngo.id,
         name: ngo.name,
-        cause: (ngo.causes && ngo.causes[0]) || "General",
+        cause: (ngo.causes && ngo.causes[0]) || t("generalCause"),
         location: `${ngo.city}, ${ngo.state}`,
-        blurb: ngo.description ? ngo.description.substring(0, 100) + "..." : "Supporting community welfare",
+        blurb: ngo.description ? ngo.description.substring(0, 100) + "..." : t("fallbackBlurb"),
         rating: ngo.rating?.overall ?? 0,
       }));
       setNgos(mapped);
@@ -92,7 +94,9 @@ export default function NGOsScreen() {
     });
   };
 
-  const headerTitle = selectedPlanet ? `NGOs for ${selectedPlanet} Seva` : "NGOs for Your Seva";
+  const headerTitle = selectedPlanet
+    ? t("titleForPlanet", { planet: selectedPlanet })
+    : t("titleDefault");
 
   return (
     <View style={styles.container}>
@@ -111,7 +115,7 @@ export default function NGOsScreen() {
         ) : ngos.length === 0 ? (
           <View style={styles.centerState}>
             <Ionicons name="search-outline" size={40} color={colors.ink[300]} />
-            <Text style={styles.emptyText}>No NGOs found</Text>
+            <Text style={styles.emptyText}>{t("empty")}</Text>
           </View>
         ) : (
           ngos.map((ngo) => (
@@ -146,10 +150,10 @@ export default function NGOsScreen() {
 
               <View style={styles.actionRow}>
                 <TouchableOpacity onPress={() => router.push(`/ngos/${ngo.id}`)}>
-                  <Text style={styles.textLink}>Read More</Text>
+                  <Text style={styles.textLink}>{t("readMore")}</Text>
                 </TouchableOpacity>
                 <GradientButton
-                  label="Donate"
+                  label={t("donate")}
                   onPress={() => router.push({ pathname: "/donate", params: { ngoId: ngo.id, cause: ngo.cause } })}
                   style={{ paddingHorizontal: spacing.lg }}
                 />
@@ -160,10 +164,10 @@ export default function NGOsScreen() {
 
         <PremiumCard style={styles.suggestCard}>
           <View style={{ flex: 1 }}>
-            <Text style={styles.suggestTitle}>Can't find the right NGO?</Text>
-            <Text style={styles.suggestBody}>Browse every verified NGO on SevaPath.</Text>
+            <Text style={styles.suggestTitle}>{t("suggestTitle")}</Text>
+            <Text style={styles.suggestBody}>{t("suggestBody")}</Text>
             <TouchableOpacity onPress={() => router.push("/ngos")}>
-              <Text style={styles.textLink}>Browse all NGOs ›</Text>
+              <Text style={styles.textLink}>{t("browseAll")}</Text>
             </TouchableOpacity>
           </View>
           <Ionicons name="heart-circle-outline" size={40} color={colors.saffron[600]} />
