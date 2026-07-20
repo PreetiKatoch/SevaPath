@@ -1,0 +1,67 @@
+{
+  "title": "Profile",
+  "menu": {
+    "editProfile": "Edit Profile",
+    "birthDetails": "My Birth Details",
+    "birthDetailsSub": "Update your birth details",
+    "myFamily": "My Family",
+    "myFamilySub": "Manage family members",
+    "paymentMethods": "Payment Methods",
+    "paymentMethodsSub": "Cards, UPI & more",
+    "paymentMethodsComingSoonTitle": "Coming soon",
+    "paymentMethodsComingSoonBody": "Saved payment methods aren't available yet -- SevaPath currently processes each donation directly through Razorpay.",
+    "settings": "Settings",
+    "settingsSub": "Notifications, Privacy, Language",
+    "helpSupport": "Help & Support",
+    "helpSupportSub": "FAQs, Contact us",
+    "aboutSevaPath": "About SevaPath",
+    "aboutSevaPathSub": "Our mission and vision",
+    "logout": "Logout"
+  },
+  "editProfile": {
+    "title": "Edit Profile",
+    "nameLabel": "Full Name",
+    "emailLabel": "Email",
+    "phoneLabel": "Phone Number",
+    "addressLabel": "Address",
+    "save": "Save Changes",
+    "successTitle": "Saved",
+    "successBody": "Your profile has been updated."
+  },
+  "birthDetails": {
+    "title": "My Birth Details",
+    "subtitle": "Used to calculate your Mahadasha and personalized remedies.",
+    "dateLabel": "Birth Date",
+    "timeLabel": "Birth Time",
+    "placeLabel": "Birth Place",
+    "placePlaceholder": "e.g., Mumbai, India",
+    "save": "Save",
+    "edit": "Edit Birth Details",
+    "cancel": "Cancel",
+    "successTitle": "Success",
+    "successBody": "Birth details saved! You can now view your personalized remedies in My Seva."
+  },
+  "settings": {
+    "title": "Settings",
+    "language": "Language",
+    "languageSub": "Choose English or Hindi for the whole app",
+    "privacy": "Privacy",
+    "shareWithNGOs": "Share contact details with NGOs I donate to",
+    "shareWithThirdParties": "Share contact details with third parties",
+    "allowMarketing": "Allow marketing communications",
+    "savedTitle": "Saved",
+    "savedBody": "Your privacy settings have been updated."
+  },
+  "helpSupport": {
+    "title": "Help & Support",
+    "faqTitle": "Frequently Asked Questions",
+    "faq1Q": "How do I know my donation reached the NGO?",
+    "faq1A": "Every donation is confirmed by our payment gateway and appears in My Donations with a downloadable 80G-eligible receipt.",
+    "faq2Q": "How is my Seva recommendation calculated?",
+    "faq2A": "It's based on your birth details and current Mahadasha/Antardasha planetary periods, matched to causes traditionally associated with each planet.",
+    "faq3Q": "Can I donate on behalf of a family member?",
+    "faq3A": "Yes -- add them under My Family, and you can select them as the beneficiary during donation.",
+    "contactTitle": "Still need help?",
+    "contactBody": "Reach us at support@sevapath.example.com"
+  }
+}
