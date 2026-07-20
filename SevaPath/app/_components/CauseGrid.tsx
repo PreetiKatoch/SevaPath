@@ -6,7 +6,7 @@ import { LinearGradient } from "expo-linear-gradient";
 import { MaterialCommunityIcons } from "@expo/vector-icons";
 
 import ApiService from "@/services/api.service";
-import CauseIcon from "@/components/illustrations/CauseIcon";
+import CauseArtwork from "@/components/illustrations/CauseArtwork";
 import SectionHeader from "@/components/ui/SectionHeader";
 import { colors, spacing, type } from "@/constants/sevapath-theme";
 
@@ -47,7 +47,7 @@ export default function CauseGrid({ title }: { title: string }) {
               activeOpacity={0.8}
               onPress={() => router.push(`/ngos?cause=${cause.cause_code}`)}
             >
-              <CauseIcon cause={cause.display_name} size={40} />
+              <CauseArtwork cause={cause.display_name} size={44} />
               <Text style={styles.label} numberOfLines={2}>
                 {cause.display_name}
               </Text>

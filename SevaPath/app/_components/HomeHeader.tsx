@@ -65,7 +65,6 @@ export default function HomeHeader() {
     <View style={styles.header}>
       <View style={styles.titleBlock}>
         <TouchableOpacity onPress={() => router.push("/about-sevapath")} style={styles.brandRow}>
-          <Text style={styles.logo}>🪷</Text>
           <Text variant="titleLarge" style={styles.appName}>
             SevaPath
           </Text>
@@ -115,9 +114,6 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     gap: 6,
-  },
-  logo: {
-    fontSize: 20,
   },
   appName: {
     color: COLORS.primary,
