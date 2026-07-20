@@ -1,6 +1,10 @@
 {
   "title": "My Donations",
   "subtitle": "Track your impact & tax benefits",
+  "guest": {
+    "title": "Donations",
+    "description": "View your donations, track impact, download receipts and see the change you've created."
+  },
   "filters": { "all": "All", "oneTime": "One-time", "monthly": "Monthly" },
   "eligible80G": "80G Eligible",
   "recurring": "Recurring",

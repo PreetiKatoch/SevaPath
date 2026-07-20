@@ -1,5 +1,9 @@
 {
   "title": "Profile",
+  "guest": {
+    "title": "Profile",
+    "description": "Save your birth details, manage your preferences and get a personalized Seva experience."
+  },
   "menu": {
     "editProfile": "Edit Profile",
     "birthDetails": "My Birth Details",

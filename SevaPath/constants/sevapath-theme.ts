@@ -79,6 +79,8 @@ export const gradients = {
   cta: [colors.saffron[600], colors.saffron[500]] as const,
   sevaCircle: [colors.emerald[800], colors.emerald[700], colors.emerald[500]] as const,
   planetDetail: [colors.indigo[900], colors.indigo[700], colors.purple[700]] as const,
+  // Saffron -> purple diagonal, used for the sign-in gate's badge and CTA button.
+  guestGate: [colors.saffron[600], colors.purple[600]] as const,
 };
 
 export const spacing = {

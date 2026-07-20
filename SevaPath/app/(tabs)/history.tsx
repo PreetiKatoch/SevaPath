@@ -14,10 +14,13 @@ import {
 } from "react-native";
 import { useTranslation } from "react-i18next";
 
-import SignInContent from "../SignInContent";
 import ApiService from "../../services/api.service";
 import { colors, radius, spacing } from "@/constants/sevapath-theme";
 import GradientButton from "@/components/ui/GradientButton";
+import GuestGate from "@/components/ui/GuestGate";
+
+const SPROUT_IMAGE = require("@/assets/images/illustrations/seva-circle-sprout.png");
+const SPROUT_ASPECT_RATIO = 1;
 
 type Donation = {
   id: string;
@@ -142,7 +145,17 @@ export default function HistoryScreen() {
         <ActivityIndicator color={colors.saffron[600]} size="large" />
       </View>
     );
-  if (!hasToken) return <SignInContent onSignedIn={checkAuthAndLoad} />;
+  if (!hasToken) {
+    return (
+      <GuestGate
+        image={SPROUT_IMAGE}
+        imageAspectRatio={SPROUT_ASPECT_RATIO}
+        icon="hand-coin"
+        title={t("guest.title")}
+        description={t("guest.description")}
+      />
+    );
+  }
 
   const filteredDonations = donations.filter((d) => {
     if (filter === "oneTime") return !d.isRecurring;

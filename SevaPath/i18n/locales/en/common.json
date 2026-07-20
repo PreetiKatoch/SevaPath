@@ -14,6 +14,11 @@
     "myDonations": "Donations",
     "profile": "Profile"
   },
+  "guestGate": {
+    "signInCta": "Sign In to Continue",
+    "newHere": "New here?",
+    "createAccount": "Create an Account"
+  },
   "languageName": {
     "en": "English",
     "hi": "हिंदी"

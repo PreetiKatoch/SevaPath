@@ -5,10 +5,13 @@ import React, { useCallback, useState } from "react";
 import { ActivityIndicator, Alert, ScrollView, StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import { useTranslation } from "react-i18next";
 
-import SignInContent from "../SignInContent";
 import ApiService from "../../services/api.service";
 import PremiumCard from "@/components/ui/PremiumCard";
+import GuestGate from "@/components/ui/GuestGate";
 import { colors, radius, spacing } from "@/constants/sevapath-theme";
+
+const SPROUT_IMAGE = require("@/assets/images/illustrations/seva-circle-sprout.png");
+const SPROUT_ASPECT_RATIO = 1;
 
 type MenuItem = {
   key: string;
@@ -74,7 +77,17 @@ export default function ProfileScreen() {
     );
   }
 
-  if (!hasToken) return <SignInContent onSignedIn={checkAuth} />;
+  if (!hasToken) {
+    return (
+      <GuestGate
+        image={SPROUT_IMAGE}
+        imageAspectRatio={SPROUT_ASPECT_RATIO}
+        icon="account-circle"
+        title={t("guest.title")}
+        description={t("guest.description")}
+      />
+    );
+  }
 
   const menuItems: MenuItem[] = [
     { key: "editProfile", icon: "account-edit-outline", onPress: () => router.push("/edit-profile") },

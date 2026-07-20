@@ -1,6 +1,5 @@
 import { Ionicons } from "@expo/vector-icons";
 import AsyncStorage from "@react-native-async-storage/async-storage";
-import { LinearGradient } from "expo-linear-gradient";
 import { useFocusEffect, useRouter } from "expo-router";
 import React, { useCallback, useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -18,7 +17,11 @@ import ApiService from "@/services/api.service";
 import BeneficiarySelector, { Beneficiary } from "@/components/BeneficiarySelector";
 import PremiumCard from "@/components/ui/PremiumCard";
 import GradientButton from "@/components/ui/GradientButton";
-import { colors, gradients, radius, spacing } from "@/constants/sevapath-theme";
+import GuestGate from "@/components/ui/GuestGate";
+import { colors, radius, spacing } from "@/constants/sevapath-theme";
+
+const HERO_GUEST_BG = require("@/assets/images/illustrations/hero-guest-bg.png");
+const HERO_ASPECT_RATIO = 1216 / 855;
 
 /**
  * "My Seva" tab — personalized dasha/remedy dashboard. This is the redesigned,
@@ -188,27 +191,13 @@ export default function MySevaScreen() {
 
   if (!isLoggedIn) {
     return (
-      <ScrollView style={styles.container} contentContainerStyle={styles.scroll}>
-        <LinearGradient colors={gradients.hero} style={styles.heroCard}>
-          <Text style={styles.heroTitle}>{t("guest.heroTitle")}</Text>
-          <Text style={styles.heroSubtitle}>{t("guest.heroSubtitle")}</Text>
-          <GradientButton
-            label={t("guest.signInCta")}
-            onPress={() => router.push("/SignInContent")}
-            style={{ marginTop: spacing.lg, alignSelf: "flex-start" }}
-          />
-        </LinearGradient>
-
-        <PremiumCard style={styles.card}>
-          <Text style={styles.cardHeader}>{t("guest.whyTitle")}</Text>
-          {[t("guest.bullet1"), t("guest.bullet2"), t("guest.bullet3")].map((line, i) => (
-            <View key={i} style={styles.bulletRow}>
-              <Ionicons name="checkmark-circle" size={16} color={colors.success} />
-              <Text style={styles.bulletText}>{line}</Text>
-            </View>
-          ))}
-        </PremiumCard>
-      </ScrollView>
+      <GuestGate
+        image={HERO_GUEST_BG}
+        imageAspectRatio={HERO_ASPECT_RATIO}
+        icon="star-four-points"
+        title={t("guest.title")}
+        description={t("guest.description")}
+      />
     );
   }
 
@@ -381,14 +370,6 @@ const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: colors.cream },
   center: { justifyContent: "center", alignItems: "center" },
   scroll: { padding: spacing.lg, paddingBottom: spacing.xxxl },
-
-  heroCard: {
-    borderRadius: radius.xl,
-    padding: spacing.xl,
-    marginBottom: spacing.lg,
-  },
-  heroTitle: { fontSize: 22, fontWeight: "800", color: colors.white, marginBottom: 4 },
-  heroSubtitle: { fontSize: 14, color: "rgba(255,255,255,0.8)" },
 
   card: { marginBottom: spacing.lg },
   cardHeader: { fontSize: 16, fontWeight: "700", marginBottom: spacing.md, color: colors.ink[900] },

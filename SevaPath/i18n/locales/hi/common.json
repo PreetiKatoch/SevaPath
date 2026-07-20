@@ -14,6 +14,11 @@
     "myDonations": "दान",
     "profile": "प्रोफ़ाइल"
   },
+  "guestGate": {
+    "signInCta": "जारी रखने के लिए साइन इन करें",
+    "newHere": "यहाँ नए हैं?",
+    "createAccount": "खाता बनाएं"
+  },
   "languageName": {
     "en": "English",
     "hi": "हिंदी"
