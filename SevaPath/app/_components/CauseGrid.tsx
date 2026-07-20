@@ -47,7 +47,7 @@ export default function CauseGrid({ title }: { title: string }) {
               activeOpacity={0.8}
               onPress={() => router.push(`/ngos?cause=${cause.cause_code}`)}
             >
-              <CauseIcon cause={cause.display_name} size={52} />
+              <CauseIcon cause={cause.display_name} size={40} />
               <Text style={styles.label} numberOfLines={2}>
                 {cause.display_name}
               </Text>
@@ -72,7 +72,7 @@ export default function CauseGrid({ title }: { title: string }) {
 
 const styles = StyleSheet.create({
   row: {
-    gap: spacing.lg,
+    gap: spacing.md,
     paddingRight: spacing.xxl,
   },
   edgeFade: {
@@ -86,11 +86,11 @@ const styles = StyleSheet.create({
   },
   item: {
     alignItems: "center",
-    width: 72,
+    width: 60,
   },
   label: {
-    marginTop: 6,
-    fontSize: type.caption.fontSize,
+    marginTop: 4,
+    fontSize: type.caption.fontSize - 1,
     fontWeight: "600",
     color: colors.ink[700],
     textAlign: "center",

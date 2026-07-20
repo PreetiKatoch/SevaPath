@@ -27,10 +27,10 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     justifyContent: "space-between",
     alignItems: "center",
-    marginBottom: 12,
+    marginBottom: 6,
   },
   title: {
-    fontSize: type.title.fontSize - 2,
+    fontSize: type.title.fontSize - 4,
     fontWeight: "700",
     color: colors.ink[900],
   },

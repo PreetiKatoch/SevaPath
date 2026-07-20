@@ -5,7 +5,6 @@
   "explorePlanet": "Explore Seva by Planet",
   "allPlanets": "All Planets",
   "browseCause": "Browse by Cause",
-  "featuredNGOs": "Featured NGOs",
   "impactSoFar": "Impact so far",
   "joinSevaCircle": "Join Seva Circle",
   "signIn": "Sign In",
@@ -19,8 +18,13 @@
   "sevaCircle": {
     "title": "Join Seva Circle",
     "subtitle": "Monthly giving for continuous impact aligned with your Graha.",
-    "subtitle2": "Start your journey of consistent Seva.",
     "priceFrom": "From ₹50/month",
     "cta": "Join Now"
+  },
+  "ngoPromo": {
+    "title": "Want to see featured NGOs?",
+    "subtitle": "Explore {{count}} verified NGOs making a difference.",
+    "subtitleFallback": "Explore verified NGOs making a difference.",
+    "cta": "View All NGOs"
   }
 }

@@ -6,6 +6,7 @@ import ApiService from "@/services/api.service";
 import PremiumCard from "@/components/ui/PremiumCard";
 import SectionHeader from "@/components/ui/SectionHeader";
 import StatPill from "@/components/ui/StatPill";
+import { spacing } from "@/constants/sevapath-theme";
 
 /**
  * Home's "Impact so far" row. Total Donated and NGOs Supported are computed live
@@ -40,7 +41,7 @@ export default function ImpactStats({ title }: { title: string }) {
   if (!loggedIn) return null;
 
   return (
-    <View>
+    <View style={styles.wrapper}>
       <SectionHeader title={title} />
       <PremiumCard>
         <View style={styles.row}>
@@ -54,6 +55,9 @@ export default function ImpactStats({ title }: { title: string }) {
 }
 
 const styles = StyleSheet.create({
+  wrapper: {
+    marginBottom: spacing.sm,
+  },
   row: {
     flexDirection: "row",
   },

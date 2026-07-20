@@ -9,7 +9,7 @@ import HeroDashaCard, { DashaSummary } from "../_components/HeroDashaCard";
 import PlanetRow from "../_components/PlanetRow";
 import CauseGrid from "../_components/CauseGrid";
 import SevaCircleCard from "../_components/SevaCircleCard";
-import FeaturedNGOs from "../_components/FeaturedNGOs";
+import NGOPromoBanner from "../_components/NGOPromoBanner";
 import ImpactStats from "../_components/ImpactStats";
 import ApiService from "@/services/api.service";
 import { colors, spacing } from "@/constants/sevapath-theme";
@@ -95,12 +95,10 @@ export default function HomeScreen() {
       </View>
 
       <View style={styles.section}>
-        <FeaturedNGOs title={t("featuredNGOs")} />
+        <NGOPromoBanner />
       </View>
 
-      <View style={styles.section}>
-        <ImpactStats title={t("impactSoFar")} />
-      </View>
+      <ImpactStats title={t("impactSoFar")} />
     </ScrollView>
   );
 }
@@ -112,21 +110,21 @@ const styles = StyleSheet.create({
   },
   content: {
     paddingHorizontal: spacing.lg,
-    paddingBottom: spacing.xxxl,
+    paddingBottom: spacing.sm,
   },
   greeting: {
-    fontSize: 22,
+    fontSize: 18,
     fontWeight: "800",
     color: colors.ink[900],
-    marginTop: spacing.xs,
+    marginTop: 0,
   },
   tagline: {
-    fontSize: 14,
+    fontSize: 12,
     color: colors.ink[500],
-    marginTop: 2,
-    marginBottom: spacing.lg,
+    marginTop: 1,
+    marginBottom: spacing.sm,
   },
   section: {
-    marginBottom: spacing.xxl,
+    marginBottom: spacing.sm,
   },
 });

@@ -7,7 +7,7 @@ import { useTranslation } from "react-i18next";
 import { colors, radius, spacing } from "@/constants/sevapath-theme";
 
 const SPROUT_IMAGE = require("@/assets/images/illustrations/seva-circle-sprout.png");
-const SPROUT_SIZE = 92;
+const SPROUT_SIZE = 68;
 
 export default function SevaCircleCard() {
   const router = useRouter();
@@ -30,8 +30,9 @@ export default function SevaCircleCard() {
     <View style={styles.card}>
       <View style={styles.textContainer}>
         <Text style={styles.title}>{t("sevaCircle.title")}</Text>
-        <Text style={styles.subtitle}>{t("sevaCircle.subtitle")}</Text>
-        <Text style={styles.subtitle}>{t("sevaCircle.subtitle2")}</Text>
+        <Text style={styles.subtitle} numberOfLines={2}>
+          {t("sevaCircle.subtitle")}
+        </Text>
         <Text style={styles.price}>{t("sevaCircle.priceFrom")}</Text>
 
         <TouchableOpacity activeOpacity={0.85} style={styles.ctaButton} onPress={handleJoinSevaCircle}>
@@ -50,43 +51,43 @@ const styles = StyleSheet.create({
   card: {
     flexDirection: "row",
     alignItems: "center",
-    gap: spacing.md,
+    gap: spacing.sm,
     backgroundColor: colors.saffron[200],
     borderRadius: radius.xl,
-    padding: spacing.lg,
+    padding: spacing.sm,
   },
   textContainer: {
     flex: 1,
   },
   title: {
     color: colors.ink[900],
-    fontSize: 20,
+    fontSize: 15,
     fontWeight: "800",
-    marginBottom: 6,
+    marginBottom: 2,
   },
   subtitle: {
     color: colors.ink[700],
-    fontSize: 13.5,
-    lineHeight: 19,
+    fontSize: 11.5,
+    lineHeight: 14,
   },
   price: {
     color: colors.purple[700],
-    fontSize: 13,
+    fontSize: 11,
     fontWeight: "700",
-    marginTop: spacing.sm,
-    marginBottom: spacing.md,
+    marginTop: 4,
+    marginBottom: spacing.xs,
   },
   ctaButton: {
     backgroundColor: colors.saffron[600],
     borderRadius: radius.pill,
-    paddingVertical: 10,
-    paddingHorizontal: spacing.xl,
+    paddingVertical: 6,
+    paddingHorizontal: spacing.md,
     alignSelf: "flex-start",
   },
   ctaText: {
     color: colors.white,
     fontWeight: "700",
-    fontSize: 14,
+    fontSize: 12,
   },
   sproutWrapper: {
     width: SPROUT_SIZE,

@@ -39,6 +39,7 @@ export default function PlanetRow({ activeGraha, title }: Props) {
               icon={g.icon}
               chipColor={g.chipColor}
               active={activeGraha === g.key}
+              size={44}
               onPress={() => router.push(`/planet/${g.key}`)}
             />
           ))}
@@ -70,7 +71,7 @@ export default function PlanetRow({ activeGraha, title }: Props) {
 
 const styles = StyleSheet.create({
   row: {
-    gap: spacing.md,
+    gap: spacing.sm,
     paddingRight: spacing.xxl,
   },
   edgeFade: {
@@ -84,19 +85,19 @@ const styles = StyleSheet.create({
   },
   allItem: {
     alignItems: "center",
-    width: 72,
+    width: 56,
   },
   allCircle: {
-    width: 60,
-    height: 60,
-    borderRadius: 30,
+    width: 44,
+    height: 44,
+    borderRadius: 22,
     backgroundColor: colors.purple[100],
     alignItems: "center",
     justifyContent: "center",
   },
   allLabel: {
-    marginTop: 6,
-    fontSize: type.caption.fontSize,
+    marginTop: 4,
+    fontSize: type.caption.fontSize - 1,
     fontWeight: "600",
     color: colors.ink[700],
   },
