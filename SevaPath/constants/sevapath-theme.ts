@@ -27,6 +27,7 @@ export const colors = {
     700: "#E0720A",
     600: "#FA820B", // existing brand orange, kept as the base
     500: "#FFA940",
+    200: "#FFE1BA", // Seva Circle card background, a shade darker than 100
     100: "#FFEFDD",
   },
 

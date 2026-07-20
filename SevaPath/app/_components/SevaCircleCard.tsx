@@ -51,7 +51,7 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     gap: spacing.md,
-    backgroundColor: colors.saffron[100],
+    backgroundColor: colors.saffron[200],
     borderRadius: radius.xl,
     padding: spacing.lg,
   },
@@ -93,7 +93,7 @@ const styles = StyleSheet.create({
     height: SPROUT_SIZE,
     borderRadius: SPROUT_SIZE / 2,
     overflow: "hidden",
-    backgroundColor: colors.saffron[100],
+    backgroundColor: colors.saffron[200],
   },
   sproutImage: {
     width: SPROUT_SIZE,

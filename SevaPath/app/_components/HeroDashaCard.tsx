@@ -61,7 +61,7 @@ export default function HeroDashaCard(props: Props) {
           <GradientButton
             label={t("guestHero.cta")}
             onPress={() => router.push("/SignInContent")}
-            style={{ marginTop: spacing.md, alignSelf: "flex-start" }}
+            style={{ marginTop: spacing.md, alignSelf: "flex-start", minWidth: "90%" }}
           />
           <View style={styles.guestTrustRow}>
             <Ionicons name="lock-closed" size={12} color="rgba(255,255,255,0.75)" />
