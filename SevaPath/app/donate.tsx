@@ -26,15 +26,16 @@ const { width: screenWidth } = Dimensions.get("window");
 export default function DonatePage() {
   const router = useRouter();
   const params = useLocalSearchParams();
-  const { ngoId, graha, amount } = params as {
+  const { ngoId, graha, amount, recurring } = params as {
     ngoId?: string;
     graha?: string;
     amount?: string;
+    recurring?: string;
   };
 
   const [selectedAmount, setSelectedAmount] = useState(amount || "101");
   const [customAmount, setCustomAmount] = useState("");
-  const [isRecurring, setIsRecurring] = useState(false);
+  const [isRecurring, setIsRecurring] = useState(!!recurring);
   const [is80GEnabled, setIs80GEnabled] = useState(false);
   const [ngoData, setNgoData] = useState<any>(null);
   const [loadingNGO, setLoadingNGO] = useState(true);

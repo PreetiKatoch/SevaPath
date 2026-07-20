@@ -1,29 +1,41 @@
 import { Ionicons } from "@expo/vector-icons";
-import { LinearGradient } from "expo-linear-gradient"; // Import this!
 import { useLocalSearchParams, useRouter } from "expo-router";
 import React, { useEffect, useMemo, useState } from "react";
-import { ActivityIndicator, Alert, RefreshControl, ScrollView, StyleSheet, TouchableOpacity, View } from "react-native";
-import { Button, Surface, Text } from "react-native-paper";
-import ApiService from "../services/api.service";
+import {
+  ActivityIndicator,
+  RefreshControl,
+  ScrollView,
+  StyleSheet,
+  Text,
+  TouchableOpacity,
+  View,
+} from "react-native";
 
-type CauseKey = "gau" | "education" | "all";
+import ApiService from "@/services/api.service";
+import NGOCardArt from "@/components/illustrations/NGOCardArt";
+import RatingStars from "@/components/ui/RatingStars";
+import VerifiedBadge from "@/components/ui/VerifiedBadge";
+import PremiumCard from "@/components/ui/PremiumCard";
+import GradientButton from "@/components/ui/GradientButton";
+import { colors, radius, spacing, type } from "@/constants/sevapath-theme";
 
 type NGO = {
   id: string;
   name: string;
-  cause: CauseKey;
+  cause: string;
   location: string;
   blurb: string;
+  rating: number;
 };
 
 export default function NGOsScreen() {
   const router = useRouter();
   const params = useLocalSearchParams<{ cause?: string | string[]; planet?: string | string[] }>();
 
-  const selectedCause: CauseKey =
+  const selectedCause: string | null =
     Array.isArray(params.cause) && params.cause.length > 0
-      ? (params.cause[0] as CauseKey)
-      : (params.cause as CauseKey) || "all";
+      ? params.cause[0]
+      : (params.cause as string) || null;
 
   const selectedPlanet: string | null =
     Array.isArray(params.planet) && params.planet.length > 0
@@ -33,64 +45,34 @@ export default function NGOsScreen() {
   const [ngos, setNgos] = useState<NGO[]>([]);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  // Local-only, non-persisted for now -- see the redesign plan's "favorites" decision.
+  const [favorites, setFavorites] = useState<Set<string>>(new Set());
 
   useEffect(() => {
     loadNGOs();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [selectedCause, selectedPlanet]);
 
   const loadNGOs = async () => {
     try {
       setLoading(true);
-      setError(null);
-      
-      // If planet filter is present, use planet-based search
-      if (selectedPlanet) {
-        console.log('Searching NGOs for planet:', selectedPlanet);
-        const response = await ApiService.searchNGOsByPlanet(selectedPlanet);
-        
-        // Handle search API response format (has results array)
-        const ngoList = response.results || response;
-        
-        // Map API response to display format
-        const mappedNGOs = ngoList.map((ngo: any) => ({
-          id: ngo.id,
-          name: ngo.name,
-          cause: (ngo.causes && ngo.causes[0]) || 'gau',
-          location: `${ngo.city}, ${ngo.state}`,
-          blurb: ngo.description ? ngo.description.substring(0, 100) + '...' : 'Supporting community welfare',
-        }));
-        
-        setNgos(mappedNGOs);
-      } else {
-        // Regular cause-based search
-        const searchParams: any = { limit: 50 };
-        
-        // Add cause filter if not "all"
-        if (selectedCause !== 'all') {
-          searchParams.cause = selectedCause;
-        }
-        
-        const response = await ApiService.getNGOs(searchParams);
-        
-        // Handle search API response format (has results array)
-        const ngoList = response.results || response;
-        
-        // Map API response to display format
-        const mappedNGOs = ngoList.map((ngo: any) => ({
-          id: ngo.id,
-          name: ngo.name,
-          cause: (ngo.causes && ngo.causes[0]) || 'gau',
-          location: `${ngo.city}, ${ngo.state}`,
-          blurb: ngo.description ? ngo.description.substring(0, 100) + '...' : 'Supporting community welfare',
-        }));
-        
-        setNgos(mappedNGOs);
-      }
+
+      const response: any = selectedPlanet
+        ? await ApiService.searchNGOsByPlanet(selectedPlanet)
+        : await ApiService.getNGOs({ limit: 50, cause: selectedCause || undefined });
+
+      const list = response.results || response || [];
+      const mapped: NGO[] = list.map((ngo: any) => ({
+        id: ngo.id,
+        name: ngo.name,
+        cause: (ngo.causes && ngo.causes[0]) || "General",
+        location: `${ngo.city}, ${ngo.state}`,
+        blurb: ngo.description ? ngo.description.substring(0, 100) + "..." : "Supporting community welfare",
+        rating: ngo.rating?.overall ?? 0,
+      }));
+      setNgos(mapped);
     } catch (error: any) {
-      console.error('Failed to load NGOs:', error);
-      setError(error.message || 'Failed to load NGOs');
-      Alert.alert('Error', 'Failed to load NGOs. Please try again.');
+      console.error("Failed to load NGOs:", error);
     } finally {
       setLoading(false);
     }
@@ -102,273 +84,128 @@ export default function NGOsScreen() {
     setRefreshing(false);
   };
 
-  const filteredNGOs = useMemo(() => {
-    return ngos;
-  }, [ngos]);
-
-  const setCause = (cause: CauseKey) => {
-    router.replace({
-      pathname: "../ngos",
-      params: cause === "all" ? {} : { cause },
+  const toggleFavorite = (id: string) => {
+    setFavorites((prev) => {
+      const next = new Set(prev);
+      next.has(id) ? next.delete(id) : next.add(id);
+      return next;
     });
   };
 
-  const handleDonate = (ngoId: string) => {
-    router.push({
-      pathname: "/donate",
-      params: {
-        ngoId,
-        cause: selectedCause === "all" ? "gau" : selectedCause,
-      },
-    });
-  };
+  const headerTitle = selectedPlanet ? `NGOs for ${selectedPlanet} Seva` : "NGOs for Your Seva";
 
   return (
     <View style={styles.container}>
-      {/* 1. Rich Gradient Header */}
-      <LinearGradient
-        colors={["#211b3b", "#4a3b7d"]}
-        start={{ x: 0, y: 0 }}
-        end={{ x: 1, y: 1 }}
-        style={styles.gradientHeader}
-      >
-        <Text variant="headlineSmall" style={styles.headerTitle}>
-          {selectedPlanet ? `NGOs for ${selectedPlanet} Remedy` : 'NGOs for Your Seva'}
-        </Text>
-        <Text style={styles.headerSubtitle}>
-          {selectedPlanet 
-            ? `Supporting ${selectedPlanet} dasha remedies through verified NGOs.`
-            : 'Verified partners for Gau Seva & Education.'}
-        </Text>
+      <View style={styles.header}>
+        <Text style={styles.headerTitle}>{headerTitle}</Text>
+      </View>
 
-        {/* Filter Chips inside Header - only show if not filtering by planet */}
-        {!selectedPlanet && (
-          <ScrollView
-            horizontal
-            showsHorizontalScrollIndicator={false}
-            style={styles.chipScroll}
-          >
-            {["all", "gau", "education"].map((c) => {
-              const isActive = selectedCause === c;
-              return (
-                <TouchableOpacity
-                  key={c}
-                  onPress={() => setCause(c as CauseKey)}
-                  style={[
-                    styles.customChip,
-                    isActive ? styles.activeChip : styles.inactiveChip,
-                  ]}
-                >
-                  <Text
-                    style={[
-                      styles.chipText,
-                      isActive ? styles.activeChipText : styles.inactiveChipText,
-                    ]}
-                  >
-                    {c === "all"
-                      ? "All Causes"
-                      : c === "gau"
-                      ? "🐄 Gau Seva"
-                      : "📚 Education"}
-                  </Text>
-                </TouchableOpacity>
-              );
-            })}
-          </ScrollView>
-        )}
-      </LinearGradient>
-
-      {/* Content List */}
-      <ScrollView 
+      <ScrollView
         contentContainerStyle={styles.listContent}
-        refreshControl={
-          <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />
-        }
+        refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} />}
       >
         {loading && ngos.length === 0 ? (
-          <View style={styles.loadingContainer}>
-            <ActivityIndicator size="large" color="#fa820b" />
-            <Text style={styles.loadingText}>Loading NGOs...</Text>
+          <View style={styles.centerState}>
+            <ActivityIndicator size="large" color={colors.saffron[600]} />
           </View>
-        ) : filteredNGOs.length === 0 ? (
-          <View style={styles.emptyContainer}>
-            <Ionicons name="search-outline" size={48} color="#ccc" />
+        ) : ngos.length === 0 ? (
+          <View style={styles.centerState}>
+            <Ionicons name="search-outline" size={40} color={colors.ink[300]} />
             <Text style={styles.emptyText}>No NGOs found</Text>
           </View>
         ) : (
-          filteredNGOs.map((ngo) => (
-          <Surface key={ngo.id} style={styles.richCard} elevation={2}>
-            <View style={styles.cardRow}>
-              {/* 2. Big Icon on Left */}
-              <View
-                style={[
-                  styles.iconBox,
-                  {
-                    backgroundColor:
-                      ngo.cause === "gau" ? "#FFF3E0" : "#E3F2FD",
-                  },
-                ]}
-              >
-                <Text style={{ fontSize: 28 }}>
-                  {ngo.cause === "gau" ? "🐄" : "🎓"}
-                </Text>
-              </View>
-
-              <View style={styles.cardText}>
-                <Text variant="titleMedium" style={styles.ngoName}>
-                  {ngo.name}
-                </Text>
-                <View
-                  style={{
-                    flexDirection: "row",
-                    alignItems: "center",
-                    marginTop: 2,
-                  }}
-                >
-                  <Ionicons name="location-sharp" size={12} color="#666" />
-                  <Text style={styles.ngoLocation}> {ngo.location}</Text>
+          ngos.map((ngo) => (
+            <PremiumCard key={ngo.id} style={styles.card}>
+              <View style={styles.cardRow}>
+                <NGOCardArt cause={ngo.cause} variant="thumbnail" />
+                <View style={styles.cardText}>
+                  <View style={styles.nameRow}>
+                    <Text style={styles.ngoName} numberOfLines={1}>
+                      {ngo.name}
+                    </Text>
+                    <TouchableOpacity onPress={() => toggleFavorite(ngo.id)} hitSlop={8}>
+                      <Ionicons
+                        name={favorites.has(ngo.id) ? "heart" : "heart-outline"}
+                        size={18}
+                        color={favorites.has(ngo.id) ? colors.danger : colors.ink[300]}
+                      />
+                    </TouchableOpacity>
+                  </View>
+                  <Text style={styles.ngoBlurb} numberOfLines={2}>
+                    {ngo.blurb}
+                  </Text>
+                  <View style={styles.metaRow}>
+                    <View style={styles.causePill}>
+                      <Text style={styles.causePillText}>{ngo.cause}</Text>
+                    </View>
+                    <VerifiedBadge />
+                    {ngo.rating > 0 && <RatingStars value={ngo.rating} size={12} />}
+                  </View>
                 </View>
-                <Text style={styles.ngoBlurb} numberOfLines={2}>
-                  {ngo.blurb}
-                </Text>
               </View>
-            </View>
 
-            {/* 3. Actions Row */}
-            <View style={styles.actionRow}>
-              <TouchableOpacity
-                onPress={() => router.push(`../ngos/${ngo.id}`)}
-              >
-                <Text style={styles.textLink}>Read More</Text>
-              </TouchableOpacity>
-
-              <Button
-                mode="contained"
-                onPress={() => handleDonate(ngo.id)}
-                contentStyle={{ height: 40 }}
-                labelStyle={{ fontSize: 13, fontWeight: "700" }}
-                style={styles.donateBtn}
-              >
-                Donate
-              </Button>
-            </View>
-          </Surface>
+              <View style={styles.actionRow}>
+                <TouchableOpacity onPress={() => router.push(`/ngos/${ngo.id}`)}>
+                  <Text style={styles.textLink}>Read More</Text>
+                </TouchableOpacity>
+                <GradientButton
+                  label="Donate"
+                  onPress={() => router.push({ pathname: "/donate", params: { ngoId: ngo.id, cause: ngo.cause } })}
+                  style={{ paddingHorizontal: spacing.lg }}
+                />
+              </View>
+            </PremiumCard>
           ))
         )}
-        <View style={{ height: 40 }} />
+
+        <PremiumCard style={styles.suggestCard}>
+          <View style={{ flex: 1 }}>
+            <Text style={styles.suggestTitle}>Can't find the right NGO?</Text>
+            <Text style={styles.suggestBody}>Browse every verified NGO on SevaPath.</Text>
+            <TouchableOpacity onPress={() => router.push("/ngos")}>
+              <Text style={styles.textLink}>Browse all NGOs ›</Text>
+            </TouchableOpacity>
+          </View>
+          <Ionicons name="heart-circle-outline" size={40} color={colors.saffron[600]} />
+        </PremiumCard>
       </ScrollView>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: "#f5f7fa" },
+  container: { flex: 1, backgroundColor: colors.cream },
 
-  // Header Styles
-  gradientHeader: {
-    paddingTop: 20, // adjust for status bar
-    paddingBottom: 20,
-    paddingHorizontal: 20,
-    borderBottomLeftRadius: 24,
-    borderBottomRightRadius: 24,
-  },
-  headerTitle: {
-    color: "#fff",
-    fontWeight: "800",
-    fontSize: 22,
-  },
-  headerSubtitle: {
-    color: "#e0e0e0",
-    fontSize: 14,
-    marginTop: 4,
-    marginBottom: 16,
-  },
-  chipScroll: { flexDirection: "row" },
-  customChip: {
-    paddingHorizontal: 16,
-    paddingVertical: 8,
-    borderRadius: 20,
-    marginRight: 10,
-    borderWidth: 1,
-  },
-  activeChip: {
-    backgroundColor: "#fa820b",
-    borderColor: "#fa820b",
-  },
-  inactiveChip: {
-    backgroundColor: "rgba(255,255,255,0.1)",
-    borderColor: "rgba(255,255,255,0.3)",
-  },
-  chipText: { fontSize: 13, fontWeight: "600" },
-  activeChipText: { color: "#fff" },
-  inactiveChipText: { color: "#e0e0e0" },
+  header: { paddingTop: 20, paddingHorizontal: spacing.lg, paddingBottom: spacing.md },
+  headerTitle: { fontSize: 20, fontWeight: "800", color: colors.ink[900] },
 
-  // List Styles
-  listContent: { padding: 16 },
+  listContent: { padding: spacing.lg },
 
-  // Rich Card Styles
-  richCard: {
-    backgroundColor: "#fff",
-    borderRadius: 16,
-    padding: 16,
-    marginBottom: 16,
-    borderWidth: 1,
-    borderColor: "#f0f0f0",
-  },
-  cardRow: {
-    flexDirection: "row",
-    alignItems: "flex-start",
-  },
-  iconBox: {
-    width: 56,
-    height: 56,
-    borderRadius: 12,
-    justifyContent: "center",
-    alignItems: "center",
-    marginRight: 14,
-  },
-  cardText: { flex: 1 },
-  ngoName: { fontWeight: "700", color: "#333", fontSize: 17 },
-  ngoLocation: { fontSize: 12, color: "#666", fontWeight: "500" },
-  ngoBlurb: { fontSize: 13, color: "#555", marginTop: 6, lineHeight: 18 },
+  card: { marginBottom: spacing.lg },
+  cardRow: { flexDirection: "row", alignItems: "flex-start" },
+  cardText: { flex: 1, marginLeft: spacing.md },
+  nameRow: { flexDirection: "row", justifyContent: "space-between", alignItems: "center" },
+  ngoName: { fontWeight: "700", color: colors.ink[900], fontSize: 16, flex: 1, marginRight: spacing.sm },
+  ngoBlurb: { fontSize: 13, color: colors.ink[500], marginTop: 4, lineHeight: 18 },
+  metaRow: { flexDirection: "row", alignItems: "center", gap: spacing.sm, marginTop: spacing.sm, flexWrap: "wrap" },
+  causePill: { backgroundColor: colors.purple[100], borderRadius: radius.sm, paddingHorizontal: spacing.sm, paddingVertical: 3 },
+  causePillText: { fontSize: 11, fontWeight: "700", color: colors.purple[700] },
 
   actionRow: {
     flexDirection: "row",
     justifyContent: "space-between",
     alignItems: "center",
-    marginTop: 16,
-    paddingTop: 12,
+    marginTop: spacing.md,
+    paddingTop: spacing.md,
     borderTopWidth: 1,
-    borderTopColor: "#f0f0f0",
+    borderTopColor: colors.border,
   },
-  textLink: { color: "#211b3b", fontWeight: "600", fontSize: 14 },
-  donateBtn: {
-    backgroundColor: "#fa820b",
-    borderRadius: 20,
-    paddingHorizontal: 12,
-  },
+  textLink: { color: colors.purple[600], fontWeight: "700", fontSize: 13 },
 
-  loadingContainer: {
-    flex: 1,
-    justifyContent: 'center',
-    alignItems: 'center',
-    paddingVertical: 60,
-  },
-  loadingText: {
-    marginTop: 12,
-    fontSize: 14,
-    color: '#666',
-  },
-  emptyContainer: {
-    flex: 1,
-    justifyContent: 'center',
-    alignItems: 'center',
-    paddingVertical: 60,
-  },
-  emptyText: {
-    marginTop: 12,
-    fontSize: 16,
-    color: '#666',
-    fontWeight: '600',
-  },
+  centerState: { alignItems: "center", justifyContent: "center", paddingVertical: 60 },
+  emptyText: { marginTop: spacing.sm, fontSize: 14, color: colors.ink[500], fontWeight: "600" },
+
+  suggestCard: { flexDirection: "row", alignItems: "center", gap: spacing.md },
+  suggestTitle: { fontSize: 14, fontWeight: "700", color: colors.ink[900] },
+  suggestBody: { fontSize: type.caption.fontSize, color: colors.ink[500], marginTop: 2, marginBottom: spacing.xs },
 });
