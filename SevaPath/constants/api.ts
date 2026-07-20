@@ -1,12 +1,30 @@
 // API Configuration for SevaPath Mobile App
 // This file contains all API endpoint configurations
 
-// Determine API base URL based on environment
-// For web: use localhost
-// For mobile: use computer's IP address (192.168.1.107)
-const API_BASE_URL = __DEV__ 
-  ? 'http://localhost:8000'  // Development - localhost for web testing
-  : 'https://your-production-api.com';  // Production - update with actual URL
+import { Platform } from 'react-native';
+import Constants from 'expo-constants';
+
+// On a physical phone (Expo Go or a dev build), "localhost" means the phone
+// itself, not your computer -- so dev builds on native platforms need your
+// computer's LAN IP instead. That IP changes every time DHCP reassigns it
+// (different WiFi, router reboot, etc.), so instead of hardcoding it, derive
+// it from Constants.expoConfig.hostUri -- the same host:port Expo Go is
+// already using to talk to Metro, which is guaranteed reachable since the
+// app just loaded through it. Falls back to FALLBACK_LAN_IP only if that's
+// ever unavailable (e.g. a non-Expo-CLI dev flow).
+const FALLBACK_LAN_IP = '192.168.0.100';
+
+function getDevServerHost(): string {
+  const hostUri = Constants.expoConfig?.hostUri;
+  const host = hostUri?.split(':')[0];
+  return host || FALLBACK_LAN_IP;
+}
+
+const API_BASE_URL = __DEV__
+  ? Platform.OS === 'web'
+    ? 'http://localhost:8000' // Web dev server runs on the same machine as the backend
+    : `http://${getDevServerHost()}:8000` // Physical device / native build
+  : 'https://your-production-api.com'; // Production - update with actual URL
 
 // Export API endpoints
 export const API_ENDPOINTS = {
@@ -67,18 +85,3 @@ export const API_ENDPOINTS = {
 
 // Export base URL for custom requests
 export default API_BASE_URL;
-
-// Platform-specific configuration
-export const getPlatformSpecificURL = () => {
-  if (!__DEV__) {
-    return API_BASE_URL;
-  }
-  
-  // For Android emulator, use 10.0.2.2 instead of localhost
-  // For iOS simulator, localhost works fine
-  // For physical device, use your computer's IP address
-  
-  // You can detect platform and return appropriate URL
-  // For now, return default localhost
-  return API_BASE_URL;
-};
