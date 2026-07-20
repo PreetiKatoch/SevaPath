@@ -1,7 +1,9 @@
 import React, { useEffect, useState } from "react";
-import { StyleSheet, Text, TouchableOpacity, View } from "react-native";
+import { ScrollView, StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import { useRouter } from "expo-router";
 import { useTranslation } from "react-i18next";
+import { LinearGradient } from "expo-linear-gradient";
+import { MaterialCommunityIcons } from "@expo/vector-icons";
 
 import ApiService from "@/services/api.service";
 import CauseIcon from "@/components/illustrations/CauseIcon";
@@ -36,30 +38,51 @@ export default function CauseGrid({ title }: { title: string }) {
   return (
     <View>
       <SectionHeader title={title} actionLabel={t("viewAll")} onPressAction={() => router.push("/ngos")} />
-      <View style={styles.grid}>
-        {causes.map((cause) => (
-          <TouchableOpacity
-            key={cause.id}
-            style={styles.item}
-            activeOpacity={0.8}
-            onPress={() => router.push(`/ngos?cause=${cause.cause_code}`)}
-          >
-            <CauseIcon cause={cause.display_name} size={52} />
-            <Text style={styles.label} numberOfLines={2}>
-              {cause.display_name}
-            </Text>
-          </TouchableOpacity>
-        ))}
+      <View>
+        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.row}>
+          {causes.map((cause) => (
+            <TouchableOpacity
+              key={cause.id}
+              style={styles.item}
+              activeOpacity={0.8}
+              onPress={() => router.push(`/ngos?cause=${cause.cause_code}`)}
+            >
+              <CauseIcon cause={cause.display_name} size={52} />
+              <Text style={styles.label} numberOfLines={2}>
+                {cause.display_name}
+              </Text>
+            </TouchableOpacity>
+          ))}
+        </ScrollView>
+
+        {/* Fade + chevron hint that this row scrolls -- matches PlanetRow's affordance. */}
+        <LinearGradient
+          colors={["transparent", colors.cream]}
+          start={{ x: 0, y: 0 }}
+          end={{ x: 1, y: 0 }}
+          style={styles.edgeFade}
+          pointerEvents="none"
+        >
+          <MaterialCommunityIcons name="chevron-right" size={18} color={colors.ink[500]} />
+        </LinearGradient>
       </View>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  grid: {
-    flexDirection: "row",
-    flexWrap: "wrap",
+  row: {
     gap: spacing.lg,
+    paddingRight: spacing.xxl,
+  },
+  edgeFade: {
+    position: "absolute",
+    right: 0,
+    top: 0,
+    bottom: 0,
+    width: 36,
+    alignItems: "flex-end",
+    justifyContent: "center",
   },
   item: {
     alignItems: "center",
