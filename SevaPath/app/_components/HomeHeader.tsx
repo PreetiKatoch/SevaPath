@@ -64,15 +64,12 @@ export default function HomeHeader() {
   return (
     <View style={styles.header}>
       <View style={styles.titleBlock}>
-        <TouchableOpacity onPress={() => router.push("/about-sevapath")}>
+        <TouchableOpacity onPress={() => router.push("/about-sevapath")} style={styles.brandRow}>
+          <Text style={styles.logo}>🪷</Text>
           <Text variant="titleLarge" style={styles.appName}>
             SevaPath
           </Text>
         </TouchableOpacity>
-
-        <Text variant="bodySmall" style={styles.tagline}>
-          {t("headerTagline")}
-        </Text>
       </View>
 
       {isLoggedIn ? (
@@ -114,13 +111,17 @@ const styles = StyleSheet.create({
   titleBlock: {
     flexDirection: "column",
   },
+  brandRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 6,
+  },
+  logo: {
+    fontSize: 20,
+  },
   appName: {
     color: COLORS.primary,
     fontWeight: "700",
-  },
-  tagline: {
-    color: "#3d3b3bff",
-    marginTop: 2,
   },
   signInButton: {
     borderColor: COLORS.primary,

@@ -4,9 +4,10 @@ import { useRouter } from "expo-router";
 import { useTranslation } from "react-i18next";
 
 import ApiService from "@/services/api.service";
-import NGOCardArt from "@/components/illustrations/NGOCardArt";
+import CauseIcon from "@/components/illustrations/CauseIcon";
 import RatingStars from "@/components/ui/RatingStars";
 import SectionHeader from "@/components/ui/SectionHeader";
+import VerifiedBadge from "@/components/ui/VerifiedBadge";
 import { colors, radius, spacing, type } from "@/constants/sevapath-theme";
 
 type FeaturedNGO = {
@@ -51,14 +52,23 @@ export default function FeaturedNGOs({ title }: { title: string }) {
             activeOpacity={0.85}
             onPress={() => router.push(`/ngos/${ngo.id}`)}
           >
-            <NGOCardArt cause={ngo.cause} variant="thumbnail" />
-            <Text style={styles.name} numberOfLines={1}>
-              {ngo.name}
-            </Text>
-            <Text style={styles.cause} numberOfLines={1}>
-              {ngo.cause}
-            </Text>
-            {ngo.rating > 0 && <RatingStars value={ngo.rating} size={12} />}
+            <View style={styles.artWrapper}>
+              <View style={styles.art}>
+                <CauseIcon cause={ngo.cause} size={64} iconScale={0.42} />
+              </View>
+              <View style={styles.badgeOverlay}>
+                <VerifiedBadge />
+              </View>
+            </View>
+            <View style={styles.textWrapper}>
+              <Text style={styles.name} numberOfLines={1}>
+                {ngo.name}
+              </Text>
+              <Text style={styles.cause} numberOfLines={1}>
+                {ngo.cause}
+              </Text>
+              {ngo.rating > 0 && <RatingStars value={ngo.rating} size={12} />}
+            </View>
           </TouchableOpacity>
         ))}
       </ScrollView>
@@ -72,11 +82,28 @@ const styles = StyleSheet.create({
     paddingRight: spacing.lg,
   },
   card: {
-    width: 132,
+    width: 156,
     backgroundColor: colors.surface,
     borderRadius: radius.lg,
     borderWidth: 1,
     borderColor: colors.border,
+    overflow: "hidden",
+  },
+  artWrapper: {
+    position: "relative",
+  },
+  art: {
+    height: 96,
+    alignItems: "center",
+    justifyContent: "center",
+    backgroundColor: colors.surfaceMuted,
+  },
+  badgeOverlay: {
+    position: "absolute",
+    bottom: spacing.xs,
+    left: spacing.xs,
+  },
+  textWrapper: {
     padding: spacing.sm + 2,
     gap: 4,
   },
@@ -84,7 +111,6 @@ const styles = StyleSheet.create({
     fontSize: type.caption.fontSize + 1,
     fontWeight: "700",
     color: colors.ink[900],
-    marginTop: spacing.xs,
   },
   cause: {
     fontSize: type.caption.fontSize - 1,

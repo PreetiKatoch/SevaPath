@@ -2,8 +2,11 @@ import React from "react";
 import { StyleSheet, Text, View } from "react-native";
 import { LinearGradient } from "expo-linear-gradient";
 import { useRouter } from "expo-router";
+import { useTranslation } from "react-i18next";
+import { Ionicons } from "@expo/vector-icons";
 
 import GradientButton from "@/components/ui/GradientButton";
+import MeditationMotif from "@/components/illustrations/MeditationMotif";
 import { colors, gradients, radius, spacing } from "@/constants/sevapath-theme";
 
 export type DashaSummary = {
@@ -25,6 +28,7 @@ type Props =
  */
 export default function HeroDashaCard(props: Props) {
   const router = useRouter();
+  const { t } = useTranslation("home");
 
   if (props.status === "loading") {
     return <LinearGradient colors={gradients.hero} style={[styles.card, styles.loadingCard]} />;
@@ -33,17 +37,22 @@ export default function HeroDashaCard(props: Props) {
   if (props.status === "guest") {
     return (
       <LinearGradient colors={gradients.hero} style={styles.card}>
-        <Text style={styles.eyebrow}>Planet → Cause → NGO → Donation</Text>
-        <Text style={styles.title}>Charity guided by your horoscope</Text>
-        <Text style={styles.subtitle}>
-          Sign in and add your birth details to see your current Mahadasha and a Seva
-          recommendation made for you.
-        </Text>
-        <GradientButton
-          label="Sign In to Start"
-          onPress={() => router.push("/SignInContent")}
-          style={{ marginTop: spacing.lg, alignSelf: "flex-start" }}
-        />
+        <View style={styles.guestRow}>
+          <View style={styles.guestTextCol}>
+            <Text style={styles.title}>{t("guestHero.title")}</Text>
+            <Text style={styles.subtitle}>{t("guestHero.body")}</Text>
+            <GradientButton
+              label={t("guestHero.cta")}
+              onPress={() => router.push("/SignInContent")}
+              style={{ marginTop: spacing.lg, alignSelf: "flex-start" }}
+            />
+            <View style={styles.trustRow}>
+              <Ionicons name="lock-closed" size={12} color="rgba(255,255,255,0.7)" />
+              <Text style={styles.trustText}>{t("guestHero.trust")}</Text>
+            </View>
+          </View>
+          <MeditationMotif size={110} color={colors.white} />
+        </View>
       </LinearGradient>
     );
   }
@@ -102,6 +111,25 @@ const styles = StyleSheet.create({
   },
   loadingCard: {
     minHeight: 160,
+  },
+  guestRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: spacing.md,
+  },
+  guestTextCol: {
+    flex: 1,
+  },
+  trustRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 6,
+    marginTop: spacing.md,
+  },
+  trustText: {
+    fontSize: 11,
+    color: "rgba(255,255,255,0.7)",
+    fontWeight: "600",
   },
   eyebrow: {
     fontSize: 12,

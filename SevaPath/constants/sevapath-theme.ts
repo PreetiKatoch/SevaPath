@@ -38,6 +38,18 @@ export const colors = {
     100: "#E3F5E5",
   },
 
+  // Blue and rose — additional cause-tile tones (Education, Health/Women Care)
+  blue: {
+    700: "#2563A8",
+    600: "#3B82C6",
+    100: "#E3EFFB",
+  },
+  rose: {
+    700: "#B8256F",
+    600: "#DB4C8F",
+    100: "#FBE4EF",
+  },
+
   // Warm neutrals — page backgrounds and surfaces
   cream: "#FBF8F3",
   surface: "#FFFFFF",

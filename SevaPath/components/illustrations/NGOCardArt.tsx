@@ -1,7 +1,5 @@
 import React from "react";
 import { StyleSheet, View } from "react-native";
-import { LinearGradient } from "expo-linear-gradient";
-import { MaterialCommunityIcons } from "@expo/vector-icons";
 import CauseIcon from "./CauseIcon";
 import { colors, radius } from "@/constants/sevapath-theme";
 

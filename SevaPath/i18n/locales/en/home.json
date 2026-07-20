@@ -1,18 +1,26 @@
 {
   "greeting": "Namaste, {{name}}",
-  "guestGreeting": "Namaste 🙏",
+  "guestGreeting": "Namaste! 🙏",
   "tagline": "Your karmic journey, your Seva",
   "explorePlanet": "Explore Seva by Planet",
+  "allPlanets": "All Planets",
   "browseCause": "Browse by Cause",
   "featuredNGOs": "Featured NGOs",
   "impactSoFar": "Impact so far",
   "joinSevaCircle": "Join Seva Circle",
-  "headerTagline": "Namaste! Start your journey 🙏",
   "signIn": "Sign In",
   "logout": "Logout",
+  "guestHero": {
+    "title": "Discover personalized Seva guided by your horoscope",
+    "body": "Sign in and add your birth details to see your current Mahadasha and a Seva recommendation made for you.",
+    "cta": "Sign In to Start",
+    "trust": "100% Secure • Private • Trusted"
+  },
   "sevaCircle": {
-    "title": "Seva Circle",
-    "subtitle": "Join a monthly giving circle and create steady impact.",
-    "cta": "Start monthly Seva from ₹50"
+    "title": "Join Seva Circle",
+    "subtitle": "Monthly giving for continuous impact aligned with your Graha.",
+    "subtitle2": "Start your journey of consistent Seva.",
+    "priceFrom": "From ₹50/month",
+    "cta": "Join Now"
   }
 }
