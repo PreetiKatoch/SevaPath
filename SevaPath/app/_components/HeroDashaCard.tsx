@@ -8,8 +8,8 @@ import { Ionicons } from "@expo/vector-icons";
 import GradientButton from "@/components/ui/GradientButton";
 import { colors, gradients, radius, spacing } from "@/constants/sevapath-theme";
 
-const HERO_GUEST_IMAGE = require("@/assets/images/illustrations/hero-guest.png");
-const HERO_GUEST_ASPECT_RATIO = 1536 / 1024;
+const HERO_GUEST_BG = require("@/assets/images/illustrations/hero-guest-bg.png");
+const GUEST_CARD_HEIGHT = 440;
 
 export type DashaSummary = {
   mahadashaPlanet: string;
@@ -38,19 +38,24 @@ export default function HeroDashaCard(props: Props) {
   }
 
   if (props.status === "guest") {
-    // Explicit pixel dimensions (rather than aspectRatio) avoid a react-native-web
-    // quirk where a locally-required image's intrinsic height overrides aspectRatio.
+    // Explicit pixel dimensions (rather than percentage/aspectRatio) avoid a
+    // react-native-web quirk where a locally-required image's intrinsic size
+    // overrides layout-based sizing (position:absolute + inset:0).
     const cardWidth = windowWidth - spacing.lg * 2;
-    const imageHeight = cardWidth / HERO_GUEST_ASPECT_RATIO;
 
     return (
-      <View style={styles.guestCard}>
+      <View style={[styles.guestCard, { width: cardWidth, height: GUEST_CARD_HEIGHT }]}>
         <Image
-          source={HERO_GUEST_IMAGE}
-          style={{ width: cardWidth, height: imageHeight }}
+          source={HERO_GUEST_BG}
+          style={[styles.guestCardImage, { width: cardWidth, height: GUEST_CARD_HEIGHT }]}
           resizeMode="cover"
         />
-        <View style={styles.guestBody}>
+        <LinearGradient
+          colors={["rgba(21,17,42,0.82)", "rgba(21,17,42,0.5)", "rgba(21,17,42,0.05)"]}
+          start={{ x: 0, y: 0 }}
+          end={{ x: 1, y: 0 }}
+          style={styles.guestOverlay}
+        >
           <Text style={styles.guestTitle}>{t("guestHero.title")}</Text>
           <Text style={styles.guestSubtitle}>{t("guestHero.body")}</Text>
           <GradientButton
@@ -59,10 +64,10 @@ export default function HeroDashaCard(props: Props) {
             style={{ marginTop: spacing.lg, alignSelf: "flex-start" }}
           />
           <View style={styles.guestTrustRow}>
-            <Ionicons name="lock-closed" size={12} color={colors.ink[500]} />
+            <Ionicons name="lock-closed" size={12} color="rgba(255,255,255,0.75)" />
             <Text style={styles.guestTrustText}>{t("guestHero.trust")}</Text>
           </View>
-        </View>
+        </LinearGradient>
       </View>
     );
   }
@@ -125,23 +130,31 @@ const styles = StyleSheet.create({
   guestCard: {
     borderRadius: radius.xl,
     overflow: "hidden",
-    backgroundColor: colors.surface,
-    borderWidth: 1,
-    borderColor: colors.border,
+    backgroundColor: colors.indigo[900],
+    position: "relative",
   },
-  guestBody: {
+  guestCardImage: {
+    position: "absolute",
+    top: 0,
+    left: 0,
+  },
+  guestOverlay: {
+    flex: 1,
     padding: spacing.xl,
+    justifyContent: "center",
   },
   guestTitle: {
-    fontSize: 19,
+    fontSize: 20,
     fontWeight: "800",
-    color: colors.ink[900],
+    color: colors.white,
     marginBottom: spacing.sm,
+    maxWidth: "80%",
   },
   guestSubtitle: {
     fontSize: 14,
-    color: colors.ink[700],
+    color: "rgba(255,255,255,0.85)",
     lineHeight: 20,
+    maxWidth: "80%",
   },
   guestTrustRow: {
     flexDirection: "row",
@@ -151,7 +164,7 @@ const styles = StyleSheet.create({
   },
   guestTrustText: {
     fontSize: 11,
-    color: colors.ink[500],
+    color: "rgba(255,255,255,0.75)",
     fontWeight: "600",
   },
   eyebrow: {
