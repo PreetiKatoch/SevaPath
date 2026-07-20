@@ -8,6 +8,8 @@ import {
   Alert,
   Animated,
   Dimensions,
+  Modal,
+  Platform,
   SafeAreaView,
   ScrollView,
   Share,
@@ -20,6 +22,9 @@ import {
 } from "react-native";
 import { Surface } from "react-native-paper";
 import { useTranslation } from "react-i18next";
+// react-native-webview is only imported/used on native platforms -- on web the
+// existing DOM-script checkout path is used instead. See openRazorpayCheckout.
+import { WebView, WebViewMessageEvent } from "react-native-webview";
 import ApiService from "../services/api.service";
 import BeneficiarySelector, { Beneficiary } from "../components/BeneficiarySelector";
 
@@ -47,6 +52,11 @@ export default function DonatePage() {
   const [countdown, setCountdown] = useState(3);
   const [donationAmount, setDonationAmount] = useState("");
   const [completedDonationId, setCompletedDonationId] = useState<string | null>(null);
+  // Native (iOS/Android) checkout: react-native-razorpay's native SDK doesn't
+  // support New Architecture (which this app has enabled), so native payment
+  // uses a WebView loading the same Razorpay Standard Checkout JS the web
+  // build already uses, communicating results back via postMessage.
+  const [nativeCheckoutHtml, setNativeCheckoutHtml] = useState<string | null>(null);
   const [selectedBeneficiary, setSelectedBeneficiary] = useState<Beneficiary>({
     name: 'Self',
     type: 'self',
@@ -55,6 +65,7 @@ export default function DonatePage() {
   const fadeAnim = useRef(new Animated.Value(0)).current;
   const scaleAnim = useRef(new Animated.Value(0.8)).current;
   const redirectTimerRef = useRef<NodeJS.Timeout | null>(null);
+  const pendingCheckoutRef = useRef<{ sessionData: any; finalAmount: string } | null>(null);
 
   const suggestedAmounts = ["51", "101", "251", "501", "1001"];
 
@@ -112,107 +123,142 @@ export default function DonatePage() {
     }
   };
 
+  // Shared across the web (DOM script) and native (WebView) checkout paths so
+  // the confirm/cancel/fail handling logic exists in exactly one place.
+  const handleRazorpaySuccess = async (sessionData: any, razorpayResponse: any, finalAmount: string) => {
+    try {
+      console.log('✓ Payment successful, confirming...');
+
+      const confirmResult = await ApiService.confirmPayment({
+        session_id: sessionData.session_id,
+        payment_gateway_response: {
+          razorpay_order_id: razorpayResponse.razorpay_order_id,
+          razorpay_payment_id: razorpayResponse.razorpay_payment_id,
+          razorpay_signature: razorpayResponse.razorpay_signature,
+        },
+      });
+
+      console.log('✓ Payment confirmed:', confirmResult);
+
+      setDonationAmount(finalAmount);
+      setCompletedDonationId(sessionData.donation_id);
+      setShowSuccess(true);
+      setCountdown(3);
+
+      Animated.parallel([
+        Animated.timing(fadeAnim, { toValue: 1, duration: 300, useNativeDriver: true }),
+        Animated.spring(scaleAnim, { toValue: 1, friction: 8, tension: 40, useNativeDriver: true }),
+      ]).start();
+    } catch (error: any) {
+      console.error('Payment confirmation failed:', error);
+      Alert.alert(
+        t('verificationFailedTitle'),
+        t('verificationFailedBody', { id: sessionData.donation_id })
+      );
+    } finally {
+      setDonating(false);
+      setNativeCheckoutHtml(null);
+    }
+  };
+
+  const handleRazorpayDismiss = () => {
+    console.log('Payment cancelled by user');
+    Alert.alert(t('cancelledTitle'), t('cancelledBody'));
+    setDonating(false);
+    setNativeCheckoutHtml(null);
+  };
+
+  const handleRazorpayFailed = (description?: string) => {
+    console.error('Payment failed:', description);
+    Alert.alert(t('paymentFailedTitle'), description || t('paymentFailedBody'));
+    setDonating(false);
+    setNativeCheckoutHtml(null);
+  };
+
+  const buildRazorpayOptions = (sessionData: any) => ({
+    key: sessionData.gateway_key,
+    amount: sessionData.amount * 100, // Amount in paise
+    currency: sessionData.currency,
+    name: 'SevaPath',
+    description: `Donation to ${ngoName}`,
+    order_id: sessionData.gateway_order_id,
+    prefill: { name: ngoData?.name || '' },
+    theme: { color: '#fa820b' },
+  });
+
   const openRazorpayCheckout = (sessionData: any, finalAmount: string, donorId: string) => {
-    // Load Razorpay script dynamically
+    if (Platform.OS !== 'web') {
+      // Native: render Razorpay's Standard Checkout JS inside a WebView, since
+      // the native react-native-razorpay SDK doesn't support this app's New
+      // Architecture setting. Results come back via window.ReactNativeWebView.postMessage.
+      const options = buildRazorpayOptions(sessionData);
+      const html = `<!DOCTYPE html>
+<html><head><meta name="viewport" content="width=device-width, initial-scale=1.0"></head>
+<body style="margin:0;background:#1a162e;">
+<script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+<script>
+  var options = ${JSON.stringify(options)};
+  options.handler = function (response) {
+    window.ReactNativeWebView.postMessage(JSON.stringify({ type: 'success', response: response }));
+  };
+  options.modal = { ondismiss: function () {
+    window.ReactNativeWebView.postMessage(JSON.stringify({ type: 'dismiss' }));
+  }};
+  var rzp = new Razorpay(options);
+  rzp.on('payment.failed', function (response) {
+    window.ReactNativeWebView.postMessage(JSON.stringify({ type: 'failed', response: response }));
+  });
+  rzp.open();
+</script>
+</body></html>`;
+      setNativeCheckoutHtml(html);
+
+      // Stash what the message handler needs without threading it through state.
+      pendingCheckoutRef.current = { sessionData, finalAmount };
+      return;
+    }
+
+    // Web: load Razorpay's checkout script and open it directly against the DOM.
     const script = document.createElement('script');
     script.src = 'https://checkout.razorpay.com/v1/checkout.js';
     script.async = true;
     script.onload = () => {
-      const options = {
-        key: sessionData.gateway_key,
-        amount: sessionData.amount * 100, // Amount in paise
-        currency: sessionData.currency,
-        name: 'SevaPath',
-        description: `Donation to ${ngoName}`,
-        order_id: sessionData.gateway_order_id,
-        
-        handler: async function (razorpayResponse: any) {
-          try {
-            console.log('✓ Payment successful, confirming...');
-            
-            // Call confirmation endpoint
-            const confirmResult = await ApiService.confirmPayment({
-              session_id: sessionData.session_id,
-              payment_gateway_response: {
-                razorpay_order_id: razorpayResponse.razorpay_order_id,
-                razorpay_payment_id: razorpayResponse.razorpay_payment_id,
-                razorpay_signature: razorpayResponse.razorpay_signature
-              }
-            });
-            
-            console.log('✓ Payment confirmed:', confirmResult);
-            
-            // Store donation amount and id for the success screen (receipt, share)
-            setDonationAmount(finalAmount);
-            setCompletedDonationId(sessionData.donation_id);
-
-            // Show success message
-            setShowSuccess(true);
-            setCountdown(3);
-            
-            Animated.parallel([
-              Animated.timing(fadeAnim, {
-                toValue: 1,
-                duration: 300,
-                useNativeDriver: true,
-              }),
-              Animated.spring(scaleAnim, {
-                toValue: 1,
-                friction: 8,
-                tension: 40,
-                useNativeDriver: true,
-              }),
-            ]).start();
-            
-          } catch (error: any) {
-            console.error('Payment confirmation failed:', error);
-            Alert.alert(
-              t('verificationFailedTitle'),
-              t('verificationFailedBody', { id: sessionData.donation_id })
-            );
-          } finally {
-            setDonating(false);
-          }
-        },
-        
-        modal: {
-          ondismiss: function() {
-            console.log('Payment cancelled by user');
-            Alert.alert(t('cancelledTitle'), t('cancelledBody'));
-            setDonating(false);
-          }
-        },
-        
-        prefill: {
-          name: ngoData?.name || '',
-        },
-        
-        theme: {
-          color: '#fa820b'
-        }
-      };
+      const options: any = buildRazorpayOptions(sessionData);
+      options.handler = (razorpayResponse: any) => handleRazorpaySuccess(sessionData, razorpayResponse, finalAmount);
+      options.modal = { ondismiss: handleRazorpayDismiss };
 
       // @ts-ignore - Razorpay is loaded dynamically
       const rzp = new window.Razorpay(options);
-      
-      rzp.on('payment.failed', function (response: any) {
-        console.error('Payment failed:', response.error);
-        Alert.alert(
-          t('paymentFailedTitle'),
-          response.error.description || t('paymentFailedBody')
-        );
-        setDonating(false);
-      });
-      
+      rzp.on('payment.failed', (response: any) => handleRazorpayFailed(response.error?.description));
       rzp.open();
     };
-    
+
     script.onerror = () => {
       Alert.alert(t('gatewayLoadErrorTitle'), t('gatewayLoadErrorBody'));
       setDonating(false);
     };
-    
+
     document.body.appendChild(script);
+  };
+
+  const handleNativeCheckoutMessage = (event: WebViewMessageEvent) => {
+    const pending = pendingCheckoutRef.current;
+    if (!pending) return;
+
+    try {
+      const data = JSON.parse(event.nativeEvent.data);
+      if (data.type === 'success') {
+        handleRazorpaySuccess(pending.sessionData, data.response, pending.finalAmount);
+      } else if (data.type === 'dismiss') {
+        handleRazorpayDismiss();
+      } else if (data.type === 'failed') {
+        handleRazorpayFailed(data.response?.error?.description);
+      }
+    } catch (error) {
+      console.error('Failed to parse native checkout message:', error);
+    } finally {
+      pendingCheckoutRef.current = null;
+    }
   };
 
   const handleDonate = async () => {
@@ -588,6 +634,24 @@ export default function DonatePage() {
               </View>
             </Surface>
           </Animated.View>
+        )}
+
+        {/* Native-only Razorpay checkout -- see openRazorpayCheckout for why this
+            uses a WebView instead of the react-native-razorpay native SDK. */}
+        {Platform.OS !== 'web' && (
+          <Modal visible={!!nativeCheckoutHtml} animationType="slide" onRequestClose={handleRazorpayDismiss}>
+            <SafeAreaView style={{ flex: 1, backgroundColor: '#1a162e' }}>
+              {nativeCheckoutHtml && (
+                <WebView
+                  originWhitelist={['*']}
+                  source={{ html: nativeCheckoutHtml }}
+                  onMessage={handleNativeCheckoutMessage}
+                  javaScriptEnabled
+                  style={{ flex: 1, backgroundColor: '#1a162e' }}
+                />
+              )}
+            </SafeAreaView>
+          </Modal>
         )}
       </SafeAreaView>
     </LinearGradient>
