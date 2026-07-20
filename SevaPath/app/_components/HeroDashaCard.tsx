@@ -1,13 +1,15 @@
 import React from "react";
-import { StyleSheet, Text, View } from "react-native";
+import { Image, StyleSheet, Text, useWindowDimensions, View } from "react-native";
 import { LinearGradient } from "expo-linear-gradient";
 import { useRouter } from "expo-router";
 import { useTranslation } from "react-i18next";
 import { Ionicons } from "@expo/vector-icons";
 
 import GradientButton from "@/components/ui/GradientButton";
-import MeditationMotif from "@/components/illustrations/MeditationMotif";
 import { colors, gradients, radius, spacing } from "@/constants/sevapath-theme";
+
+const HERO_GUEST_IMAGE = require("@/assets/images/illustrations/hero-guest.png");
+const HERO_GUEST_ASPECT_RATIO = 1536 / 1024;
 
 export type DashaSummary = {
   mahadashaPlanet: string;
@@ -29,31 +31,39 @@ type Props =
 export default function HeroDashaCard(props: Props) {
   const router = useRouter();
   const { t } = useTranslation("home");
+  const { width: windowWidth } = useWindowDimensions();
 
   if (props.status === "loading") {
     return <LinearGradient colors={gradients.hero} style={[styles.card, styles.loadingCard]} />;
   }
 
   if (props.status === "guest") {
+    // Explicit pixel dimensions (rather than aspectRatio) avoid a react-native-web
+    // quirk where a locally-required image's intrinsic height overrides aspectRatio.
+    const cardWidth = windowWidth - spacing.lg * 2;
+    const imageHeight = cardWidth / HERO_GUEST_ASPECT_RATIO;
+
     return (
-      <LinearGradient colors={gradients.hero} style={styles.card}>
-        <View style={styles.guestRow}>
-          <View style={styles.guestTextCol}>
-            <Text style={styles.title}>{t("guestHero.title")}</Text>
-            <Text style={styles.subtitle}>{t("guestHero.body")}</Text>
-            <GradientButton
-              label={t("guestHero.cta")}
-              onPress={() => router.push("/SignInContent")}
-              style={{ marginTop: spacing.lg, alignSelf: "flex-start" }}
-            />
-            <View style={styles.trustRow}>
-              <Ionicons name="lock-closed" size={12} color="rgba(255,255,255,0.7)" />
-              <Text style={styles.trustText}>{t("guestHero.trust")}</Text>
-            </View>
+      <View style={styles.guestCard}>
+        <Image
+          source={HERO_GUEST_IMAGE}
+          style={{ width: cardWidth, height: imageHeight }}
+          resizeMode="cover"
+        />
+        <View style={styles.guestBody}>
+          <Text style={styles.guestTitle}>{t("guestHero.title")}</Text>
+          <Text style={styles.guestSubtitle}>{t("guestHero.body")}</Text>
+          <GradientButton
+            label={t("guestHero.cta")}
+            onPress={() => router.push("/SignInContent")}
+            style={{ marginTop: spacing.lg, alignSelf: "flex-start" }}
+          />
+          <View style={styles.guestTrustRow}>
+            <Ionicons name="lock-closed" size={12} color={colors.ink[500]} />
+            <Text style={styles.guestTrustText}>{t("guestHero.trust")}</Text>
           </View>
-          <MeditationMotif size={110} color={colors.white} />
         </View>
-      </LinearGradient>
+      </View>
     );
   }
 
@@ -112,23 +122,36 @@ const styles = StyleSheet.create({
   loadingCard: {
     minHeight: 160,
   },
-  guestRow: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: spacing.md,
+  guestCard: {
+    borderRadius: radius.xl,
+    overflow: "hidden",
+    backgroundColor: colors.surface,
+    borderWidth: 1,
+    borderColor: colors.border,
   },
-  guestTextCol: {
-    flex: 1,
+  guestBody: {
+    padding: spacing.xl,
   },
-  trustRow: {
+  guestTitle: {
+    fontSize: 19,
+    fontWeight: "800",
+    color: colors.ink[900],
+    marginBottom: spacing.sm,
+  },
+  guestSubtitle: {
+    fontSize: 14,
+    color: colors.ink[700],
+    lineHeight: 20,
+  },
+  guestTrustRow: {
     flexDirection: "row",
     alignItems: "center",
     gap: 6,
     marginTop: spacing.md,
   },
-  trustText: {
+  guestTrustText: {
     fontSize: 11,
-    color: "rgba(255,255,255,0.7)",
+    color: colors.ink[500],
     fontWeight: "600",
   },
   eyebrow: {
