@@ -10,8 +10,8 @@ import PremiumCard from "@/components/ui/PremiumCard";
 import GuestGate from "@/components/ui/GuestGate";
 import { colors, radius, spacing } from "@/constants/sevapath-theme";
 
-const SPROUT_IMAGE = require("@/assets/images/illustrations/seva-circle-sprout.png");
-const SPROUT_ASPECT_RATIO = 1;
+const PROFILE_GUEST_BG = require("@/assets/images/illustrations/profile-guest-bg.png");
+const PROFILE_GUEST_ASPECT_RATIO = 675 / 855;
 
 type MenuItem = {
   key: string;
@@ -80,8 +80,8 @@ export default function ProfileScreen() {
   if (!hasToken) {
     return (
       <GuestGate
-        image={SPROUT_IMAGE}
-        imageAspectRatio={SPROUT_ASPECT_RATIO}
+        image={PROFILE_GUEST_BG}
+        imageAspectRatio={PROFILE_GUEST_ASPECT_RATIO}
         icon="account-circle"
         title={t("guest.title")}
         description={t("guest.description")}

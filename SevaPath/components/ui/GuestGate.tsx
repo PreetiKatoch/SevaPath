@@ -1,5 +1,13 @@
 import React from "react";
-import { Image, StyleSheet, Text, TouchableOpacity, useWindowDimensions, View } from "react-native";
+import {
+  Image,
+  ScrollView,
+  StyleSheet,
+  Text,
+  TouchableOpacity,
+  useWindowDimensions,
+  View,
+} from "react-native";
 import { useRouter } from "expo-router";
 import { useTranslation } from "react-i18next";
 import { LinearGradient } from "expo-linear-gradient";
@@ -35,7 +43,11 @@ export default function GuestGate({ image, imageAspectRatio, icon, title, descri
   const imageHeight = imageWidth / imageAspectRatio;
 
   return (
-    <View style={styles.container}>
+    <ScrollView
+      style={styles.scrollContainer}
+      contentContainerStyle={styles.container}
+      showsVerticalScrollIndicator={false}
+    >
       <View style={[styles.imageWrapper, { width: imageWidth, height: imageHeight }]}>
         <Image
           source={image}
@@ -92,16 +104,19 @@ export default function GuestGate({ image, imageAspectRatio, icon, title, descri
           </TouchableOpacity>
         </View>
       </View>
-    </View>
+    </ScrollView>
   );
 }
 
 const styles = StyleSheet.create({
-  container: {
+  scrollContainer: {
     flex: 1,
     backgroundColor: colors.cream,
+  },
+  container: {
     alignItems: "center",
     paddingTop: 48,
+    paddingBottom: spacing.xxxl,
   },
   imageWrapper: {
     borderRadius: radius.xl,
