@@ -10,6 +10,7 @@ import {
   Dimensions,
   SafeAreaView,
   ScrollView,
+  Share,
   StyleSheet,
   Switch,
   Text,
@@ -43,6 +44,7 @@ export default function DonatePage() {
   const [showSuccess, setShowSuccess] = useState(false);
   const [countdown, setCountdown] = useState(3);
   const [donationAmount, setDonationAmount] = useState("");
+  const [completedDonationId, setCompletedDonationId] = useState<string | null>(null);
   const [selectedBeneficiary, setSelectedBeneficiary] = useState<Beneficiary>({
     name: 'Self',
     type: 'self',
@@ -138,9 +140,10 @@ export default function DonatePage() {
             
             console.log('✓ Payment confirmed:', confirmResult);
             
-            // Store donation amount for success message
+            // Store donation amount and id for the success screen (receipt, share)
             setDonationAmount(finalAmount);
-            
+            setCompletedDonationId(sessionData.donation_id);
+
             // Show success message
             setShowSuccess(true);
             setCountdown(3);
@@ -332,6 +335,38 @@ export default function DonatePage() {
     scaleAnim.setValue(0.8);
   };
 
+  const handleShare = async () => {
+    try {
+      await Share.share({
+        message: `I just donated ₹${donationAmount} to ${ngoName} through SevaPath. Join me in giving: https://sevapath.example.com`,
+      });
+    } catch (error) {
+      console.error("Share failed:", error);
+    }
+  };
+
+  const handleViewReceipt = async () => {
+    if (!completedDonationId) return;
+    try {
+      const blob = await ApiService.downloadReceiptByDonation(completedDonationId);
+      if (typeof window !== "undefined" && window.document) {
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = `receipt_${completedDonationId}.pdf`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+      } else {
+        Alert.alert("Receipt", "Your receipt is ready to view from My Donations.");
+      }
+    } catch (error: any) {
+      console.error("Failed to download receipt:", error);
+      Alert.alert("Receipt unavailable", "The receipt isn't ready yet. You can find it later in My Donations.");
+    }
+  };
+
   const ngoName = loadingNGO ? "Loading..." : (ngoData?.name || "NGO Partner");
   return (
     <LinearGradient colors={["#1a162e", "#2a2250"]} style={{ flex: 1 }}>
@@ -505,6 +540,20 @@ export default function DonatePage() {
                       80G Receipt will be generated
                     </Text>
                   </View>
+                )}
+              </View>
+
+              {/* Quick actions: Share + View Receipt */}
+              <View style={styles.quickActionsRow}>
+                <TouchableOpacity style={styles.quickActionBtn} onPress={handleShare}>
+                  <Ionicons name="share-social-outline" size={16} color="#7c3aed" />
+                  <Text style={styles.quickActionText}>Share</Text>
+                </TouchableOpacity>
+                {completedDonationId && (
+                  <TouchableOpacity style={styles.quickActionBtn} onPress={handleViewReceipt}>
+                    <Ionicons name="receipt-outline" size={16} color="#7c3aed" />
+                    <Text style={styles.quickActionText}>View Receipt</Text>
+                  </TouchableOpacity>
                 )}
               </View>
 
@@ -761,6 +810,25 @@ const styles = StyleSheet.create({
     fontSize: 13,
     color: "#7c3aed",
     fontWeight: "600",
+    marginLeft: 6,
+  },
+  quickActionsRow: {
+    flexDirection: "row",
+    gap: 10,
+    marginBottom: 20,
+  },
+  quickActionBtn: {
+    flexDirection: "row",
+    alignItems: "center",
+    backgroundColor: "#f5f3ff",
+    paddingHorizontal: 14,
+    paddingVertical: 8,
+    borderRadius: 20,
+  },
+  quickActionText: {
+    fontSize: 13,
+    fontWeight: "600",
+    color: "#7c3aed",
     marginLeft: 6,
   },
   countdownText: {

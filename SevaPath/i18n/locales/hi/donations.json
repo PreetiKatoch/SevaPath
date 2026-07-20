@@ -1,0 +1,16 @@
+{
+  "title": "मेरे दान",
+  "subtitle": "अपना प्रभाव और कर लाभ ट्रैक करें",
+  "filters": { "all": "सभी", "oneTime": "एक बार", "monthly": "मासिक" },
+  "eligible80G": "80G पात्र",
+  "recurring": "आवर्ती",
+  "nextPayment": "अगला: {{date}}",
+  "beneficiary": "{{name}} ({{relationship}}) के लिए",
+  "receipt": "रसीद",
+  "pending": "लंबित",
+  "empty": "कोई दान नहीं मिला",
+  "emailStatement": "80G विवरण ईमेल करें",
+  "downloadSuccessTitle": "सफल",
+  "downloadSuccessBody": "रसीद सफलतापूर्वक डाउनलोड हुई",
+  "downloadFailedTitle": "डाउनलोड विफल"
+}

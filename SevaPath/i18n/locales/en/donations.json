@@ -1,0 +1,16 @@
+{
+  "title": "My Donations",
+  "subtitle": "Track your impact & tax benefits",
+  "filters": { "all": "All", "oneTime": "One-time", "monthly": "Monthly" },
+  "eligible80G": "80G Eligible",
+  "recurring": "Recurring",
+  "nextPayment": "Next: {{date}}",
+  "beneficiary": "For {{name}} ({{relationship}})",
+  "receipt": "Receipt",
+  "pending": "Pending",
+  "empty": "No donations found",
+  "emailStatement": "Email 80G Statement",
+  "downloadSuccessTitle": "Success",
+  "downloadSuccessBody": "Receipt downloaded successfully",
+  "downloadFailedTitle": "Download Failed"
+}
