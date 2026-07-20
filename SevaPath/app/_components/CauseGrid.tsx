@@ -9,6 +9,7 @@ import ApiService from "@/services/api.service";
 import CauseArtwork from "@/components/illustrations/CauseArtwork";
 import SectionHeader from "@/components/ui/SectionHeader";
 import { colors, spacing, type } from "@/constants/sevapath-theme";
+import { useHomeScale } from "@/utils/useHomeScale";
 
 type Cause = {
   id: string;
@@ -25,6 +26,7 @@ type Cause = {
 export default function CauseGrid({ title }: { title: string }) {
   const router = useRouter();
   const { t } = useTranslation("common");
+  const scale = useHomeScale();
   const [causes, setCauses] = useState<Cause[]>([]);
 
   useEffect(() => {
@@ -39,16 +41,23 @@ export default function CauseGrid({ title }: { title: string }) {
     <View>
       <SectionHeader title={title} actionLabel={t("viewAll")} onPressAction={() => router.push("/ngos")} />
       <View>
-        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.row}>
+        <ScrollView
+          horizontal
+          showsHorizontalScrollIndicator={false}
+          contentContainerStyle={[styles.row, { gap: spacing.md * scale }]}
+        >
           {causes.map((cause) => (
             <TouchableOpacity
               key={cause.id}
-              style={styles.item}
+              style={[styles.item, { width: 60 * scale }]}
               activeOpacity={0.8}
               onPress={() => router.push(`/ngos?cause=${cause.cause_code}`)}
             >
-              <CauseArtwork cause={cause.display_name} size={44} />
-              <Text style={styles.label} numberOfLines={2}>
+              <CauseArtwork cause={cause.display_name} size={44 * scale} />
+              <Text
+                style={[styles.label, { fontSize: (type.caption.fontSize - 1) * scale }]}
+                numberOfLines={2}
+              >
                 {cause.display_name}
               </Text>
             </TouchableOpacity>

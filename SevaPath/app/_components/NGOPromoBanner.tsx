@@ -5,12 +5,15 @@ import { useTranslation } from "react-i18next";
 import { Ionicons } from "@expo/vector-icons";
 
 import ApiService from "@/services/api.service";
-import { colors, radius, spacing, type } from "@/constants/sevapath-theme";
+import { colors, radius, spacing } from "@/constants/sevapath-theme";
+import { useHomeScale } from "@/utils/useHomeScale";
 
 /** Compact Home promo linking to the full NGO list, with the real platform NGO count. */
 export default function NGOPromoBanner() {
   const router = useRouter();
   const { t } = useTranslation("home");
+  const scale = useHomeScale();
+  const badgeSize = 32 * scale;
   const [total, setTotal] = useState<number | null>(null);
 
   useEffect(() => {
@@ -21,22 +24,28 @@ export default function NGOPromoBanner() {
 
   return (
     <TouchableOpacity
-      style={styles.card}
+      style={[styles.card, { padding: spacing.sm * scale }]}
       activeOpacity={0.85}
       onPress={() => router.push("/ngos")}
     >
       <View style={styles.textContainer}>
-        <Text style={styles.title}>{t("ngoPromo.title")}</Text>
-        <Text style={styles.subtitle}>
+        <Text style={[styles.title, { fontSize: 13 * scale }]}>{t("ngoPromo.title")}</Text>
+        <Text style={[styles.subtitle, { fontSize: 11 * scale, lineHeight: 14 * scale }]}>
           {total ? t("ngoPromo.subtitle", { count: total }) : t("ngoPromo.subtitleFallback")}
         </Text>
-        <Text style={styles.link}>
-          {t("ngoPromo.cta")} <Ionicons name="arrow-forward" size={13} color={colors.purple[600]} />
+        <Text style={[styles.link, { fontSize: 11 * scale }]}>
+          {t("ngoPromo.cta")}{" "}
+          <Ionicons name="arrow-forward" size={13 * scale} color={colors.purple[600]} />
         </Text>
       </View>
 
-      <View style={styles.badge}>
-        <Ionicons name="checkmark" size={16} color={colors.purple[600]} />
+      <View
+        style={[
+          styles.badge,
+          { width: badgeSize, height: badgeSize, borderRadius: badgeSize / 2 },
+        ]}
+      >
+        <Ionicons name="checkmark" size={16 * scale} color={colors.purple[600]} />
       </View>
     </TouchableOpacity>
   );
@@ -49,32 +58,24 @@ const styles = StyleSheet.create({
     gap: spacing.sm,
     backgroundColor: colors.purple[100],
     borderRadius: radius.xl,
-    padding: spacing.sm,
   },
   textContainer: {
     flex: 1,
   },
   title: {
-    fontSize: 13,
     fontWeight: "800",
     color: colors.ink[900],
     marginBottom: 1,
   },
   subtitle: {
-    fontSize: 11,
     color: colors.ink[700],
-    lineHeight: 14,
   },
   link: {
-    fontSize: 11,
     fontWeight: "700",
     color: colors.purple[600],
     marginTop: 3,
   },
   badge: {
-    width: 32,
-    height: 32,
-    borderRadius: 16,
     backgroundColor: colors.white,
     alignItems: "center",
     justifyContent: "center",

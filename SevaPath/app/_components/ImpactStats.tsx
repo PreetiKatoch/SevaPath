@@ -7,6 +7,7 @@ import PremiumCard from "@/components/ui/PremiumCard";
 import SectionHeader from "@/components/ui/SectionHeader";
 import StatPill from "@/components/ui/StatPill";
 import { spacing } from "@/constants/sevapath-theme";
+import { useHomeScale } from "@/utils/useHomeScale";
 
 /**
  * Home's "Impact so far" row. Total Donated and NGOs Supported are computed live
@@ -38,10 +39,12 @@ export default function ImpactStats({ title }: { title: string }) {
     })();
   }, []);
 
+  const scale = useHomeScale();
+
   if (!loggedIn) return null;
 
   return (
-    <View style={styles.wrapper}>
+    <View style={[styles.wrapper, { marginBottom: spacing.sm * scale }]}>
       <SectionHeader title={title} />
       <PremiumCard>
         <View style={styles.row}>

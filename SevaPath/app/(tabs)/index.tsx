@@ -13,6 +13,7 @@ import NGOPromoBanner from "../_components/NGOPromoBanner";
 import ImpactStats from "../_components/ImpactStats";
 import ApiService from "@/services/api.service";
 import { colors, spacing } from "@/constants/sevapath-theme";
+import { useHomeScale } from "@/utils/useHomeScale";
 
 type HeroState =
   | { status: "loading" }
@@ -22,6 +23,7 @@ type HeroState =
 
 export default function HomeScreen() {
   const { t } = useTranslation("home");
+  const scale = useHomeScale();
   const [userName, setUserName] = useState("");
   const [hero, setHero] = useState<HeroState>({ status: "loading" });
 
@@ -70,31 +72,33 @@ export default function HomeScreen() {
     <ScrollView style={styles.container} contentContainerStyle={styles.content}>
       <HomeHeader />
 
-      <Text style={styles.greeting}>
+      <Text style={[styles.greeting, { fontSize: 18 * scale }]}>
         {userName ? t("greeting", { name: userName }) : t("guestGreeting")}
       </Text>
-      <Text style={styles.tagline}>{t("tagline")} 💜</Text>
+      <Text style={[styles.tagline, { fontSize: 12 * scale, marginBottom: spacing.sm * scale }]}>
+        {t("tagline")} 💜
+      </Text>
 
-      <View style={styles.section}>
+      <View style={[styles.section, { marginBottom: spacing.sm * scale }]}>
         <HeroDashaCard {...hero} />
       </View>
 
-      <View style={styles.section}>
+      <View style={[styles.section, { marginBottom: spacing.sm * scale }]}>
         <PlanetRow
           title={t("explorePlanet")}
           activeGraha={hero.status === "ready" ? hero.data.mahadashaPlanet : null}
         />
       </View>
 
-      <View style={styles.section}>
+      <View style={[styles.section, { marginBottom: spacing.sm * scale }]}>
         <CauseGrid title={t("browseCause")} />
       </View>
 
-      <View style={styles.section}>
+      <View style={[styles.section, { marginBottom: spacing.sm * scale }]}>
         <SevaCircleCard />
       </View>
 
-      <View style={styles.section}>
+      <View style={[styles.section, { marginBottom: spacing.sm * scale }]}>
         <NGOPromoBanner />
       </View>
 

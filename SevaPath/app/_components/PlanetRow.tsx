@@ -9,6 +9,7 @@ import PlanetAvatar from "@/components/ui/PlanetAvatar";
 import SectionHeader from "@/components/ui/SectionHeader";
 import { GRAHAS } from "@/app/staticdata/aboutgrahas";
 import { colors, spacing, type } from "@/constants/sevapath-theme";
+import { useHomeScale } from "@/utils/useHomeScale";
 
 type Props = {
   /** Highlight the donor's current-Mahadasha planet, if known. */
@@ -26,12 +27,18 @@ type Props = {
 export default function PlanetRow({ activeGraha, title }: Props) {
   const router = useRouter();
   const { t } = useTranslation("home");
+  const scale = useHomeScale();
+  const avatarSize = 44 * scale;
 
   return (
     <View>
       <SectionHeader title={title} />
       <View>
-        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.row}>
+        <ScrollView
+          horizontal
+          showsHorizontalScrollIndicator={false}
+          contentContainerStyle={[styles.row, { gap: spacing.sm * scale }]}
+        >
           {GRAHAS.map((g) => (
             <PlanetAvatar
               key={g.key}
@@ -39,16 +46,28 @@ export default function PlanetRow({ activeGraha, title }: Props) {
               icon={g.icon}
               chipColor={g.chipColor}
               active={activeGraha === g.key}
-              size={44}
+              size={avatarSize}
               onPress={() => router.push(`/planet/${g.key}`)}
             />
           ))}
 
-          <TouchableOpacity style={styles.allItem} onPress={() => router.push("/all-planets")} activeOpacity={0.8}>
-            <View style={styles.allCircle}>
-              <MaterialCommunityIcons name="dots-grid" size={24} color={colors.purple[600]} />
+          <TouchableOpacity
+            style={[styles.allItem, { width: 56 * scale }]}
+            onPress={() => router.push("/all-planets")}
+            activeOpacity={0.8}
+          >
+            <View
+              style={[
+                styles.allCircle,
+                { width: avatarSize, height: avatarSize, borderRadius: avatarSize / 2 },
+              ]}
+            >
+              <MaterialCommunityIcons name="dots-grid" size={24 * scale} color={colors.purple[600]} />
             </View>
-            <Text style={styles.allLabel} numberOfLines={1}>
+            <Text
+              style={[styles.allLabel, { fontSize: (type.caption.fontSize - 1) * scale }]}
+              numberOfLines={1}
+            >
               {t("allPlanets")}
             </Text>
           </TouchableOpacity>
@@ -71,7 +90,6 @@ export default function PlanetRow({ activeGraha, title }: Props) {
 
 const styles = StyleSheet.create({
   row: {
-    gap: spacing.sm,
     paddingRight: spacing.xxl,
   },
   edgeFade: {
@@ -85,19 +103,14 @@ const styles = StyleSheet.create({
   },
   allItem: {
     alignItems: "center",
-    width: 56,
   },
   allCircle: {
-    width: 44,
-    height: 44,
-    borderRadius: 22,
     backgroundColor: colors.purple[100],
     alignItems: "center",
     justifyContent: "center",
   },
   allLabel: {
     marginTop: 4,
-    fontSize: type.caption.fontSize - 1,
     fontWeight: "600",
     color: colors.ink[700],
   },

@@ -5,6 +5,7 @@ import { Text } from "react-native-paper";
 import { useTranslation } from "react-i18next";
 
 import { colors, radius, spacing } from "@/constants/sevapath-theme";
+import { useHomeScale } from "@/utils/useHomeScale";
 
 const SPROUT_IMAGE = require("@/assets/images/illustrations/seva-circle-sprout.png");
 const SPROUT_SIZE = 68;
@@ -12,6 +13,8 @@ const SPROUT_SIZE = 68;
 export default function SevaCircleCard() {
   const router = useRouter();
   const { t } = useTranslation("home");
+  const scale = useHomeScale();
+  const sproutSize = SPROUT_SIZE * scale;
 
   // Navigate to Universal Donate with Seva Circle params
   const handleJoinSevaCircle = () => {
@@ -27,21 +30,37 @@ export default function SevaCircleCard() {
   };
 
   return (
-    <View style={styles.card}>
+    <View style={[styles.card, { padding: spacing.sm * scale }]}>
       <View style={styles.textContainer}>
-        <Text style={styles.title}>{t("sevaCircle.title")}</Text>
-        <Text style={styles.subtitle} numberOfLines={2}>
+        <Text style={[styles.title, { fontSize: 15 * scale }]}>{t("sevaCircle.title")}</Text>
+        <Text style={[styles.subtitle, { fontSize: 11.5 * scale, lineHeight: 14 * scale }]} numberOfLines={2}>
           {t("sevaCircle.subtitle")}
         </Text>
-        <Text style={styles.price}>{t("sevaCircle.priceFrom")}</Text>
+        <Text style={[styles.price, { fontSize: 11 * scale }]}>{t("sevaCircle.priceFrom")}</Text>
 
-        <TouchableOpacity activeOpacity={0.85} style={styles.ctaButton} onPress={handleJoinSevaCircle}>
-          <Text style={styles.ctaText}>{t("sevaCircle.cta")}</Text>
+        <TouchableOpacity
+          activeOpacity={0.85}
+          style={[
+            styles.ctaButton,
+            { paddingVertical: 6 * scale, paddingHorizontal: spacing.md * scale },
+          ]}
+          onPress={handleJoinSevaCircle}
+        >
+          <Text style={[styles.ctaText, { fontSize: 12 * scale }]}>{t("sevaCircle.cta")}</Text>
         </TouchableOpacity>
       </View>
 
-      <View style={styles.sproutWrapper}>
-        <Image source={SPROUT_IMAGE} style={styles.sproutImage} resizeMode="cover" />
+      <View
+        style={[
+          styles.sproutWrapper,
+          { width: sproutSize, height: sproutSize, borderRadius: sproutSize / 2 },
+        ]}
+      >
+        <Image
+          source={SPROUT_IMAGE}
+          style={{ width: sproutSize, height: sproutSize }}
+          resizeMode="cover"
+        />
       </View>
     </View>
   );
@@ -54,25 +73,20 @@ const styles = StyleSheet.create({
     gap: spacing.sm,
     backgroundColor: colors.emerald[800],
     borderRadius: radius.xl,
-    padding: spacing.sm,
   },
   textContainer: {
     flex: 1,
   },
   title: {
     color: colors.white,
-    fontSize: 15,
     fontWeight: "800",
     marginBottom: 2,
   },
   subtitle: {
     color: "rgba(255,255,255,0.85)",
-    fontSize: 11.5,
-    lineHeight: 14,
   },
   price: {
     color: colors.emerald[100],
-    fontSize: 11,
     fontWeight: "700",
     marginTop: 4,
     marginBottom: spacing.xs,
@@ -80,24 +94,14 @@ const styles = StyleSheet.create({
   ctaButton: {
     backgroundColor: colors.saffron[600],
     borderRadius: radius.pill,
-    paddingVertical: 6,
-    paddingHorizontal: spacing.md,
     alignSelf: "flex-start",
   },
   ctaText: {
     color: colors.white,
     fontWeight: "700",
-    fontSize: 12,
   },
   sproutWrapper: {
-    width: SPROUT_SIZE,
-    height: SPROUT_SIZE,
-    borderRadius: SPROUT_SIZE / 2,
     overflow: "hidden",
     backgroundColor: colors.emerald[800],
-  },
-  sproutImage: {
-    width: SPROUT_SIZE,
-    height: SPROUT_SIZE,
   },
 });

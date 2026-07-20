@@ -7,6 +7,7 @@ import { Ionicons } from "@expo/vector-icons";
 
 import GradientButton from "@/components/ui/GradientButton";
 import { colors, gradients, radius, spacing } from "@/constants/sevapath-theme";
+import { useHomeScale } from "@/utils/useHomeScale";
 
 const HERO_GUEST_BG = require("@/assets/images/illustrations/hero-guest-bg.png");
 const GUEST_CARD_HEIGHT = 210;
@@ -33,6 +34,7 @@ export default function HeroDashaCard(props: Props) {
   const router = useRouter();
   const { t } = useTranslation("home");
   const { width: windowWidth } = useWindowDimensions();
+  const scale = useHomeScale();
 
   if (props.status === "loading") {
     return <LinearGradient colors={gradients.hero} style={[styles.card, styles.loadingCard]} />;
@@ -42,33 +44,47 @@ export default function HeroDashaCard(props: Props) {
     // Explicit pixel dimensions (rather than percentage/aspectRatio) avoid a
     // react-native-web quirk where a locally-required image's intrinsic size
     // overrides layout-based sizing (position:absolute + inset:0).
-    const cardWidth = Math.min(GUEST_CARD_WIDTH, windowWidth - spacing.lg * 2);
+    const cardWidth = Math.min(GUEST_CARD_WIDTH * scale, windowWidth - spacing.lg * 2);
+    const cardHeight = GUEST_CARD_HEIGHT * scale;
 
     return (
-      <View style={[styles.guestCard, { width: cardWidth, height: GUEST_CARD_HEIGHT }]}>
+      <View style={[styles.guestCard, { width: cardWidth, height: cardHeight }]}>
         <Image
           source={HERO_GUEST_BG}
-          style={[styles.guestCardImage, { width: cardWidth, height: GUEST_CARD_HEIGHT }]}
+          style={[styles.guestCardImage, { width: cardWidth, height: cardHeight }]}
           resizeMode="contain"
         />
         <LinearGradient
           colors={["rgba(21,17,42,0.82)", "rgba(21,17,42,0.5)", "rgba(21,17,42,0.05)"]}
           start={{ x: 0, y: 0 }}
           end={{ x: 1, y: 0 }}
-          style={styles.guestOverlay}
+          style={[styles.guestOverlay, { padding: spacing.lg * scale }]}
         >
-          <Text style={styles.guestTitle}>{t("guestHero.title")}</Text>
-          <Text style={styles.guestSubtitle}>{t("guestHero.body")}</Text>
+          <Text style={[styles.guestTitle, { fontSize: 17 * scale, lineHeight: 21 * scale }]}>
+            {t("guestHero.title")}
+          </Text>
+          <Text style={[styles.guestSubtitle, { fontSize: 12.5 * scale, lineHeight: 17 * scale }]}>
+            {t("guestHero.body")}
+          </Text>
           <TouchableOpacity
             activeOpacity={0.85}
-            style={styles.guestCtaButton}
+            style={[
+              styles.guestCtaButton,
+              {
+                paddingVertical: 10 * scale,
+                paddingHorizontal: spacing.xl * scale,
+                marginTop: spacing.md * scale,
+              },
+            ]}
             onPress={() => router.push("/SignInContent")}
           >
-            <Text style={styles.guestCtaText}>{t("guestHero.cta")}</Text>
+            <Text style={[styles.guestCtaText, { fontSize: 14 * scale }]}>{t("guestHero.cta")}</Text>
           </TouchableOpacity>
-          <View style={styles.guestTrustRow}>
-            <Ionicons name="lock-closed" size={12} color="rgba(255,255,255,0.75)" />
-            <Text style={styles.guestTrustText}>{t("guestHero.trust")}</Text>
+          <View style={[styles.guestTrustRow, { marginTop: spacing.sm * scale }]}>
+            <Ionicons name="lock-closed" size={12 * scale} color="rgba(255,255,255,0.75)" />
+            <Text style={[styles.guestTrustText, { fontSize: 11 * scale }]}>
+              {t("guestHero.trust")}
+            </Text>
           </View>
         </LinearGradient>
       </View>
