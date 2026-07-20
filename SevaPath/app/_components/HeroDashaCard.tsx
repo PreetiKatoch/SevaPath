@@ -9,7 +9,8 @@ import GradientButton from "@/components/ui/GradientButton";
 import { colors, gradients, radius, spacing } from "@/constants/sevapath-theme";
 
 const HERO_GUEST_BG = require("@/assets/images/illustrations/hero-guest-bg.png");
-const GUEST_CARD_HEIGHT = 320;
+const GUEST_CARD_HEIGHT = 220;
+const GUEST_CARD_WIDTH = 260;
 
 export type DashaSummary = {
   mahadashaPlanet: string;
@@ -41,7 +42,7 @@ export default function HeroDashaCard(props: Props) {
     // Explicit pixel dimensions (rather than percentage/aspectRatio) avoid a
     // react-native-web quirk where a locally-required image's intrinsic size
     // overrides layout-based sizing (position:absolute + inset:0).
-    const cardWidth = windowWidth - spacing.lg * 2;
+    const cardWidth = Math.min(GUEST_CARD_WIDTH, windowWidth - spacing.lg * 2);
 
     return (
       <View style={[styles.guestCard, { width: cardWidth, height: GUEST_CARD_HEIGHT }]}>
@@ -125,7 +126,7 @@ const styles = StyleSheet.create({
     padding: spacing.xl,
   },
   loadingCard: {
-    minHeight: 160,
+    minHeight: 100,
   },
   guestCard: {
     borderRadius: radius.xl,
