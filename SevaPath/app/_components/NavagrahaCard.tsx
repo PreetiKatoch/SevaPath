@@ -195,8 +195,8 @@ export default function NavagrahaCard() {
           <TouchableOpacity
             onPress={() =>
               isLoggedIn
-                ? router.push("/AstroSeva")
-                : router.push("../SignInContent")
+                ? router.push("/(tabs)/my-seva")
+                : router.push("/SignInContent")
             }
             style={styles.ctaButton}
           >

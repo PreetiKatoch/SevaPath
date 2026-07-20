@@ -1,61 +1,54 @@
 import { MaterialCommunityIcons } from "@expo/vector-icons";
 import { Tabs } from "expo-router";
+import { useTranslation } from "react-i18next";
 
-// app/(tabs)/_layout.tsx
+import { colors } from "@/constants/sevapath-theme";
+
+// app/(tabs)/_layout.tsx — Home / My Seva / My Donations / Profile
 export default function TabsLayout() {
+  const { t } = useTranslation("common");
+
   return (
     <Tabs
       screenOptions={{
         headerShown: false,
-        tabBarActiveTintColor: "#FF9933",
-        tabBarInactiveTintColor: "gray",
+        tabBarActiveTintColor: colors.purple[600],
+        tabBarInactiveTintColor: colors.ink[300],
       }}
     >
       <Tabs.Screen
         name="index"
         options={{
-          title: "Home",
+          title: t("tabs.home"),
           tabBarIcon: ({ color }) => (
-            <MaterialCommunityIcons
-              name="home-variant"
-              size={28}
-              color={color}
-            />
+            <MaterialCommunityIcons name="home-variant" size={26} color={color} />
+          ),
+        }}
+      />
+      <Tabs.Screen
+        name="my-seva"
+        options={{
+          title: t("tabs.mySeva"),
+          tabBarIcon: ({ color }) => (
+            <MaterialCommunityIcons name="star-four-points" size={26} color={color} />
           ),
         }}
       />
       <Tabs.Screen
         name="history"
         options={{
-          title: "History",
+          title: t("tabs.myDonations"),
           tabBarIcon: ({ color }) => (
-            <MaterialCommunityIcons name="history" size={28} color={color} />
-          ),
-        }}
-      />
-      <Tabs.Screen
-        name="family"
-        options={{
-          title: "Family",
-          tabBarIcon: ({ color }) => (
-            <MaterialCommunityIcons
-              name="account-group"
-              size={28}
-              color={color}
-            />
+            <MaterialCommunityIcons name="hand-coin" size={26} color={color} />
           ),
         }}
       />
       <Tabs.Screen
         name="profile"
         options={{
-          title: "Profile",
+          title: t("tabs.profile"),
           tabBarIcon: ({ color }) => (
-            <MaterialCommunityIcons
-              name="account-circle"
-              size={28}
-              color={color}
-            />
+            <MaterialCommunityIcons name="account-circle" size={26} color={color} />
           ),
         }}
       />

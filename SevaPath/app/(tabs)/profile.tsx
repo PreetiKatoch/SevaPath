@@ -164,16 +164,16 @@ export default function ProfileScreen() {
         place_of_birth: birthPlace.trim(),
       });
       
-      // Signal AstroSeva to refresh data on next focus
+      // Signal My Seva to refresh data on next focus
       await AsyncStorage.setItem('birthDetailsUpdated', 'true');
-      
+
       // Reload birth details
       await loadBirthDetails();
-      
+
       setEditingBirthDetails(false);
       Alert.alert(
         'Success',
-        'Birth details saved! You can now view your personalized remedies in AstroSeva.',
+        'Birth details saved! You can now view your personalized remedies in My Seva.',
         [
           { text: 'OK', style: 'default' }
         ]
@@ -291,7 +291,7 @@ export default function ProfileScreen() {
             style={styles.sectionHeader}
             onPress={() => setShowBirthDetails(!showBirthDetails)}
           >
-            <Text style={styles.sectionTitle}>🌟 Birth Details for AstroSeva</Text>
+            <Text style={styles.sectionTitle}>🌟 Birth Details for My Seva</Text>
             <Text style={styles.expandIcon}>{showBirthDetails ? '▼' : '▶'}</Text>
           </TouchableOpacity>
 

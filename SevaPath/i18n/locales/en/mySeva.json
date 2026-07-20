@@ -1,0 +1,39 @@
+{
+  "guest": {
+    "heroTitle": "Heal Karma with Seva",
+    "heroSubtitle": "Align your giving with your stars.",
+    "signInCta": "Sign In to Start",
+    "whyTitle": "Why SevaPath?",
+    "bullet1": "Check your Graha Dasha instantly.",
+    "bullet2": "Get verified remedies (Daan).",
+    "bullet3": "Direct donation to trusted NGOs."
+  },
+  "noBirthDetails": {
+    "subGreeting": "Your Cosmic Dashboard",
+    "title": "Birth Details Required",
+    "body": "We need your birth details (date, time, and place) to calculate your Dasha periods and provide personalized remedies.",
+    "cta": "Add Birth Details",
+    "whatYouGetTitle": "What You'll Get",
+    "point1": "Your current Mahadasha and Antardasha periods",
+    "point2": "Personalized remedy recommendations",
+    "point3": "Direct links to NGOs for each remedy",
+    "point4": "Auspicious dates for donations"
+  },
+  "dashboard": {
+    "subGreeting": "Your Cosmic Dashboard",
+    "birthLine": "Birth: {{date}} at {{time}}",
+    "placeLine": "Place: {{place}}",
+    "periodsTitle": "Your Current Dasha Periods",
+    "mahadasha": "Mahadasha",
+    "majorPeriod": "Major Period",
+    "antardasha": "Antardasha",
+    "subPeriod": "Sub Period",
+    "recommendationsTitle": "Recommended Remedies",
+    "planetRemedy": "{{planet}} Remedy",
+    "findNGOs": "Find NGOs",
+    "unableToLoadTitle": "Unable to Load Dasha",
+    "unableToLoadBody": "We couldn't calculate your Dasha periods. Please try again later.",
+    "retry": "Retry",
+    "calculating": "Calculating your Dasha..."
+  }
+}
