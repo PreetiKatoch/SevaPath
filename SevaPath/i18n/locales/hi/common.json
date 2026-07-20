@@ -1,0 +1,21 @@
+{
+  "appName": "सेवापथ",
+  "tagline": "आपकी कर्म यात्रा, आपकी सेवा",
+  "namaste": "नमस्ते, {{name}}",
+  "loading": "लोड हो रहा है...",
+  "retry": "पुनः प्रयास करें",
+  "cancel": "रद्द करें",
+  "save": "सहेजें",
+  "viewAll": "सभी देखें",
+  "donateNow": "अभी दान करें",
+  "tabs": {
+    "home": "होम",
+    "mySeva": "मेरी सेवा",
+    "myDonations": "मेरे दान",
+    "profile": "प्रोफ़ाइल"
+  },
+  "languageName": {
+    "en": "English",
+    "hi": "हिंदी"
+  }
+}

@@ -3,6 +3,7 @@ import AsyncStorage from "@react-native-async-storage/async-storage";
 import { LinearGradient } from "expo-linear-gradient"; // Import Gradient
 import { useRouter } from "expo-router";
 import React, { useEffect, useState } from "react";
+import { useTranslation } from "react-i18next";
 
 import {
   ActivityIndicator,
@@ -24,6 +25,7 @@ type Props = {
 };
 
 export default function SignInContent({ onSignedIn }: Props) {
+  const { t } = useTranslation("auth");
   const [phoneNumber, setPhoneNumber] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
@@ -63,15 +65,12 @@ export default function SignInContent({ onSignedIn }: Props) {
     if (signInLoading) return;
 
     if (!phoneNumber.trim() || !password.trim()) {
-      Alert.alert("Missing info", "Please enter both phone number and password.");
+      Alert.alert(t("signIn.missingInfoTitle"), t("signIn.missingInfoBody"));
       return;
     }
 
     if (wants80G && (!panName.trim() || !panNumber.trim())) {
-      Alert.alert(
-        "80G details needed",
-        "Please enter Name as per PAN and PAN number."
-      );
+      Alert.alert(t("signIn.missing80GTitle"), t("signIn.missing80GBody"));
       return;
     }
 
@@ -103,24 +102,18 @@ export default function SignInContent({ onSignedIn }: Props) {
       router.replace("/(tabs)");
     } catch (err: any) {
       console.error("❌ SignIn Error:", err);
-      Alert.alert("Sign in failed", err.message || "Please try again.");
+      Alert.alert(t("signIn.signInFailedTitle"), err.message || t("common:retry"));
     } finally {
       setSignInLoading(false);
     }
   };
 
   const handleGoogleSignIn = () => {
-    Alert.alert(
-      "Coming soon",
-      "Google sign-in will be added in the next phase."
-    );
+    Alert.alert(t("signIn.comingSoonTitle"), t("signIn.comingSoonBody"));
   };
 
   const handleForgotPassword = () => {
-    Alert.alert(
-      "Forgot Password",
-      "Password reset flow will be handled by backend / auth provider."
-    );
+    Alert.alert(t("signIn.forgotPasswordTitle"), t("signIn.forgotPasswordBody"));
   };
 
   if (loading) {
@@ -149,15 +142,13 @@ export default function SignInContent({ onSignedIn }: Props) {
           <View style={styles.cardContainer}>
             <View style={styles.headerContainer}>
               {/* Removed Image, kept Titles */}
-              <Text style={styles.title}>Welcome Back!</Text>
-              <Text style={styles.subtitle}>
-                Sign in to continue your journey of giving.
-              </Text>
+              <Text style={styles.title}>{t("signIn.title")}</Text>
+              <Text style={styles.subtitle}>{t("signIn.subtitle")}</Text>
             </View>
 
             {/* Phone Number */}
             <View style={styles.inputGroup}>
-              <Text style={styles.label}>Phone Number</Text>
+              <Text style={styles.label}>{t("signIn.phoneLabel")}</Text>
               <View style={styles.inputWrapper}>
                 <Ionicons
                   name="call-outline"
@@ -167,7 +158,7 @@ export default function SignInContent({ onSignedIn }: Props) {
                 />
                 <TextInput
                   style={styles.input}
-                  placeholder="+1234567890"
+                  placeholder={t("signIn.phonePlaceholder")}
                   value={phoneNumber}
                   onChangeText={setPhoneNumber}
                   keyboardType="phone-pad"
@@ -179,7 +170,7 @@ export default function SignInContent({ onSignedIn }: Props) {
 
             {/* Password */}
             <View style={styles.inputGroup}>
-              <Text style={styles.label}>Password</Text>
+              <Text style={styles.label}>{t("signIn.passwordLabel")}</Text>
               <View style={styles.inputWrapper}>
                 <Ionicons
                   name="lock-closed-outline"
@@ -189,7 +180,7 @@ export default function SignInContent({ onSignedIn }: Props) {
                 />
                 <TextInput
                   style={styles.input}
-                  placeholder="Enter your password"
+                  placeholder={t("signIn.passwordPlaceholder")}
                   value={password}
                   onChangeText={setPassword}
                   secureTextEntry={!showPassword}
@@ -208,7 +199,7 @@ export default function SignInContent({ onSignedIn }: Props) {
                 style={styles.forgotPassLink}
                 onPress={handleForgotPassword}
               >
-                <Text style={styles.forgotPassText}>Forgot Password?</Text>
+                <Text style={styles.forgotPassText}>{t("signIn.forgotPassword")}</Text>
               </TouchableOpacity>
             </View>
 
@@ -222,16 +213,14 @@ export default function SignInContent({ onSignedIn }: Props) {
                   <Ionicons name="checkmark" size={18} color="#211b3b" />
                 )}
               </TouchableOpacity>
-              <Text style={styles.checkboxText}>
-                I want to receive 80G tax receipt for my donations
-              </Text>
+              <Text style={styles.checkboxText}>{t("signIn.wants80G")}</Text>
             </View>
 
             {/* Extra fields appear only if wants80G */}
             {wants80G && (
               <>
                 <View style={styles.inputGroup}>
-                  <Text style={styles.label}>Name as per PAN</Text>
+                  <Text style={styles.label}>{t("signIn.panNameLabel")}</Text>
                   <View style={styles.inputWrapper}>
                     <Ionicons
                       name="person-outline"
@@ -241,7 +230,7 @@ export default function SignInContent({ onSignedIn }: Props) {
                     />
                     <TextInput
                       style={styles.input}
-                      placeholder="Full Name"
+                      placeholder={t("signIn.panNamePlaceholder")}
                       value={panName}
                       onChangeText={setPanName}
                       autoCapitalize="words"
@@ -250,7 +239,7 @@ export default function SignInContent({ onSignedIn }: Props) {
                 </View>
 
                 <View style={styles.inputGroup}>
-                  <Text style={styles.label}>PAN Number</Text>
+                  <Text style={styles.label}>{t("signIn.panNumberLabel")}</Text>
                   <View style={styles.inputWrapper}>
                     <Ionicons
                       name="card-outline"
@@ -260,7 +249,7 @@ export default function SignInContent({ onSignedIn }: Props) {
                     />
                     <TextInput
                       style={styles.input}
-                      placeholder="ABCDE1234F"
+                      placeholder={t("signIn.panNumberPlaceholder")}
                       value={panNumber}
                       onChangeText={setPanNumber}
                       autoCapitalize="characters"
@@ -280,13 +269,13 @@ export default function SignInContent({ onSignedIn }: Props) {
               {signInLoading ? (
                 <ActivityIndicator color="#fff" />
               ) : (
-                <Text style={styles.signInButtonText}>Sign In</Text>
+                <Text style={styles.signInButtonText}>{t("signIn.submit")}</Text>
               )}
             </TouchableOpacity>
 
             <View style={styles.dividerContainer}>
               <View style={styles.dividerLine} />
-              <Text style={styles.dividerText}>OR</Text>
+              <Text style={styles.dividerText}>{t("signIn.or")}</Text>
               <View style={styles.dividerLine} />
             </View>
 
@@ -298,13 +287,13 @@ export default function SignInContent({ onSignedIn }: Props) {
                 source={require("../assets/images/googlelogo.png")}
                 style={styles.socialIcon}
               />
-              <Text style={styles.socialButtonText}>Continue with Google</Text>
+              <Text style={styles.socialButtonText}>{t("signIn.continueWithGoogle")}</Text>
             </TouchableOpacity>
 
             <View style={styles.footer}>
-              <Text style={styles.footerText}>Don't have an account? </Text>
+              <Text style={styles.footerText}>{t("signIn.noAccount")}</Text>
               <TouchableOpacity onPress={() => router.push("/register")}>
-                <Text style={styles.linkText}>Sign Up</Text>
+                <Text style={styles.linkText}>{t("signIn.signUp")}</Text>
               </TouchableOpacity>
             </View>
           </View>

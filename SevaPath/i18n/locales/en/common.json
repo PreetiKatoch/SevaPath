@@ -1,0 +1,21 @@
+{
+  "appName": "SevaPath",
+  "tagline": "Your karmic journey, your Seva",
+  "namaste": "Namaste, {{name}}",
+  "loading": "Loading...",
+  "retry": "Try Again",
+  "cancel": "Cancel",
+  "save": "Save",
+  "viewAll": "View all",
+  "donateNow": "Donate Now",
+  "tabs": {
+    "home": "Home",
+    "mySeva": "My Seva",
+    "myDonations": "My Donations",
+    "profile": "Profile"
+  },
+  "languageName": {
+    "en": "English",
+    "hi": "हिंदी"
+  }
+}

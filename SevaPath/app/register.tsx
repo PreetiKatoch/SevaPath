@@ -2,6 +2,7 @@ import { Ionicons } from "@expo/vector-icons";
 import { LinearGradient } from "expo-linear-gradient";
 import { useRouter } from "expo-router";
 import React, { useState } from "react";
+import { useTranslation } from "react-i18next";
 import {
   ActivityIndicator,
   Alert,
@@ -18,6 +19,7 @@ import ApiService from "../services/api.service";
 
 export default function RegisterScreen() {
   const router = useRouter();
+  const { t } = useTranslation("auth");
   const [loading, setLoading] = useState(false);
   
   // Form fields
@@ -36,40 +38,40 @@ export default function RegisterScreen() {
 
   const validateForm = () => {
     if (!name.trim()) {
-      Alert.alert("Validation Error", "Please enter your name");
+      Alert.alert(t("register.validationErrorTitle"), t("register.nameRequired"));
       return false;
     }
-    
+
     if (!email.trim() || !email.includes("@")) {
-      Alert.alert("Validation Error", "Please enter a valid email");
+      Alert.alert(t("register.validationErrorTitle"), t("register.emailInvalid"));
       return false;
     }
-    
+
     if (!phoneNumber.trim() || phoneNumber.length < 10) {
-      Alert.alert("Validation Error", "Please enter a valid phone number");
+      Alert.alert(t("register.validationErrorTitle"), t("register.phoneInvalid"));
       return false;
     }
-    
+
     if (!password.trim() || password.length < 8) {
-      Alert.alert("Validation Error", "Password must be at least 8 characters");
+      Alert.alert(t("register.validationErrorTitle"), t("register.passwordTooShort"));
       return false;
     }
-    
+
     if (password !== confirmPassword) {
-      Alert.alert("Validation Error", "Passwords do not match");
+      Alert.alert(t("register.validationErrorTitle"), t("register.passwordMismatch"));
       return false;
     }
-    
+
     if (!pan.trim() || pan.length !== 10) {
-      Alert.alert("Validation Error", "Please enter a valid 10-character PAN");
+      Alert.alert(t("register.validationErrorTitle"), t("register.panInvalid"));
       return false;
     }
-    
+
     if (!aadhaar.trim() || aadhaar.length !== 12) {
-      Alert.alert("Validation Error", "Please enter a valid 12-digit Aadhaar");
+      Alert.alert(t("register.validationErrorTitle"), t("register.aadhaarInvalid"));
       return false;
     }
-    
+
     return true;
   };
 
@@ -108,8 +110,8 @@ export default function RegisterScreen() {
       console.log("✅ Registration successful:", result);
       
       Alert.alert(
-        "Registration Successful! 🎉",
-        "Your account has been created. Please check your phone for OTP verification to activate your account.",
+        t("register.successTitle"),
+        t("register.successBody"),
         [
           {
             text: "OK",
@@ -123,10 +125,10 @@ export default function RegisterScreen() {
         message: error.message,
         stack: error.stack,
       });
-      
+
       Alert.alert(
-        "Registration Failed",
-        error.message || "An error occurred during registration. Please try again."
+        t("register.failedTitle"),
+        error.message || t("register.failedTitle")
       );
     } finally {
       setLoading(false);
@@ -155,15 +157,13 @@ export default function RegisterScreen() {
               >
                 <Ionicons name="arrow-back" size={24} color="#211b3b" />
               </TouchableOpacity>
-              <Text style={styles.title}>Create Account</Text>
-              <Text style={styles.subtitle}>
-                Join us in making a difference
-              </Text>
+              <Text style={styles.title}>{t("register.title")}</Text>
+              <Text style={styles.subtitle}>{t("register.subtitle")}</Text>
             </View>
 
             {/* Name */}
             <View style={styles.inputGroup}>
-              <Text style={styles.label}>Full Name *</Text>
+              <Text style={styles.label}>{t("register.nameLabel")}</Text>
               <View style={styles.inputWrapper}>
                 <Ionicons
                   name="person-outline"
@@ -173,7 +173,7 @@ export default function RegisterScreen() {
                 />
                 <TextInput
                   style={styles.input}
-                  placeholder="Enter your full name"
+                  placeholder={t("register.namePlaceholder")}
                   value={name}
                   onChangeText={setName}
                   autoCapitalize="words"
@@ -183,7 +183,7 @@ export default function RegisterScreen() {
 
             {/* Email */}
             <View style={styles.inputGroup}>
-              <Text style={styles.label}>Email *</Text>
+              <Text style={styles.label}>{t("register.emailLabel")}</Text>
               <View style={styles.inputWrapper}>
                 <Ionicons
                   name="mail-outline"
@@ -193,7 +193,7 @@ export default function RegisterScreen() {
                 />
                 <TextInput
                   style={styles.input}
-                  placeholder="your.email@example.com"
+                  placeholder={t("register.emailPlaceholder")}
                   value={email}
                   onChangeText={setEmail}
                   keyboardType="email-address"
@@ -205,7 +205,7 @@ export default function RegisterScreen() {
 
             {/* Phone Number */}
             <View style={styles.inputGroup}>
-              <Text style={styles.label}>Phone Number *</Text>
+              <Text style={styles.label}>{t("register.phoneLabel")}</Text>
               <View style={styles.inputWrapper}>
                 <Ionicons
                   name="call-outline"
@@ -215,7 +215,7 @@ export default function RegisterScreen() {
                 />
                 <TextInput
                   style={styles.input}
-                  placeholder="+919999999999"
+                  placeholder={t("register.phonePlaceholder")}
                   value={phoneNumber}
                   onChangeText={setPhoneNumber}
                   keyboardType="phone-pad"
@@ -226,7 +226,7 @@ export default function RegisterScreen() {
 
             {/* Password */}
             <View style={styles.inputGroup}>
-              <Text style={styles.label}>Password *</Text>
+              <Text style={styles.label}>{t("register.passwordLabel")}</Text>
               <View style={styles.inputWrapper}>
                 <Ionicons
                   name="lock-closed-outline"
@@ -236,7 +236,7 @@ export default function RegisterScreen() {
                 />
                 <TextInput
                   style={styles.input}
-                  placeholder="At least 8 characters"
+                  placeholder={t("register.passwordPlaceholder")}
                   value={password}
                   onChangeText={setPassword}
                   secureTextEntry={!showPassword}
@@ -255,7 +255,7 @@ export default function RegisterScreen() {
 
             {/* Confirm Password */}
             <View style={styles.inputGroup}>
-              <Text style={styles.label}>Confirm Password *</Text>
+              <Text style={styles.label}>{t("register.confirmPasswordLabel")}</Text>
               <View style={styles.inputWrapper}>
                 <Ionicons
                   name="lock-closed-outline"
@@ -265,7 +265,7 @@ export default function RegisterScreen() {
                 />
                 <TextInput
                   style={styles.input}
-                  placeholder="Re-enter password"
+                  placeholder={t("register.confirmPasswordPlaceholder")}
                   value={confirmPassword}
                   onChangeText={setConfirmPassword}
                   secureTextEntry={!showConfirmPassword}
@@ -284,7 +284,7 @@ export default function RegisterScreen() {
 
             {/* PAN */}
             <View style={styles.inputGroup}>
-              <Text style={styles.label}>PAN Number *</Text>
+              <Text style={styles.label}>{t("register.panLabel")}</Text>
               <View style={styles.inputWrapper}>
                 <Ionicons
                   name="card-outline"
@@ -294,7 +294,7 @@ export default function RegisterScreen() {
                 />
                 <TextInput
                   style={styles.input}
-                  placeholder="ABCDE1234F"
+                  placeholder={t("register.panPlaceholder")}
                   value={pan}
                   onChangeText={setPan}
                   autoCapitalize="characters"
@@ -305,7 +305,7 @@ export default function RegisterScreen() {
 
             {/* Aadhaar */}
             <View style={styles.inputGroup}>
-              <Text style={styles.label}>Aadhaar Number *</Text>
+              <Text style={styles.label}>{t("register.aadhaarLabel")}</Text>
               <View style={styles.inputWrapper}>
                 <Ionicons
                   name="finger-print-outline"
@@ -315,7 +315,7 @@ export default function RegisterScreen() {
                 />
                 <TextInput
                   style={styles.input}
-                  placeholder="123456789012"
+                  placeholder={t("register.aadhaarPlaceholder")}
                   value={aadhaar}
                   onChangeText={setAadhaar}
                   keyboardType="numeric"
@@ -326,7 +326,7 @@ export default function RegisterScreen() {
 
             {/* Address (Optional) */}
             <View style={styles.inputGroup}>
-              <Text style={styles.label}>Address (Optional)</Text>
+              <Text style={styles.label}>{t("register.addressLabel")}</Text>
               <View style={styles.inputWrapper}>
                 <Ionicons
                   name="location-outline"
@@ -336,7 +336,7 @@ export default function RegisterScreen() {
                 />
                 <TextInput
                   style={styles.input}
-                  placeholder="Your address"
+                  placeholder={t("register.addressPlaceholder")}
                   value={address}
                   onChangeText={setAddress}
                   autoCapitalize="words"
@@ -353,15 +353,15 @@ export default function RegisterScreen() {
               {loading ? (
                 <ActivityIndicator color="#fff" />
               ) : (
-                <Text style={styles.registerButtonText}>Create Account</Text>
+                <Text style={styles.registerButtonText}>{t("register.submit")}</Text>
               )}
             </TouchableOpacity>
 
             {/* Footer */}
             <View style={styles.footer}>
-              <Text style={styles.footerText}>Already have an account? </Text>
+              <Text style={styles.footerText}>{t("register.haveAccount")}</Text>
               <TouchableOpacity onPress={() => router.back()}>
-                <Text style={styles.linkText}>Sign In</Text>
+                <Text style={styles.linkText}>{t("register.signIn")}</Text>
               </TouchableOpacity>
             </View>
           </View>

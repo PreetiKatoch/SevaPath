@@ -1,0 +1,54 @@
+import i18n from "i18next";
+import { initReactI18next } from "react-i18next";
+import * as Localization from "expo-localization";
+import AsyncStorage from "@react-native-async-storage/async-storage";
+
+import enCommon from "./locales/en/common.json";
+import enAuth from "./locales/en/auth.json";
+import hiCommon from "./locales/hi/common.json";
+import hiAuth from "./locales/hi/auth.json";
+
+export const SUPPORTED_LANGUAGES = ["en", "hi"] as const;
+export type SupportedLanguage = (typeof SUPPORTED_LANGUAGES)[number];
+
+export const LANGUAGE_STORAGE_KEY = "appLanguage";
+
+const resources = {
+  en: { common: enCommon, auth: enAuth },
+  hi: { common: hiCommon, auth: hiAuth },
+};
+
+function detectInitialLanguage(): SupportedLanguage {
+  const deviceLocale = Localization.getLocales()[0]?.languageCode;
+  return deviceLocale === "hi" ? "hi" : "en";
+}
+
+let initialized = false;
+
+/** Initializes i18next once, restoring the persisted language choice if one exists. */
+export async function initI18n(): Promise<void> {
+  if (initialized) return;
+  initialized = true;
+
+  let startingLanguage: SupportedLanguage = detectInitialLanguage();
+  try {
+    const stored = await AsyncStorage.getItem(LANGUAGE_STORAGE_KEY);
+    if (stored === "en" || stored === "hi") {
+      startingLanguage = stored;
+    }
+  } catch {
+    // AsyncStorage unavailable — fall back to device-locale detection above.
+  }
+
+  await i18n.use(initReactI18next).init({
+    resources,
+    lng: startingLanguage,
+    fallbackLng: "en",
+    ns: ["common", "auth"],
+    defaultNS: "common",
+    interpolation: { escapeValue: false },
+    compatibilityJSON: "v4",
+  });
+}
+
+export default i18n;

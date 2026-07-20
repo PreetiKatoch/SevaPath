@@ -6,10 +6,11 @@ import {
 import { Stack } from "expo-router";
 import { StatusBar } from "expo-status-bar";
 import "react-native-reanimated";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { Platform } from "react-native";
 
 import { useColorScheme } from "@/hooks/use-color-scheme";
+import { initI18n } from "@/i18n";
 
 export const unstable_settings = {
   anchor: "(tabs)",
@@ -17,6 +18,11 @@ export const unstable_settings = {
 
 export default function RootLayout() {
   const colorScheme = useColorScheme();
+  const [i18nReady, setI18nReady] = useState(false);
+
+  useEffect(() => {
+    initI18n().then(() => setI18nReady(true));
+  }, []);
 
   // On web, ensure scrollbars are always visible when content overflows
   useEffect(() => {
@@ -58,6 +64,12 @@ export default function RootLayout() {
       return () => { document.head.removeChild(style); };
     }
   }, []);
+
+  if (!i18nReady) {
+    // i18next resolves in a couple of ms (bundled JSON, no network); a brief blank
+    // frame here is preferable to screens flashing untranslated/fallback strings.
+    return null;
+  }
 
   return (
     <ThemeProvider value={colorScheme === "dark" ? DarkTheme : DefaultTheme}>
