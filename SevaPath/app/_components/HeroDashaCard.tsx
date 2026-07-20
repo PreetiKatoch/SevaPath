@@ -1,5 +1,5 @@
 import React from "react";
-import { Image, StyleSheet, Text, useWindowDimensions, View } from "react-native";
+import { Image, StyleSheet, Text, TouchableOpacity, useWindowDimensions, View } from "react-native";
 import { LinearGradient } from "expo-linear-gradient";
 import { useRouter } from "expo-router";
 import { useTranslation } from "react-i18next";
@@ -9,8 +9,8 @@ import GradientButton from "@/components/ui/GradientButton";
 import { colors, gradients, radius, spacing } from "@/constants/sevapath-theme";
 
 const HERO_GUEST_BG = require("@/assets/images/illustrations/hero-guest-bg.png");
-const GUEST_CARD_HEIGHT = 220;
-const GUEST_CARD_WIDTH = 260;
+const GUEST_CARD_HEIGHT = 210;
+const GUEST_CARD_WIDTH = 420;
 
 export type DashaSummary = {
   mahadashaPlanet: string;
@@ -59,11 +59,13 @@ export default function HeroDashaCard(props: Props) {
         >
           <Text style={styles.guestTitle}>{t("guestHero.title")}</Text>
           <Text style={styles.guestSubtitle}>{t("guestHero.body")}</Text>
-          <GradientButton
-            label={t("guestHero.cta")}
+          <TouchableOpacity
+            activeOpacity={0.85}
+            style={styles.guestCtaButton}
             onPress={() => router.push("/SignInContent")}
-            style={{ marginTop: spacing.md, alignSelf: "flex-start", minWidth: "90%" }}
-          />
+          >
+            <Text style={styles.guestCtaText}>{t("guestHero.cta")}</Text>
+          </TouchableOpacity>
           <View style={styles.guestTrustRow}>
             <Ionicons name="lock-closed" size={12} color="rgba(255,255,255,0.75)" />
             <Text style={styles.guestTrustText}>{t("guestHero.trust")}</Text>
@@ -157,6 +159,19 @@ const styles = StyleSheet.create({
     color: "rgba(255,255,255,0.85)",
     lineHeight: 17,
     maxWidth: "78%",
+  },
+  guestCtaButton: {
+    backgroundColor: colors.saffron[600],
+    borderRadius: radius.pill,
+    paddingVertical: 10,
+    paddingHorizontal: spacing.xl,
+    alignSelf: "flex-start",
+    marginTop: spacing.md,
+  },
+  guestCtaText: {
+    color: colors.white,
+    fontWeight: "700",
+    fontSize: 14,
   },
   guestTrustRow: {
     flexDirection: "row",
