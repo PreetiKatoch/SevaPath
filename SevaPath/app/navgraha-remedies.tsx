@@ -64,7 +64,7 @@ export default function NavagrahaRemediesScreen() {
             Navagraha Remedies
           </Text>
           <RNText style={styles.heroSubtitle}>
-            Match each Graha to practical Seva you can support through DigiSeva.
+            Match each Graha to practical Seva you can support through SevaPath.
           </RNText>
         </View>
 

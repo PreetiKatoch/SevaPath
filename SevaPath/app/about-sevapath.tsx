@@ -13,7 +13,7 @@ import {
   View,
 } from "react-native";
 
-export default function AboutDigiSeva() {
+export default function AboutSevaPath() {
   const navigation = useNavigation();
 
   const openWebsite = () =>
@@ -41,7 +41,7 @@ export default function AboutDigiSeva() {
 
           {/* Title Text */}
           <View style={styles.headerTitles}>
-            <Text style={styles.appTitle}>DigiSeva</Text>
+            <Text style={styles.appTitle}>SevaPath</Text>
             <Text style={styles.appSubtitle}>Bridging Tech & Tradition</Text>
           </View>
         </View>
@@ -56,7 +56,7 @@ export default function AboutDigiSeva() {
           <View style={styles.textSection}>
             <Text style={styles.sectionHeader}>Who We Are</Text>
             <Text style={styles.bodyText}>
-              DigiSeva is a modern platform dedicated to simplifying
+              SevaPath is a modern platform dedicated to simplifying
               philanthropy. We bridge the gap between donors and meaningful
               causes like AnnaDaan and GauSeva through transparent technology.
             </Text>

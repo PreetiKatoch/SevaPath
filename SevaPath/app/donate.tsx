@@ -450,7 +450,7 @@ export default function DonatePage() {
             </TouchableOpacity>
 
             <Text style={styles.secureText}>
-              🔒 100% Secure Payment by DigiSeva
+              🔒 100% Secure Payment by SevaPath
             </Text>
           </Surface>
         </ScrollView>

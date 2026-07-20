@@ -57,12 +57,12 @@ export default function HomeHeader() {
   };
 
   // Display user's name (no formatting needed)
-  const displayName = userName || '';
+  const displayName = userName || "";
 
   return (
     <View style={styles.header}>
       <View style={styles.titleBlock}>
-        <TouchableOpacity onPress={() => router.push("/aboutDigiSeva")}>
+        <TouchableOpacity onPress={() => router.push("/about-sevapath")}>
           <Text variant="titleLarge" style={styles.appName}>
             SevaPath
           </Text>
