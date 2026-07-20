@@ -1,0 +1,12 @@
+{
+  "activePlanet": "Your Active Planet",
+  "about": "About {{planet}}",
+  "strongWhen": "{{planet}} is strong when you:",
+  "recommendedSeva": "Recommended Seva",
+  "viewNGOsAndDonate": "View NGOs & Donate",
+  "remediesGuidance": "Remedies & Guidance",
+  "remediesGuidanceBody": "Charity, humility, and consistent good deeds are the best remedies for {{planet}}.",
+  "learnMore": "Learn more about {{planet}} ›",
+  "mantraFor": "Mantra for {{planet}}",
+  "matchingNGOs": "{{count}} NGOs supporting {{cause}}"
+}

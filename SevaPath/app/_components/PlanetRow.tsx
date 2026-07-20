@@ -15,8 +15,8 @@ type Props = {
 
 /**
  * "Explore by Planet" row on Home — supersedes the old NavagrahaCard carousel with a
- * simpler icon row built on the shared PlanetAvatar primitive. Routes to the interim
- * navgraha-remedies screen until the dedicated Planet Detail screen ships.
+ * simpler icon row built on the shared PlanetAvatar primitive, routing to the
+ * dedicated Planet Detail screen.
  */
 export default function PlanetRow({ activeGraha, title }: Props) {
   const router = useRouter();
@@ -32,7 +32,7 @@ export default function PlanetRow({ activeGraha, title }: Props) {
             icon={g.icon}
             chipColor={g.chipColor}
             active={activeGraha === g.key}
-            onPress={() => router.push(`/navgraha-remedies?graha=${g.key}`)}
+            onPress={() => router.push(`/planet/${g.key}`)}
           />
         ))}
       </ScrollView>

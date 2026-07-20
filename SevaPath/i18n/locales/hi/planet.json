@@ -1,0 +1,12 @@
+{
+  "activePlanet": "आपका सक्रिय ग्रह",
+  "about": "{{planet}} के बारे में",
+  "strongWhen": "{{planet}} तब मजबूत होता है जब आप:",
+  "recommendedSeva": "अनुशंसित सेवा",
+  "viewNGOsAndDonate": "एनजीओ देखें और दान करें",
+  "remediesGuidance": "उपाय और मार्गदर्शन",
+  "remediesGuidanceBody": "दान, विनम्रता और निरंतर अच्छे कर्म {{planet}} के लिए सर्वोत्तम उपाय हैं।",
+  "learnMore": "{{planet}} के बारे में और जानें ›",
+  "mantraFor": "{{planet}} के लिए मंत्र",
+  "matchingNGOs": "{{cause}} का समर्थन करने वाले {{count}} एनजीओ"
+}
