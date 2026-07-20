@@ -28,6 +28,9 @@ export const API_ENDPOINTS = {
   NGO_DETAIL: (id: string) => `${API_BASE_URL}/ngo/${id}`,
   NGO_SEARCH: `${API_BASE_URL}/search/ngos`,
   NGO_DASHA_TAGS: (id: string) => `${API_BASE_URL}/ngo/${id}/dasha-tags`,
+
+  // Causes (admin-defined, used for "Browse by Cause")
+  CAUSES: `${API_BASE_URL}/api/causes`,
   
   // Donations
   CREATE_DONATION: `${API_BASE_URL}/api/donations/one-time`,

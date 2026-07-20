@@ -1,0 +1,10 @@
+{
+  "greeting": "नमस्ते, {{name}}",
+  "guestGreeting": "नमस्ते 🙏",
+  "tagline": "आपकी कर्म यात्रा, आपकी सेवा",
+  "explorePlanet": "ग्रह के अनुसार सेवा खोजें",
+  "browseCause": "कारण के अनुसार खोजें",
+  "featuredNGOs": "विशेष एनजीओ",
+  "impactSoFar": "अब तक का प्रभाव",
+  "joinSevaCircle": "सेवा सर्कल में शामिल हों"
+}

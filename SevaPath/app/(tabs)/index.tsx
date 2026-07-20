@@ -1,31 +1,105 @@
-import React from "react";
-import { ScrollView, StyleSheet, View } from "react-native";
+import React, { useCallback, useState } from "react";
+import { ScrollView, StyleSheet, Text, View } from "react-native";
+import AsyncStorage from "@react-native-async-storage/async-storage";
+import { useFocusEffect } from "expo-router";
+import { useTranslation } from "react-i18next";
 
 import HomeHeader from "../_components/HomeHeader";
-import ImpactCard from "../_components/ImpactCard";
-import NavagrahaCard from "../_components/NavagrahaCard";
+import HeroDashaCard, { DashaSummary } from "../_components/HeroDashaCard";
+import PlanetRow from "../_components/PlanetRow";
+import CauseGrid from "../_components/CauseGrid";
 import SevaCircleCard from "../_components/SevaCircleCard";
+import FeaturedNGOs from "../_components/FeaturedNGOs";
+import ImpactStats from "../_components/ImpactStats";
+import ApiService from "@/services/api.service";
+import { colors, spacing } from "@/constants/sevapath-theme";
+
+type HeroState =
+  | { status: "loading" }
+  | { status: "guest" }
+  | { status: "needsBirthDetails" }
+  | { status: "ready"; data: DashaSummary };
 
 export default function HomeScreen() {
+  const { t } = useTranslation("home");
+  const [userName, setUserName] = useState("");
+  const [hero, setHero] = useState<HeroState>({ status: "loading" });
+
+  useFocusEffect(
+    useCallback(() => {
+      loadHero();
+    }, [])
+  );
+
+  const loadHero = async () => {
+    const token = await AsyncStorage.getItem("userToken");
+    const name = await AsyncStorage.getItem("userName");
+    setUserName(name || "");
+
+    if (!token) {
+      setHero({ status: "guest" });
+      return;
+    }
+
+    try {
+      const [periods, recs]: [any, any] = await Promise.all([
+        ApiService.getDashaPeriods(),
+        ApiService.getRecommendations(),
+      ]);
+
+      const topRec = recs?.recommendations?.[0];
+
+      setHero({
+        status: "ready",
+        data: {
+          mahadashaPlanet: periods.mahadasha.planet,
+          antardashaPlanet: periods.antardasha.planet,
+          antardashaEndDate: periods.antardasha.end_date,
+          recommendation: topRec
+            ? { cause: topRec.recommended_cause, description: topRec.description }
+            : null,
+        },
+      });
+    } catch (error: any) {
+      // Most common cause: donor has no birth details saved yet (404 from the API).
+      setHero({ status: "needsBirthDetails" });
+    }
+  };
+
   return (
-    <ScrollView
-      style={styles.container}
-      contentContainerStyle={{ flexGrow: 1, paddingBottom: 30 }}
-    >
+    <ScrollView style={styles.container} contentContainerStyle={styles.content}>
       <HomeHeader />
 
-      <View style={styles.mainContent}>
-        <View style={styles.astroSection}>
-          <NavagrahaCard />
-        </View>
+      <Text style={styles.greeting}>
+        {userName ? t("greeting", { name: userName }) : t("guestGreeting")}
+      </Text>
+      <Text style={styles.tagline}>{t("tagline")} 💜</Text>
 
-        <View style={styles.impactSection}>
-          <ImpactCard />
-        </View>
+      <View style={styles.section}>
+        <HeroDashaCard {...hero} />
+      </View>
 
-        <View style={styles.sevaSection}>
-          <SevaCircleCard />
-        </View>
+      <View style={styles.section}>
+        <PlanetRow
+          title={t("explorePlanet")}
+          activeGraha={hero.status === "ready" ? hero.data.mahadashaPlanet : null}
+        />
+      </View>
+
+      <View style={styles.section}>
+        <CauseGrid title={t("browseCause")} />
+      </View>
+
+      <View style={styles.section}>
+        <SevaCircleCard />
+      </View>
+
+      <View style={styles.section}>
+        <FeaturedNGOs title={t("featuredNGOs")} />
+      </View>
+
+      <View style={styles.section}>
+        <ImpactStats title={t("impactSoFar")} />
       </View>
     </ScrollView>
   );
@@ -34,17 +108,25 @@ export default function HomeScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: "#FFFFFF",
-    paddingHorizontal: 10,
+    backgroundColor: colors.cream,
   },
-  mainContent: {
-    gap: 1,
+  content: {
+    paddingHorizontal: spacing.lg,
+    paddingBottom: spacing.xxxl,
   },
-  astroSection: {
-    marginBottom: 8,
+  greeting: {
+    fontSize: 22,
+    fontWeight: "800",
+    color: colors.ink[900],
+    marginTop: spacing.xs,
   },
-  impactSection: {
-    marginBottom: 8,
+  tagline: {
+    fontSize: 14,
+    color: colors.ink[500],
+    marginTop: 2,
+    marginBottom: spacing.lg,
   },
-  sevaSection: {},
+  section: {
+    marginBottom: spacing.xxl,
+  },
 });

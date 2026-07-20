@@ -216,6 +216,18 @@ class ApiService {
     });
   }
 
+  // ==================== CAUSES ====================
+
+  async getCauses() {
+    return this.request<{
+      id: string;
+      cause_code: string;
+      display_name: string;
+      description: string | null;
+      display_order: number;
+    }[]>(API_ENDPOINTS.CAUSES, {}, false);
+  }
+
   // ==================== NGOs ====================
 
   async getNGOs(params?: {

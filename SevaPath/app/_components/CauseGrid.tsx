@@ -1,0 +1,73 @@
+import React, { useEffect, useState } from "react";
+import { StyleSheet, Text, TouchableOpacity, View } from "react-native";
+import { useRouter } from "expo-router";
+
+import ApiService from "@/services/api.service";
+import CauseIcon from "@/components/illustrations/CauseIcon";
+import SectionHeader from "@/components/ui/SectionHeader";
+import { colors, spacing, type } from "@/constants/sevapath-theme";
+
+type Cause = {
+  id: string;
+  cause_code: string;
+  display_name: string;
+};
+
+/**
+ * "Browse by Cause" grid — backend-driven via the existing (previously-unused-by-
+ * the-frontend) GET /api/causes endpoint, replacing the old hardcoded cause list.
+ * This is the corrected, correctly-named successor to the old app/_components/ImpactCard.tsx,
+ * which was actually this cause carousel mislabeled under an "impact" filename.
+ */
+export default function CauseGrid({ title }: { title: string }) {
+  const router = useRouter();
+  const [causes, setCauses] = useState<Cause[]>([]);
+
+  useEffect(() => {
+    ApiService.getCauses()
+      .then((data) => setCauses(data.slice(0, 8)))
+      .catch((error) => console.error("Failed to load causes:", error));
+  }, []);
+
+  if (causes.length === 0) return null;
+
+  return (
+    <View>
+      <SectionHeader title={title} actionLabel="View all" onPressAction={() => router.push("/ngos")} />
+      <View style={styles.grid}>
+        {causes.map((cause) => (
+          <TouchableOpacity
+            key={cause.id}
+            style={styles.item}
+            activeOpacity={0.8}
+            onPress={() => router.push(`/ngos?cause=${cause.cause_code}`)}
+          >
+            <CauseIcon cause={cause.display_name} size={52} />
+            <Text style={styles.label} numberOfLines={2}>
+              {cause.display_name}
+            </Text>
+          </TouchableOpacity>
+        ))}
+      </View>
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  grid: {
+    flexDirection: "row",
+    flexWrap: "wrap",
+    gap: spacing.lg,
+  },
+  item: {
+    alignItems: "center",
+    width: 72,
+  },
+  label: {
+    marginTop: 6,
+    fontSize: type.caption.fontSize,
+    fontWeight: "600",
+    color: colors.ink[700],
+    textAlign: "center",
+  },
+});

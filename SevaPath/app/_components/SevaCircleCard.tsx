@@ -1,18 +1,13 @@
-import { LinearGradient } from "expo-linear-gradient"; // Using gradient instead of image
+import { LinearGradient } from "expo-linear-gradient";
 import { useRouter } from "expo-router";
 import React from "react";
-import {
-  Platform,
-  StyleSheet,
-  TouchableOpacity,
-  useWindowDimensions,
-  View,
-} from "react-native";
+import { Platform, StyleSheet, TouchableOpacity, View } from "react-native";
 import { Text } from "react-native-paper";
+
+import { gradients, radius } from "@/constants/sevapath-theme";
 
 export default function SevaCircleCard() {
   const router = useRouter();
-  const { width } = useWindowDimensions();
 
   // Navigate to Universal Donate with Seva Circle params
   const handleJoinSevaCircle = () => {
@@ -30,9 +25,8 @@ export default function SevaCircleCard() {
   return (
     <View style={styles.cardContainer}>
       <View style={styles.card}>
-        {/* Replaced ImageBackground with 'Growth Green' Gradient */}
         <LinearGradient
-          colors={["#11340e", "#1e5e28", "#4caf50"]} // Deep green to vibrant leaf green
+          colors={gradients.sevaCircle}
           start={{ x: 0, y: 0 }}
           end={{ x: 1, y: 1 }}
           style={styles.gradientContainer}
@@ -69,7 +63,7 @@ const styles = StyleSheet.create({
     maxWidth: Platform.OS === "web" ? "100%" : undefined,
   },
   card: {
-    borderRadius: 16,
+    borderRadius: radius.xl,
     elevation: 4,
     shadowColor: "#093824",
     shadowOffset: { width: 0, height: 2 },

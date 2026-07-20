@@ -6,9 +6,11 @@ import AsyncStorage from "@react-native-async-storage/async-storage";
 import enCommon from "./locales/en/common.json";
 import enAuth from "./locales/en/auth.json";
 import enMySeva from "./locales/en/mySeva.json";
+import enHome from "./locales/en/home.json";
 import hiCommon from "./locales/hi/common.json";
 import hiAuth from "./locales/hi/auth.json";
 import hiMySeva from "./locales/hi/mySeva.json";
+import hiHome from "./locales/hi/home.json";
 
 export const SUPPORTED_LANGUAGES = ["en", "hi"] as const;
 export type SupportedLanguage = (typeof SUPPORTED_LANGUAGES)[number];
@@ -16,8 +18,8 @@ export type SupportedLanguage = (typeof SUPPORTED_LANGUAGES)[number];
 export const LANGUAGE_STORAGE_KEY = "appLanguage";
 
 const resources = {
-  en: { common: enCommon, auth: enAuth, mySeva: enMySeva },
-  hi: { common: hiCommon, auth: hiAuth, mySeva: hiMySeva },
+  en: { common: enCommon, auth: enAuth, mySeva: enMySeva, home: enHome },
+  hi: { common: hiCommon, auth: hiAuth, mySeva: hiMySeva, home: hiHome },
 };
 
 function detectInitialLanguage(): SupportedLanguage {
@@ -46,7 +48,7 @@ export async function initI18n(): Promise<void> {
     resources,
     lng: startingLanguage,
     fallbackLng: "en",
-    ns: ["common", "auth", "mySeva"],
+    ns: ["common", "auth", "mySeva", "home"],
     defaultNS: "common",
     interpolation: { escapeValue: false },
     compatibilityJSON: "v4",
