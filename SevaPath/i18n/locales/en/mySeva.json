@@ -1,4 +1,5 @@
 {
+  "greeting": "Namaste, {{name}}",
   "guest": {
     "heroTitle": "Heal Karma with Seva",
     "heroSubtitle": "Align your giving with your stars.",

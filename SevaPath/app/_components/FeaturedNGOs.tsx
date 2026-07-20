@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { ScrollView, StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import { useRouter } from "expo-router";
+import { useTranslation } from "react-i18next";
 
 import ApiService from "@/services/api.service";
 import NGOCardArt from "@/components/illustrations/NGOCardArt";
@@ -18,6 +19,7 @@ type FeaturedNGO = {
 /** Home's "Featured NGOs" — real NGOs from the search endpoint, sorted by real rating. */
 export default function FeaturedNGOs({ title }: { title: string }) {
   const router = useRouter();
+  const { t } = useTranslation("common");
   const [ngos, setNgos] = useState<FeaturedNGO[]>([]);
 
   useEffect(() => {
@@ -40,7 +42,7 @@ export default function FeaturedNGOs({ title }: { title: string }) {
 
   return (
     <View>
-      <SectionHeader title={title} actionLabel="View all" onPressAction={() => router.push("/ngos")} />
+      <SectionHeader title={title} actionLabel={t("viewAll")} onPressAction={() => router.push("/ngos")} />
       <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.row}>
         {ngos.map((ngo) => (
           <TouchableOpacity

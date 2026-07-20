@@ -101,12 +101,6 @@ export default function RootLayout() {
         */}
         <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
 
-        {/* Modal Exception */}
-        <Stack.Screen
-          name="modal"
-          options={{ presentation: "modal", title: "Modal" }}
-        />
-
         {/* All other screens (donate, ngos, etc.) will inherit the Global Options above */}
       </Stack>
       <StatusBar style="light" />

@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import { useRouter } from "expo-router";
+import { useTranslation } from "react-i18next";
 
 import ApiService from "@/services/api.service";
 import CauseIcon from "@/components/illustrations/CauseIcon";
@@ -21,6 +22,7 @@ type Cause = {
  */
 export default function CauseGrid({ title }: { title: string }) {
   const router = useRouter();
+  const { t } = useTranslation("common");
   const [causes, setCauses] = useState<Cause[]>([]);
 
   useEffect(() => {
@@ -33,7 +35,7 @@ export default function CauseGrid({ title }: { title: string }) {
 
   return (
     <View>
-      <SectionHeader title={title} actionLabel="View all" onPressAction={() => router.push("/ngos")} />
+      <SectionHeader title={title} actionLabel={t("viewAll")} onPressAction={() => router.push("/ngos")} />
       <View style={styles.grid}>
         {causes.map((cause) => (
           <TouchableOpacity

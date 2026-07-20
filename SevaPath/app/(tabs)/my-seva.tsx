@@ -217,7 +217,7 @@ export default function MySevaScreen() {
       <ScrollView style={styles.container} contentContainerStyle={styles.scroll}>
         <View style={styles.headerRow}>
           <View>
-            <Text style={styles.greeting}>{`Namaste, ${userName}`}</Text>
+            <Text style={styles.greeting}>{t("greeting", { name: userName })}</Text>
             <Text style={styles.subGreeting}>{t("noBirthDetails.subGreeting")}</Text>
           </View>
           <View style={styles.avatar}>
@@ -254,7 +254,7 @@ export default function MySevaScreen() {
     <ScrollView style={styles.container} contentContainerStyle={styles.scroll}>
       <View style={styles.headerRow}>
         <View>
-          <Text style={styles.greeting}>{`Namaste, ${userName}`}</Text>
+          <Text style={styles.greeting}>{t("greeting", { name: userName })}</Text>
           <Text style={styles.subGreeting}>{t("dashboard.subGreeting")}</Text>
         </View>
         <View style={styles.avatar}>
