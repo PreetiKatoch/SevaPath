@@ -1,11 +1,13 @@
 import { useRouter } from "expo-router";
 import React from "react";
-import { StyleSheet, TouchableOpacity, View } from "react-native";
+import { Image, StyleSheet, TouchableOpacity, View } from "react-native";
 import { Text } from "react-native-paper";
 import { useTranslation } from "react-i18next";
 
-import SproutMotif from "@/components/illustrations/SproutMotif";
 import { colors, radius, spacing } from "@/constants/sevapath-theme";
+
+const SPROUT_IMAGE = require("@/assets/images/illustrations/seva-circle-sprout.png");
+const SPROUT_SIZE = 92;
 
 export default function SevaCircleCard() {
   const router = useRouter();
@@ -37,7 +39,9 @@ export default function SevaCircleCard() {
         </TouchableOpacity>
       </View>
 
-      <SproutMotif size={92} />
+      <View style={styles.sproutWrapper}>
+        <Image source={SPROUT_IMAGE} style={styles.sproutImage} resizeMode="cover" />
+      </View>
     </View>
   );
 }
@@ -83,5 +87,16 @@ const styles = StyleSheet.create({
     color: colors.white,
     fontWeight: "700",
     fontSize: 14,
+  },
+  sproutWrapper: {
+    width: SPROUT_SIZE,
+    height: SPROUT_SIZE,
+    borderRadius: SPROUT_SIZE / 2,
+    overflow: "hidden",
+    backgroundColor: colors.saffron[100],
+  },
+  sproutImage: {
+    width: SPROUT_SIZE,
+    height: SPROUT_SIZE,
   },
 });

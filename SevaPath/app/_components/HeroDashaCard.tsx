@@ -9,7 +9,7 @@ import GradientButton from "@/components/ui/GradientButton";
 import { colors, gradients, radius, spacing } from "@/constants/sevapath-theme";
 
 const HERO_GUEST_BG = require("@/assets/images/illustrations/hero-guest-bg.png");
-const GUEST_CARD_HEIGHT = 440;
+const GUEST_CARD_HEIGHT = 320;
 
 export type DashaSummary = {
   mahadashaPlanet: string;
@@ -48,7 +48,7 @@ export default function HeroDashaCard(props: Props) {
         <Image
           source={HERO_GUEST_BG}
           style={[styles.guestCardImage, { width: cardWidth, height: GUEST_CARD_HEIGHT }]}
-          resizeMode="cover"
+          resizeMode="contain"
         />
         <LinearGradient
           colors={["rgba(21,17,42,0.82)", "rgba(21,17,42,0.5)", "rgba(21,17,42,0.05)"]}
@@ -61,7 +61,7 @@ export default function HeroDashaCard(props: Props) {
           <GradientButton
             label={t("guestHero.cta")}
             onPress={() => router.push("/SignInContent")}
-            style={{ marginTop: spacing.lg, alignSelf: "flex-start" }}
+            style={{ marginTop: spacing.md, alignSelf: "flex-start" }}
           />
           <View style={styles.guestTrustRow}>
             <Ionicons name="lock-closed" size={12} color="rgba(255,255,255,0.75)" />
@@ -140,27 +140,28 @@ const styles = StyleSheet.create({
   },
   guestOverlay: {
     flex: 1,
-    padding: spacing.xl,
+    padding: spacing.lg,
     justifyContent: "center",
   },
   guestTitle: {
-    fontSize: 20,
+    fontSize: 17,
     fontWeight: "800",
     color: colors.white,
-    marginBottom: spacing.sm,
-    maxWidth: "80%",
+    marginBottom: spacing.xs,
+    maxWidth: "78%",
+    lineHeight: 21,
   },
   guestSubtitle: {
-    fontSize: 14,
+    fontSize: 12.5,
     color: "rgba(255,255,255,0.85)",
-    lineHeight: 20,
-    maxWidth: "80%",
+    lineHeight: 17,
+    maxWidth: "78%",
   },
   guestTrustRow: {
     flexDirection: "row",
     alignItems: "center",
     gap: 6,
-    marginTop: spacing.md,
+    marginTop: spacing.sm,
   },
   guestTrustText: {
     fontSize: 11,
