@@ -75,30 +75,30 @@ export default function HomeScreen() {
       <Text style={[styles.greeting, { fontSize: 18 * scale }]}>
         {userName ? t("greeting", { name: userName }) : t("guestGreeting")}
       </Text>
-      <Text style={[styles.tagline, { fontSize: 12 * scale, marginBottom: spacing.sm * scale }]}>
+      <Text style={[styles.tagline, { fontSize: 12 * scale, marginBottom: (spacing.sm + 10) * scale }]}>
         {t("tagline")} 💜
       </Text>
 
-      <View style={[styles.section, { marginBottom: spacing.sm * scale }]}>
+      <View style={[styles.section, { marginBottom: (spacing.sm + 10) * scale }]}>
         <HeroDashaCard {...hero} />
       </View>
 
-      <View style={[styles.section, { marginBottom: spacing.sm * scale }]}>
+      <View style={[styles.section, { marginBottom: (spacing.sm + 10) * scale }]}>
         <PlanetRow
           title={t("explorePlanet")}
           activeGraha={hero.status === "ready" ? hero.data.mahadashaPlanet : null}
         />
       </View>
 
-      <View style={[styles.section, { marginBottom: spacing.sm * scale }]}>
+      <View style={[styles.section, { marginBottom: (spacing.sm + 10) * scale }]}>
         <CauseGrid title={t("browseCause")} />
       </View>
 
-      <View style={[styles.section, { marginBottom: spacing.sm * scale }]}>
+      <View style={[styles.section, { marginBottom: (spacing.sm + 10) * scale }]}>
         <SevaCircleCard />
       </View>
 
-      <View style={[styles.section, { marginBottom: spacing.sm * scale }]}>
+      <View style={[styles.section, { marginBottom: (spacing.sm + 10) * scale }]}>
         <NGOPromoBanner />
       </View>
 
@@ -114,7 +114,7 @@ const styles = StyleSheet.create({
   },
   content: {
     paddingHorizontal: spacing.lg,
-    paddingBottom: spacing.sm,
+    paddingBottom: spacing.sm + 10,
   },
   greeting: {
     fontSize: 18,

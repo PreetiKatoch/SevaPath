@@ -44,7 +44,7 @@ export default function CauseGrid({ title }: { title: string }) {
         <ScrollView
           horizontal
           showsHorizontalScrollIndicator={false}
-          contentContainerStyle={[styles.row, { gap: spacing.md * scale }]}
+          contentContainerStyle={[styles.row, { gap: (spacing.md + 10) * scale }]}
         >
           {causes.map((cause) => (
             <TouchableOpacity

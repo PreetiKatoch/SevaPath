@@ -24,7 +24,7 @@ export default function NGOPromoBanner() {
 
   return (
     <TouchableOpacity
-      style={[styles.card, { padding: spacing.sm * scale }]}
+      style={[styles.card, { padding: (spacing.sm + 10) * scale }]}
       activeOpacity={0.85}
       onPress={() => router.push("/ngos")}
     >

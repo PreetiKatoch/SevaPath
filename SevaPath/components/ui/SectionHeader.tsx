@@ -13,7 +13,7 @@ type Props = {
 export default function SectionHeader({ title, actionLabel, onPressAction }: Props) {
   const scale = useHomeScale();
   return (
-    <View style={[styles.row, { marginBottom: 6 * scale }]}>
+    <View style={[styles.row, { marginBottom: 16 * scale }]}>
       <Text style={[styles.title, { fontSize: (type.title.fontSize - 4) * scale }]}>{title}</Text>
       {actionLabel && onPressAction && (
         <TouchableOpacity onPress={onPressAction} hitSlop={8}>

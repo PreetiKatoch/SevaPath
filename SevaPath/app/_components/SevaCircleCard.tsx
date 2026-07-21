@@ -30,7 +30,7 @@ export default function SevaCircleCard() {
   };
 
   return (
-    <View style={[styles.card, { padding: spacing.sm * scale }]}>
+    <View style={[styles.card, { padding: (spacing.sm + 10) * scale }]}>
       <View style={styles.textContainer}>
         <Text style={[styles.title, { fontSize: 15 * scale }]}>{t("sevaCircle.title")}</Text>
         <Text style={[styles.subtitle, { fontSize: 11.5 * scale, lineHeight: 14 * scale }]} numberOfLines={2}>

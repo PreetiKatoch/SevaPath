@@ -37,7 +37,7 @@ export default function PlanetRow({ activeGraha, title }: Props) {
         <ScrollView
           horizontal
           showsHorizontalScrollIndicator={false}
-          contentContainerStyle={[styles.row, { gap: spacing.sm * scale }]}
+          contentContainerStyle={[styles.row, { gap: (spacing.sm + 10) * scale }]}
         >
           {GRAHAS.map((g) => (
             <PlanetAvatar

@@ -44,7 +44,7 @@ export default function ImpactStats({ title }: { title: string }) {
   if (!loggedIn) return null;
 
   return (
-    <View style={[styles.wrapper, { marginBottom: spacing.sm * scale }]}>
+    <View style={[styles.wrapper, { marginBottom: (spacing.sm + 10) * scale }]}>
       <SectionHeader title={title} />
       <PremiumCard>
         <View style={styles.row}>
