@@ -16,6 +16,7 @@ import {
   View,
 } from "react-native";
 import ApiService from "../services/api.service";
+import { goBack } from "@/utils/navigation";
 
 export default function RegisterScreen() {
   const router = useRouter();
@@ -153,7 +154,7 @@ export default function RegisterScreen() {
             <View style={styles.headerContainer}>
               <TouchableOpacity
                 style={styles.backButton}
-                onPress={() => router.back()}
+                onPress={() => goBack(router)}
               >
                 <Ionicons name="arrow-back" size={24} color="#211b3b" />
               </TouchableOpacity>
@@ -360,7 +361,7 @@ export default function RegisterScreen() {
             {/* Footer */}
             <View style={styles.footer}>
               <Text style={styles.footerText}>{t("register.haveAccount")}</Text>
-              <TouchableOpacity onPress={() => router.back()}>
+              <TouchableOpacity onPress={() => router.replace("/SignInContent")}>
                 <Text style={styles.linkText}>{t("register.signIn")}</Text>
               </TouchableOpacity>
             </View>

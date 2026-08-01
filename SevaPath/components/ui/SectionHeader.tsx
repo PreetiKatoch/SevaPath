@@ -1,4 +1,4 @@
-import React from "react";
+﻿import React from "react";
 import { StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import { colors, type } from "@/constants/sevapath-theme";
 import { useHomeScale } from "@/utils/useHomeScale";
@@ -13,8 +13,8 @@ type Props = {
 export default function SectionHeader({ title, actionLabel, onPressAction }: Props) {
   const scale = useHomeScale();
   return (
-    <View style={[styles.row, { marginBottom: 16 * scale }]}>
-      <Text style={[styles.title, { fontSize: (type.title.fontSize - 4) * scale }]}>{title}</Text>
+    <View style={[styles.row, { marginBottom: 8 * scale }]}>
+      <Text style={[styles.title, { fontSize: (type.title.fontSize - 6) * scale }]}>{title}</Text>
       {actionLabel && onPressAction && (
         <TouchableOpacity onPress={onPressAction} hitSlop={8}>
           <Text style={[styles.action, { fontSize: (type.caption.fontSize + 1) * scale }]}>
@@ -41,3 +41,4 @@ const styles = StyleSheet.create({
     color: colors.purple[600],
   },
 });
+

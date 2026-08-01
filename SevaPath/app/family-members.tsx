@@ -14,6 +14,7 @@ import {
 } from "react-native";
 import { useTranslation } from "react-i18next";
 import ApiService from "../services/api.service";
+import { goBack } from "@/utils/navigation";
 
 interface FamilyMemberListItem {
   id: string;
@@ -182,7 +183,7 @@ export default function FamilyMembersScreen() {
         <View style={styles.header}>
           <TouchableOpacity
             style={styles.backButton}
-            onPress={() => router.back()}
+            onPress={() => goBack(router)}
           >
             <MaterialCommunityIcons
               name="arrow-left"

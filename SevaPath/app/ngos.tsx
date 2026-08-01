@@ -3,6 +3,7 @@ import { useLocalSearchParams, useRouter } from "expo-router";
 import React, { useEffect, useState } from "react";
 import {
   ActivityIndicator,
+  Image,
   RefreshControl,
   ScrollView,
   StyleSheet,
@@ -13,12 +14,43 @@ import {
 import { useTranslation } from "react-i18next";
 
 import ApiService from "@/services/api.service";
-import NGOCardArt from "@/components/illustrations/NGOCardArt";
+
+const trimNGOName = (name: string) =>
+  name
+    .replace(/\s+(Foundation|Trust|Society|Organisati?on)$/i, "")
+    .replace(/\s*\([^)]*\)\s*$/, "")
+    .trim();
+
+const formatCause = (cause: string) =>
+  cause.replace(/_/g, " ").replace(/women empowerment/i, "Women Welfare");
 import RatingStars from "@/components/ui/RatingStars";
 import VerifiedBadge from "@/components/ui/VerifiedBadge";
 import PremiumCard from "@/components/ui/PremiumCard";
 import GradientButton from "@/components/ui/GradientButton";
 import { colors, radius, spacing, type } from "@/constants/sevapath-theme";
+
+const CARD_COLORS = [colors.cream, colors.purple[100], colors.saffron[100]];
+
+function getCauseImageSource(cause: string) {
+  const p = cause.toLowerCase().replace(/_/g, " ");
+  if (p.includes("educat") || p.includes("school") || p.includes("vidya") || p.includes("child"))
+    return require("@/assets/images/causes/cause-education.png");
+  if (p.includes("food") || p.includes("hunger") || p.includes("anna") || p.includes("nutrition"))
+    return require("@/assets/images/causes/cause-food.png");
+  if (p.includes("elder") || p.includes("senior") || p.includes("health") || p.includes("medic") || p.includes("hospital"))
+    return require("@/assets/images/causes/cause-health.png");
+  if (p.includes("animal") || p.includes("cow") || p.includes("gau") || p.includes("pashu") || p.includes("wildlife"))
+    return require("@/assets/images/causes/cause-animals.png");
+  if (p.includes("environ") || p.includes("tree") || p.includes("forest") || p.includes("climate"))
+    return require("@/assets/images/causes/cause-environment.png");
+  if (p.includes("women") || p.includes("mahila") || p.includes("girl") || p.includes("maternal"))
+    return require("@/assets/images/causes/cause-women-care.png");
+  if (p.includes("blood") || p.includes("rakta"))
+    return require("@/assets/images/causes/cause-blood.png");
+  if (p.includes("veteran") || p.includes("soldier") || p.includes("military") || p.includes("army") || p.includes("defence") || p.includes("defense"))
+    return require("@/assets/images/causes/cause-veterans.png");
+  return require("@/assets/images/causes/cause-general.png");
+}
 
 type NGO = {
   id: string;
@@ -118,14 +150,18 @@ export default function NGOsScreen() {
             <Text style={styles.emptyText}>{t("empty")}</Text>
           </View>
         ) : (
-          ngos.map((ngo) => (
-            <PremiumCard key={ngo.id} style={styles.card}>
+          ngos.map((ngo, index) => (
+            <PremiumCard key={ngo.id} style={[styles.card, { backgroundColor: CARD_COLORS[index % 3] }]}>
               <View style={styles.cardRow}>
-                <NGOCardArt cause={ngo.cause} variant="thumbnail" />
+                <Image
+                  source={getCauseImageSource(ngo.cause)}
+                  style={styles.cardImage}
+                  resizeMode="cover"
+                />
                 <View style={styles.cardText}>
                   <View style={styles.nameRow}>
                     <Text style={styles.ngoName} numberOfLines={1}>
-                      {ngo.name}
+                      {trimNGOName(ngo.name)}
                     </Text>
                     <TouchableOpacity onPress={() => toggleFavorite(ngo.id)} hitSlop={8}>
                       <Ionicons
@@ -140,7 +176,7 @@ export default function NGOsScreen() {
                   </Text>
                   <View style={styles.metaRow}>
                     <View style={styles.causePill}>
-                      <Text style={styles.causePillText}>{ngo.cause}</Text>
+                      <Text style={styles.causePillText}>{formatCause(ngo.cause)}</Text>
                     </View>
                     <VerifiedBadge />
                     {ngo.rating > 0 && <RatingStars value={ngo.rating} size={12} />}
@@ -186,6 +222,7 @@ const styles = StyleSheet.create({
   listContent: { padding: spacing.lg },
 
   card: { marginBottom: spacing.lg },
+  cardImage: { width: 56, height: 56, borderRadius: radius.md },
   cardRow: { flexDirection: "row", alignItems: "flex-start" },
   cardText: { flex: 1, marginLeft: spacing.md },
   nameRow: { flexDirection: "row", justifyContent: "space-between", alignItems: "center" },

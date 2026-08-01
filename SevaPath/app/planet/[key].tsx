@@ -1,23 +1,44 @@
 import React, { useEffect, useState } from "react";
-import { Image, ScrollView, StyleSheet, Text, TouchableOpacity, View } from "react-native";
-import { LinearGradient } from "expo-linear-gradient";
-import { Ionicons } from "@expo/vector-icons";
+import { Image, ScrollView, Share, StyleSheet, Text, TouchableOpacity, View } from "react-native";
+import { Ionicons, MaterialCommunityIcons } from "@expo/vector-icons";
 import { Stack, useLocalSearchParams, useRouter } from "expo-router";
 import { useTranslation } from "react-i18next";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 
-import { GRAHAS, GrahaKey } from "@/app/staticdata/aboutgrahas";
+import { GRAHAS } from "@/app/staticdata/aboutgrahas";
 import ApiService from "@/services/api.service";
 import PremiumCard from "@/components/ui/PremiumCard";
 import GradientButton from "@/components/ui/GradientButton";
 import PlanetGlowMotif from "@/components/illustrations/PlanetGlowMotif";
-import { colors, gradients, radius, spacing } from "@/constants/sevapath-theme";
+import { colors, radius, spacing } from "@/constants/sevapath-theme";
+import { goBack } from "@/utils/navigation";
 
 type CauseGroup = { cause: string; count: number };
 
+function getCauseIcon(cause: string): string {
+  const p = cause.toLowerCase();
+  if (p.includes("educat") || p.includes("school") || p.includes("vidya")) return "school";
+  if (p.includes("food") || p.includes("hunger") || p.includes("nutrition")) return "food-apple-outline";
+  if (p.includes("elder")) return "account-supervisor";
+  if (p.includes("child")) return "human-child";
+  if (p.includes("health") || p.includes("medic")) return "heart-pulse";
+  if (p.includes("women") || p.includes("girl") || p.includes("mahila")) return "gender-female";
+  if (p.includes("cloth")) return "tshirt-crew";
+  if (p.includes("veteran") || p.includes("soldier")) return "shield-star";
+  if (p.includes("widow") || p.includes("dalit")) return "hand-heart";
+  if (p.includes("skill")) return "hammer-wrench";
+  if (p.includes("animal") || p.includes("cow") || p.includes("gau")) return "paw";
+  if (p.includes("environ") || p.includes("tree")) return "leaf";
+  if (p.includes("blood")) return "water";
+  return "heart-outline";
+}
+
+function formatCauseLabel(cause: string): string {
+  return cause.replace(/_/g, " ").replace(/\b\w/g, (c) => c.toUpperCase());
+}
+
 /**
  * Planet Detail — the redesign's core "Planet -> Cause -> NGO -> Donation" screen.
- * Supersedes the old all-planets navgraha-remedies.tsx sticky-scroll page.
  */
 export default function PlanetDetailScreen() {
   const { key } = useLocalSearchParams<{ key: string }>();
@@ -29,7 +50,8 @@ export default function PlanetDetailScreen() {
 
   const [isActivePlanet, setIsActivePlanet] = useState(false);
   const [causeGroups, setCauseGroups] = useState<CauseGroup[]>([]);
-  const [loadingCauses, setLoadingCauses] = useState(true);
+  const [remediesExpanded, setRemediesExpanded] = useState(false);
+  const [mantraExpanded, setMantraExpanded] = useState(false);
 
   useEffect(() => {
     checkActivePlanet();
@@ -50,7 +72,6 @@ export default function PlanetDetailScreen() {
 
   const loadMatchingNGOs = async () => {
     try {
-      setLoadingCauses(true);
       const response: any = await ApiService.searchNGOsByPlanet(graha.key);
       const list = response.results || response || [];
       const counts = new Map<string, number>();
@@ -62,181 +83,267 @@ export default function PlanetDetailScreen() {
       setCauseGroups(Array.from(counts.entries()).map(([cause, count]) => ({ cause, count })));
     } catch (error) {
       console.error("Failed to load NGOs for planet:", error);
-    } finally {
-      setLoadingCauses(false);
     }
   };
 
+  const handleShare = () => {
+    Share.share({
+      message: `${graha.key} (${graha.englishName}) — ${graha.theme}. ${graha.significance}`,
+    }).catch(() => {});
+  };
+
   return (
-    <ScrollView style={styles.container} contentContainerStyle={styles.content}>
-      <Stack.Screen options={{ headerTitle: `${graha.key} (${graha.englishName})` }} />
+    <View style={styles.container}>
+      <Stack.Screen options={{ headerShown: false }} />
 
-      <LinearGradient colors={gradients.planetDetail} style={styles.hero}>
-        <PlanetGlowMotif size={220} color={graha.chipColor} />
-        <Image source={graha.icon} style={styles.heroIcon} resizeMode="cover" />
-        {isActivePlanet && (
-          <View style={[styles.activeBadge, { borderColor: graha.chipColor }]}>
-            <Text style={styles.activeBadgeText}>{t("activePlanet")}</Text>
-          </View>
-        )}
-      </LinearGradient>
+      <View style={styles.header}>
+        <TouchableOpacity style={styles.headerBtn} onPress={() => goBack(router)} hitSlop={8}>
+          <Ionicons name="chevron-back" size={22} color={colors.ink[900]} />
+        </TouchableOpacity>
+        <Text style={styles.headerTitle} numberOfLines={1}>
+          {graha.key} ({graha.englishName})
+        </Text>
+        <TouchableOpacity style={styles.headerBtn} onPress={handleShare} hitSlop={8}>
+          <Ionicons name="share-outline" size={19} color={colors.ink[900]} />
+        </TouchableOpacity>
+      </View>
 
-      <Text style={styles.sectionTitle}>{t("about", { planet: graha.key })}</Text>
-      <Text style={styles.themeLine}>{graha.theme}</Text>
-      <Text style={styles.bodyText}>{graha.theme}. {graha.shortRemedy}</Text>
-
-      <PremiumCard style={styles.card}>
-        <Text style={styles.cardTitle}>{t("strongWhen", { planet: graha.key })}</Text>
-        {checklist.map((line, i) => (
-          <View key={i} style={styles.checkRow}>
-            <Ionicons name="checkmark-circle" size={16} color={colors.success} />
-            <Text style={styles.checkText}>{line}</Text>
-          </View>
-        ))}
-      </PremiumCard>
-
-      <PremiumCard style={styles.card}>
-        <Text style={styles.cardTitle}>{t("recommendedSeva")}</Text>
-        {!loadingCauses && causeGroups.length === 0 && (
-          <Text style={styles.bodyText}>{graha.shortRemedy}</Text>
-        )}
-        {causeGroups.map((group) => (
-          <TouchableOpacity
-            key={group.cause}
-            style={styles.causeRow}
-            onPress={() => router.push(`/ngos?planet=${graha.key}&cause=${encodeURIComponent(group.cause)}`)}
-          >
-            <View style={{ flex: 1 }}>
-              <Text style={styles.causeName}>{group.cause}</Text>
-              <Text style={styles.causeSub}>{t("matchingNGOs", { count: group.count, cause: group.cause })}</Text>
+      <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
+        <View style={styles.heroRow}>
+          <View style={styles.heroIconWrap}>
+            <View style={styles.heroGlow}>
+              <PlanetGlowMotif size={140} color={graha.chipColor} />
             </View>
-            <Ionicons name="chevron-forward" size={18} color={colors.ink[300]} />
+            <Image source={graha.icon} style={styles.heroIcon} resizeMode="cover" />
+            {isActivePlanet && <View style={[styles.activeDot, { backgroundColor: graha.chipColor }]} />}
+          </View>
+
+          <View style={styles.heroTextCol}>
+            <Text style={styles.title}>
+              {graha.key} ({graha.englishName})
+            </Text>
+            <Text style={[styles.themeLine, { color: graha.chipColor }]}>{graha.theme}</Text>
+          </View>
+        </View>
+
+        <Text style={styles.bodyText}>{graha.significance}</Text>
+
+        <View style={styles.sectionTitleRow}>
+          <Ionicons name="sparkles" size={14} color={colors.purple[600]} />
+          <Text style={styles.sectionTitle}>{t("strongWhen", { planet: graha.key })}</Text>
+        </View>
+        <PremiumCard style={styles.card}>
+          <View style={styles.checklistGrid}>
+            {checklist.map((line, i) => (
+              <View key={i} style={styles.checklistItem}>
+                <View style={styles.checklistIconCircle}>
+                  <MaterialCommunityIcons name={graha.checklistIcons[i] as any} size={20} color={colors.success} />
+                </View>
+                <Text style={styles.checklistText} numberOfLines={4}>
+                  {line}
+                </Text>
+              </View>
+            ))}
+          </View>
+        </PremiumCard>
+
+        <PremiumCard style={[styles.card, styles.sevaCard]}>
+          <View style={styles.sevaHeaderRow}>
+            <MaterialCommunityIcons name="hand-heart" size={18} color={colors.saffron[700]} />
+            <Text style={styles.sevaLabel}>{t("recommendedSeva")}</Text>
+          </View>
+          <Text style={styles.sevaTitle}>{t("causesAlignWith", { planet: graha.key })}</Text>
+
+          {causeGroups.length > 0 ? (
+            <ScrollView
+              horizontal
+              showsHorizontalScrollIndicator={false}
+              contentContainerStyle={{ gap: spacing.md, marginTop: spacing.md }}
+            >
+              {causeGroups.map((group) => (
+                <TouchableOpacity
+                  key={group.cause}
+                  style={styles.causeItem}
+                  onPress={() => router.push(`/ngos?planet=${graha.key}&cause=${encodeURIComponent(group.cause)}`)}
+                >
+                  <View style={styles.causeIconCircle}>
+                    <MaterialCommunityIcons name={getCauseIcon(group.cause) as any} size={22} color={colors.saffron[700]} />
+                  </View>
+                  <Text style={styles.causeLabel} numberOfLines={2}>
+                    {formatCauseLabel(group.cause)}
+                  </Text>
+                  <Text style={styles.causeCount}>{t("ngoCount", { count: group.count })}</Text>
+                </TouchableOpacity>
+              ))}
+            </ScrollView>
+          ) : (
+            <Text style={[styles.bodyText, { marginTop: spacing.md, marginHorizontal: 0 }]}>{graha.shortRemedy}</Text>
+          )}
+
+          <GradientButton
+            label={t("viewNGOsForCauses")}
+            onPress={() => router.push(`/ngos?planet=${graha.key}`)}
+            style={{ marginTop: spacing.md }}
+          />
+
+          <View style={styles.trustRow}>
+            <Ionicons name="shield-checkmark-outline" size={13} color={colors.ink[500]} />
+            <Text style={styles.trustText}>{t("trustLine")}</Text>
+          </View>
+        </PremiumCard>
+
+        <PremiumCard style={styles.card}>
+          <TouchableOpacity style={styles.collapsibleHeader} onPress={() => setRemediesExpanded((v) => !v)}>
+            <View style={styles.collapsibleIconCircle}>
+              <Ionicons name="book-outline" size={18} color={colors.purple[600]} />
+            </View>
+            <View style={{ flex: 1 }}>
+              <Text style={styles.cardTitle}>{t("remediesGuidance")}</Text>
+              <Text style={styles.collapsedTeaser} numberOfLines={1}>
+                {t("remediesGuidanceBody", { planet: graha.key })}
+              </Text>
+            </View>
+            <Ionicons name={remediesExpanded ? "chevron-up" : "chevron-down"} size={18} color={colors.ink[300]} />
           </TouchableOpacity>
-        ))}
-        <GradientButton
-          label={t("viewNGOsAndDonate")}
-          onPress={() => router.push(`/ngos?planet=${graha.key}`)}
-          style={{ marginTop: spacing.md }}
-        />
-      </PremiumCard>
+          {remediesExpanded && <Text style={styles.longRemedy}>{graha.longRemedy}</Text>}
+        </PremiumCard>
 
-      <PremiumCard style={styles.card}>
-        <View style={styles.remediesRow}>
-          <Ionicons name="book-outline" size={20} color={colors.purple[600]} />
-          <View style={{ flex: 1, marginLeft: spacing.sm }}>
-            <Text style={styles.cardTitle}>{t("remediesGuidance")}</Text>
-            <Text style={styles.bodyText}>{t("remediesGuidanceBody", { planet: graha.key })}</Text>
-          </View>
-        </View>
-        <Text style={styles.longRemedy}>{graha.longRemedy}</Text>
-      </PremiumCard>
+        <PremiumCard style={styles.card}>
+          <TouchableOpacity style={styles.collapsibleHeader} onPress={() => setMantraExpanded((v) => !v)}>
+            <View style={styles.collapsibleIconCircle}>
+              <Text style={styles.omText}>ॐ</Text>
+            </View>
+            <View style={{ flex: 1 }}>
+              <Text style={styles.cardTitle}>{t("mantraFor", { planet: graha.key })}</Text>
+              <Text style={styles.collapsedTeaser} numberOfLines={1}>
+                {graha.mantra.sanskrit} · {graha.mantra.transliteration}
+              </Text>
+            </View>
+            <Ionicons name={mantraExpanded ? "chevron-up" : "chevron-down"} size={18} color={colors.ink[300]} />
+          </TouchableOpacity>
+          {mantraExpanded && (
+            <View style={styles.mantraRow}>
+              <Text style={styles.mantraSanskrit}>{graha.mantra.sanskrit}</Text>
+              <Text style={styles.mantraTransliteration}>{graha.mantra.transliteration}</Text>
+            </View>
+          )}
+        </PremiumCard>
 
-      <PremiumCard style={styles.card}>
-        <Text style={styles.cardTitle}>{t("mantraFor", { planet: graha.key })}</Text>
-        <View style={styles.mantraRow}>
-          <View style={{ flex: 1 }}>
-            <Text style={styles.mantraSanskrit}>{graha.mantra.sanskrit}</Text>
-            <Text style={styles.mantraTransliteration}>{graha.mantra.transliteration}</Text>
-          </View>
-          <View style={styles.playButton}>
-            <Ionicons name="play" size={18} color={colors.purple[600]} />
-          </View>
+        <View style={styles.closingBanner}>
+          <Ionicons name="shield-checkmark" size={16} color={colors.purple[600]} />
+          <Text style={styles.closingBannerText}>{t("closingBanner")}</Text>
         </View>
-      </PremiumCard>
-    </ScrollView>
+      </ScrollView>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: colors.cream },
-  content: { paddingBottom: spacing.xxxl },
-
-  hero: {
-    height: 280,
+  header: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    paddingHorizontal: spacing.lg,
+    paddingTop: spacing.lg,
+    paddingBottom: spacing.sm,
+  },
+  headerBtn: {
+    width: 36,
+    height: 36,
+    borderRadius: 18,
+    backgroundColor: colors.surface,
     alignItems: "center",
     justifyContent: "center",
   },
-  heroIcon: {
+  headerTitle: { flex: 1, textAlign: "center", fontSize: 16, fontWeight: "800", color: colors.ink[900], marginHorizontal: spacing.sm },
+
+  content: { paddingHorizontal: spacing.lg, paddingBottom: spacing.xxxl },
+
+  heroRow: { flexDirection: "row", alignItems: "center", marginTop: spacing.sm },
+  heroIconWrap: { width: 100, height: 100, alignItems: "center", justifyContent: "center" },
+  heroGlow: { position: "absolute" },
+  heroIcon: { width: 72, height: 72, borderRadius: 36 },
+  activeDot: {
     position: "absolute",
-    width: 96,
-    height: 96,
-    borderRadius: 48,
+    bottom: 2,
+    right: 2,
+    width: 16,
+    height: 16,
+    borderRadius: 8,
+    borderWidth: 2,
+    borderColor: colors.cream,
   },
-  activeBadge: {
-    position: "absolute",
-    bottom: spacing.lg,
-    right: spacing.lg,
-    backgroundColor: "rgba(0,0,0,0.35)",
-    borderWidth: 1,
-    borderRadius: radius.pill,
-    paddingHorizontal: spacing.md,
-    paddingVertical: spacing.xs,
-  },
-  activeBadgeText: { color: colors.white, fontSize: 11, fontWeight: "700" },
+  heroTextCol: { flex: 1, marginLeft: spacing.md },
+  title: { fontSize: 22, fontWeight: "800", color: colors.ink[900] },
+  themeLine: { fontSize: 13, fontWeight: "700", marginTop: 2 },
 
-  sectionTitle: {
-    fontSize: 18,
-    fontWeight: "800",
-    color: colors.ink[900],
-    marginTop: spacing.xl,
-    marginHorizontal: spacing.lg,
-  },
-  themeLine: {
-    fontSize: 12,
-    fontWeight: "700",
-    color: colors.purple[600],
-    marginHorizontal: spacing.lg,
-    marginTop: 2,
-  },
-  bodyText: {
-    fontSize: 14,
-    color: colors.ink[700],
-    lineHeight: 20,
-    marginHorizontal: spacing.lg,
-    marginTop: spacing.sm,
-  },
+  bodyText: { fontSize: 14, color: colors.ink[700], lineHeight: 20, marginTop: spacing.md },
 
-  card: {
-    marginHorizontal: spacing.lg,
-    marginTop: spacing.lg,
-  },
-  cardTitle: {
-    fontSize: 15,
-    fontWeight: "700",
-    color: colors.ink[900],
-    marginBottom: spacing.sm,
-  },
-  checkRow: { flexDirection: "row", alignItems: "center", marginBottom: spacing.sm },
-  checkText: { marginLeft: spacing.sm, color: colors.ink[700], fontSize: 13.5, flex: 1 },
+  sectionTitleRow: { flexDirection: "row", alignItems: "center", gap: 6, marginTop: spacing.xl, marginBottom: spacing.sm },
+  sectionTitle: { fontSize: 15, fontWeight: "800", color: colors.ink[900] },
 
-  causeRow: {
-    flexDirection: "row",
+  card: { marginBottom: spacing.lg },
+  cardTitle: { fontSize: 14.5, fontWeight: "700", color: colors.ink[900] },
+
+  checklistGrid: { flexDirection: "row", flexWrap: "wrap" },
+  checklistItem: { width: "50%", alignItems: "center", paddingHorizontal: spacing.xs, paddingVertical: spacing.sm },
+  checklistIconCircle: {
+    width: 44,
+    height: 44,
+    borderRadius: 22,
+    backgroundColor: colors.emerald[100],
     alignItems: "center",
-    paddingVertical: spacing.sm,
-    borderTopWidth: 1,
-    borderTopColor: colors.border,
+    justifyContent: "center",
+    marginBottom: spacing.xs,
   },
-  causeName: { fontSize: 14, fontWeight: "700", color: colors.ink[900] },
-  causeSub: { fontSize: 12, color: colors.ink[500], marginTop: 2 },
+  checklistText: { fontSize: 12, color: colors.ink[700], textAlign: "center", lineHeight: 16 },
 
-  remediesRow: { flexDirection: "row", alignItems: "flex-start" },
-  longRemedy: {
-    fontSize: 13.5,
-    color: colors.ink[700],
-    lineHeight: 20,
-    marginTop: spacing.md,
+  sevaCard: { backgroundColor: colors.saffron[100], borderColor: colors.saffron[100] },
+  sevaHeaderRow: { flexDirection: "row", alignItems: "center", gap: 6 },
+  sevaLabel: { fontSize: 11, fontWeight: "800", color: colors.saffron[700], textTransform: "uppercase", letterSpacing: 0.3 },
+  sevaTitle: { fontSize: 17, fontWeight: "800", color: colors.ink[900], marginTop: 4 },
+
+  causeItem: { width: 76, alignItems: "center" },
+  causeIconCircle: {
+    width: 52,
+    height: 52,
+    borderRadius: 26,
+    backgroundColor: "rgba(255,255,255,0.6)",
+    alignItems: "center",
+    justifyContent: "center",
   },
+  causeLabel: { fontSize: 11, fontWeight: "700", color: colors.ink[900], textAlign: "center", marginTop: 6, lineHeight: 14 },
+  causeCount: { fontSize: 10.5, color: colors.ink[500], marginTop: 2 },
 
-  mantraRow: { flexDirection: "row", alignItems: "center" },
-  mantraSanskrit: { fontSize: 20, fontWeight: "700", color: colors.ink[900] },
-  mantraTransliteration: { fontSize: 13, color: colors.ink[500], marginTop: 4, fontStyle: "italic" },
-  playButton: {
-    width: 40,
-    height: 40,
-    borderRadius: 20,
+  trustRow: { flexDirection: "row", alignItems: "center", gap: 6, justifyContent: "center", marginTop: spacing.sm },
+  trustText: { fontSize: 11, color: colors.ink[500], fontWeight: "600" },
+
+  collapsibleHeader: { flexDirection: "row", alignItems: "center", gap: spacing.sm },
+  collapsibleIconCircle: {
+    width: 36,
+    height: 36,
+    borderRadius: 18,
     backgroundColor: colors.purple[100],
     alignItems: "center",
     justifyContent: "center",
-    marginLeft: spacing.md,
   },
+  omText: { fontSize: 16, fontWeight: "800", color: colors.purple[600] },
+  collapsedTeaser: { fontSize: 12.5, color: colors.ink[500], marginTop: 2 },
+  longRemedy: { fontSize: 13.5, color: colors.ink[700], lineHeight: 20, marginTop: spacing.md },
+
+  mantraRow: { marginTop: spacing.md },
+  mantraSanskrit: { fontSize: 20, fontWeight: "700", color: colors.ink[900] },
+  mantraTransliteration: { fontSize: 13, color: colors.ink[500], marginTop: 4, fontStyle: "italic" },
+
+  closingBanner: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: spacing.sm,
+    backgroundColor: colors.purple[100],
+    borderRadius: radius.md,
+    padding: spacing.md,
+    marginTop: spacing.sm,
+  },
+  closingBannerText: { flex: 1, fontSize: 12.5, color: colors.purple[700], fontWeight: "600", lineHeight: 17 },
 });

@@ -6,6 +6,8 @@ from src.database import get_db
 from src.schemas.vedic_astrology import (
     BirthDetailsRequest,
     BirthDetailsResponse,
+    GuestBirthDetailsRequest,
+    GuestDashaResponse,
     DashaPeriods,
     DashaInfo,
     RecommendationList,
@@ -18,7 +20,7 @@ from src.schemas.ngo import NGOResponse
 from pydantic import BaseModel
 from typing import List
 from src.services.dasha_calculation_service import DashaCalculationService, DashaCalculationError
-from src.services.vedic_astrology_service import VedicAstrologyService
+from src.services.vedic_astrology_service import VedicAstrologyService, VedicAstrologyError
 from src.services.remedy_recommendation_service import RemedyRecommendationService, RemedyRecommendationError
 from src.services.planetary_mapping_service import PlanetaryMappingService
 from src.middleware.auth import require_role, AuthenticatedUser
@@ -246,6 +248,64 @@ async def get_dasha(
             detail="Failed to retrieve dasha information"
         )
 
+
+
+@dasha_router.post("/guest-calculate", response_model=GuestDashaResponse, status_code=status.HTTP_200_OK)
+@trace_execution
+async def calculate_guest_dasha(
+    payload: GuestBirthDetailsRequest,
+    db: Session = Depends(get_db)
+):
+    """
+    Stateless horoscope calculation for guests — no account or sign-in required.
+
+    Computes Mahadasha/Antardasha directly from the submitted birth details and
+    returns a cause recommendation. Nothing is written to the database; the
+    result exists only for this request/response.
+    """
+    vedic_service = VedicAstrologyService()
+    dasha_service = DashaCalculationService(db=db, vedic_service=vedic_service)
+
+    validation_result = vedic_service.validate_birth_details(
+        date_of_birth=payload.date_of_birth,
+        time_of_birth=payload.time_of_birth
+    )
+    if not validation_result["valid"]:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="; ".join(validation_result["errors"])
+        )
+
+    latitude, longitude = dasha_service._geocode_place(payload.place_of_birth)
+    if latitude is None or longitude is None:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail=f"Could not determine coordinates for '{payload.place_of_birth}'. "
+                   "Please try a more specific place name (e.g. 'Panaji, Goa, India')."
+        )
+
+    try:
+        dasha_periods = vedic_service.calculate_dasha_periods(
+            date_of_birth=payload.date_of_birth,
+            time_of_birth=payload.time_of_birth,
+            latitude=latitude,
+            longitude=longitude
+        )
+    except VedicAstrologyError as e:
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e))
+
+    planetary_service = PlanetaryMappingService(db=db)
+    causes = planetary_service.get_causes_for_planet(dasha_periods.mahadasha.planet)
+
+    return GuestDashaResponse(
+        name=payload.name,
+        mahadasha=dasha_periods.mahadasha,
+        antardasha=dasha_periods.antardasha,
+        mahadasha_description=get_planet_description(dasha_periods.mahadasha.planet),
+        antardasha_description=get_planet_description(dasha_periods.antardasha.planet),
+        recommended_cause=causes[0] if causes else None,
+        calculated_at=dasha_periods.calculated_at
+    )
 
 
 # ============================================================================

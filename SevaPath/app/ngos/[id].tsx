@@ -1,16 +1,42 @@
 import { Ionicons } from "@expo/vector-icons";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import React, { useEffect, useState } from "react";
-import { ActivityIndicator, ScrollView, StyleSheet, Text, View } from "react-native";
+import { ActivityIndicator, Image, ScrollView, StyleSheet, Text, View, useWindowDimensions } from "react-native";
 import { useTranslation } from "react-i18next";
 
 import ApiService from "@/services/api.service";
-import NGOCardArt from "@/components/illustrations/NGOCardArt";
 import RatingStars from "@/components/ui/RatingStars";
 import VerifiedBadge from "@/components/ui/VerifiedBadge";
 import PremiumCard from "@/components/ui/PremiumCard";
 import GradientButton from "@/components/ui/GradientButton";
 import { colors, radius, spacing } from "@/constants/sevapath-theme";
+
+const trimNGOName = (name: string) =>
+  name
+    .replace(/\s+(Foundation|Trust|Society|Organisati?on)$/i, "")
+    .replace(/\s*\([^)]*\)\s*$/, "")
+    .trim();
+
+function getCauseImageSource(causes: string[]): any {
+  const p = (causes[0] ?? "").toLowerCase().replace(/_/g, " ");
+  if (p.includes("educat") || p.includes("school") || p.includes("vidya") || p.includes("child"))
+    return require("@/assets/images/causes/cause-education.png");
+  if (p.includes("food") || p.includes("hunger") || p.includes("anna") || p.includes("nutrition"))
+    return require("@/assets/images/causes/cause-food.png");
+  if (p.includes("elder") || p.includes("senior") || p.includes("health") || p.includes("medic") || p.includes("hospital"))
+    return require("@/assets/images/causes/cause-health.png");
+  if (p.includes("animal") || p.includes("cow") || p.includes("gau") || p.includes("pashu") || p.includes("wildlife"))
+    return require("@/assets/images/causes/cause-animals.png");
+  if (p.includes("environ") || p.includes("tree") || p.includes("forest") || p.includes("climate"))
+    return require("@/assets/images/causes/cause-environment.png");
+  if (p.includes("women") || p.includes("mahila") || p.includes("girl") || p.includes("maternal"))
+    return require("@/assets/images/causes/cause-women-care.png");
+  if (p.includes("blood") || p.includes("rakta"))
+    return require("@/assets/images/causes/cause-blood.png");
+  if (p.includes("veteran") || p.includes("soldier") || p.includes("military") || p.includes("army") || p.includes("hero") || p.includes("defence") || p.includes("defense"))
+    return require("@/assets/images/causes/cause-veterans.png");
+  return require("@/assets/images/causes/cause-general.png");
+}
 
 type NGODetail = {
   id: string;
@@ -31,6 +57,8 @@ export default function NGODetailScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const router = useRouter();
   const { t } = useTranslation("ngos");
+  const { height: screenHeight } = useWindowDimensions();
+  const bannerHeight = Math.round(Math.min(Math.max(screenHeight * 0.26, 160), 280));
   const [ngo, setNgo] = useState<NGODetail | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -68,12 +96,16 @@ export default function NGODetailScreen() {
   return (
     <ScrollView style={styles.container} contentContainerStyle={styles.content}>
       <View style={styles.bannerWrapper}>
-        <NGOCardArt cause={primaryCause} variant="banner" />
+        <Image
+          source={getCauseImageSource(ngo.causes)}
+          style={[styles.bannerImage, { height: bannerHeight }]}
+          resizeMode="contain"
+        />
       </View>
 
       <PremiumCard style={styles.card}>
         <View style={styles.titleRow}>
-          <Text style={styles.ngoName}>{ngo.name}</Text>
+          <Text style={styles.ngoName}>{trimNGOName(ngo.name)}</Text>
           {ngo.status === "approved" && <VerifiedBadge />}
         </View>
         <Text style={styles.locationText}>
@@ -131,7 +163,15 @@ const styles = StyleSheet.create({
   center: { alignItems: "center", justifyContent: "center", gap: spacing.sm },
   content: { paddingBottom: spacing.xxxl },
 
-  bannerWrapper: { padding: spacing.lg, paddingBottom: 0 },
+  bannerWrapper: {
+    width: "100%",
+    backgroundColor: colors.cream,
+    borderBottomWidth: 1,
+    borderBottomColor: colors.purple[100],
+  },
+  bannerImage: {
+    width: "100%",
+  },
 
   card: { marginHorizontal: spacing.lg, marginTop: spacing.lg },
   titleRow: { flexDirection: "row", justifyContent: "space-between", alignItems: "flex-start", gap: spacing.sm },

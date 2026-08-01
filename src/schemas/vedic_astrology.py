@@ -42,6 +42,14 @@ class BirthDetailsRequest(BaseModel):
         return v
 
 
+class GuestBirthDetailsRequest(BirthDetailsRequest):
+    """
+    Request for a stateless, no-account horoscope calculation.
+    Nothing derived from this is persisted server-side.
+    """
+    name: str = Field(..., min_length=1, max_length=100, description="Name for display only")
+
+
 class BirthDetailsResponse(BaseModel):
     """
     Response containing donor's birth details
@@ -142,6 +150,19 @@ class DashaRecommendation(BaseModel):
     
     class Config:
         from_attributes = True
+
+
+class GuestDashaResponse(BaseModel):
+    """
+    Result of a stateless guest horoscope calculation — no donor account involved.
+    """
+    name: str = Field(..., description="Name as submitted, echoed back for display")
+    mahadasha: DashaPeriod = Field(..., description="Current Mahadasha period")
+    antardasha: DashaPeriod = Field(..., description="Current Antardasha period")
+    mahadasha_description: str = Field(..., description="Description of Mahadasha effects")
+    antardasha_description: str = Field(..., description="Description of Antardasha effects")
+    recommended_cause: Optional[str] = Field(None, description="Cause category associated with the Mahadasha planet")
+    calculated_at: datetime = Field(..., description="When these periods were calculated")
 
 
 class RecommendationList(BaseModel):

@@ -7,6 +7,7 @@ import ApiService from "@/services/api.service";
 import PremiumCard from "@/components/ui/PremiumCard";
 import GradientButton from "@/components/ui/GradientButton";
 import { colors, radius, spacing } from "@/constants/sevapath-theme";
+import { goBack } from "@/utils/navigation";
 
 export default function EditProfileScreen() {
   const router = useRouter();
@@ -36,7 +37,7 @@ export default function EditProfileScreen() {
       setSaving(true);
       await ApiService.updateDonorProfile({ name, email, phone_number: phone, address });
       Alert.alert(t("editProfile.successTitle"), t("editProfile.successBody"), [
-        { text: "OK", onPress: () => router.back() },
+        { text: "OK", onPress: () => goBack(router) },
       ]);
     } catch (error: any) {
       Alert.alert("Error", error.message || "Failed to update profile");

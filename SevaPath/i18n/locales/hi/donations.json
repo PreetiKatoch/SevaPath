@@ -1,6 +1,6 @@
 {
-  "title": "मेरे दान",
-  "subtitle": "अपना प्रभाव और कर लाभ ट्रैक करें",
+  "title": "मेरी सेवा",
+  "subtitle": "आपकी दान यात्रा",
   "guest": {
     "title": "दान",
     "description": "अपने दान देखें, प्रभाव ट्रैक करें, रसीदें डाउनलोड करें और आपके द्वारा किए गए बदलाव को देखें।"
@@ -16,5 +16,42 @@
   "emailStatement": "80G विवरण ईमेल करें",
   "downloadSuccessTitle": "सफल",
   "downloadSuccessBody": "रसीद सफलतापूर्वक डाउनलोड हुई",
-  "downloadFailedTitle": "डाउनलोड विफल"
+  "downloadFailedTitle": "डाउनलोड विफल",
+  "journey": {
+    "title": "आपकी सेवा यात्रा",
+    "donations": "दान",
+    "totalDonated": "दान की गई राशि",
+    "ngosSupported": "समर्थित एनजीओ",
+    "impactStories": "प्रभाव कहानियां"
+  },
+  "badges": {
+    "title": "मेरे बैज",
+    "viewAll": "सभी देखें",
+    "inProgress": "प्रगति में बैज",
+    "childChampion": { "label": "चाइल्ड चैंपियन", "description": "बाल-केंद्रित कारण का समर्थन किया" },
+    "animalGuardian": { "label": "एनिमल गार्जियन", "description": "पशु कल्याण का समर्थन किया" },
+    "earthProtector": { "label": "अर्थ प्रोटेक्टर", "description": "पर्यावरण कारण का समर्थन किया" },
+    "womenEmpowerer": { "label": "वुमन एम्पावरर", "description": "महिला कारण का समर्थन किया" },
+    "gurusGiver": { "label": "गुरु का दानी", "description": "5 गुरु-संरेखित दान के बाद अनलॉक" },
+    "moonOfCompassion": { "label": "करुणा का चंद्र", "description": "स्वास्थ्य और बच्चों का समर्थन किया" },
+    "suryaSupporter": { "label": "सूर्य समर्थक", "description": "6 महीने का निरंतर मासिक दानदाता" }
+  },
+  "impactStory": {
+    "sectionTitle": "नवीनतम प्रभाव कहानी",
+    "viewAll": "सभी देखें",
+    "storyReady": "📩 आपकी सेवा कहानी तैयार है।",
+    "genericMessage": "आपका दान वास्तविक बदलाव ला रहा है।",
+    "watchStory": "कहानी देखें",
+    "placeholderTitle": "धन्यवाद, {{name}}!",
+    "placeholderBody": "आपका दान उपयोग में आने के बाद एनजीओ यहां फ़ोटो और वीडियो अपडेट साझा करते हैं। यह इसका एक पूर्वावलोकन है।"
+  },
+  "timeline": {
+    "title": "दान समयरेखा",
+    "storyAvailable": "प्रभाव कहानी उपलब्ध",
+    "watch": "देखें"
+  },
+  "receipts": {
+    "title": "80G रसीदें",
+    "subtitle": "अपनी कर रसीदें डाउनलोड करें"
+  }
 }

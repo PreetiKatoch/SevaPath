@@ -75,7 +75,7 @@ export const colors = {
 } as const;
 
 export const gradients = {
-  hero: [colors.indigo[800], colors.indigo[600], colors.purple[700]] as const,
+  hero: [colors.indigo[600], colors.indigo[500], colors.purple[500]] as const,
   cta: [colors.saffron[600], colors.saffron[500]] as const,
   sevaCircle: [colors.emerald[800], colors.emerald[700], colors.emerald[500]] as const,
   planetDetail: [colors.indigo[900], colors.indigo[700], colors.purple[700]] as const,

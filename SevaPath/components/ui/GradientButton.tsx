@@ -3,7 +3,7 @@ import { ActivityIndicator, StyleSheet, Text, TouchableOpacity, ViewStyle } from
 import { LinearGradient } from "expo-linear-gradient";
 import { colors, gradients, radius, spacing, type } from "@/constants/sevapath-theme";
 
-type Variant = "cta" | "seva" | "dark";
+type Variant = "cta" | "seva" | "dark" | "outline";
 
 type Props = {
   label: string;
@@ -14,7 +14,7 @@ type Props = {
   style?: ViewStyle;
 };
 
-const VARIANT_COLORS: Record<Variant, readonly [string, string, ...string[]]> = {
+const VARIANT_COLORS: Record<"cta" | "seva" | "dark", readonly [string, string, ...string[]]> = {
   cta: gradients.cta,
   seva: gradients.sevaCircle,
   dark: [colors.indigo[800], colors.indigo[600]],
@@ -29,6 +29,23 @@ export default function GradientButton({
   disabled = false,
   style,
 }: Props) {
+  if (variant === "outline") {
+    return (
+      <TouchableOpacity
+        activeOpacity={0.7}
+        onPress={onPress}
+        disabled={disabled || loading}
+        style={[styles.wrapper, styles.outline, (disabled || loading) && styles.disabled, style]}
+      >
+        {loading ? (
+          <ActivityIndicator color={colors.purple[600]} />
+        ) : (
+          <Text style={[styles.label, styles.outlineLabel]}>{label}</Text>
+        )}
+      </TouchableOpacity>
+    );
+  }
+
   return (
     <TouchableOpacity
       activeOpacity={0.85}
@@ -61,7 +78,17 @@ const styles = StyleSheet.create({
     opacity: 0.6,
   },
   gradient: {
-    paddingVertical: spacing.md + 2,
+    paddingVertical: spacing.sm + 2,
+    paddingHorizontal: spacing.xl,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  outline: {
+    borderWidth: 1.5,
+    borderColor: colors.purple[600],
+    backgroundColor: "transparent",
+    paddingVertical: spacing.sm + 2,
+    paddingHorizontal: spacing.lg,
     alignItems: "center",
     justifyContent: "center",
   },
@@ -69,5 +96,8 @@ const styles = StyleSheet.create({
     color: colors.white,
     fontSize: type.subtitle.fontSize + 1,
     fontWeight: "700",
+  },
+  outlineLabel: {
+    color: colors.purple[600],
   },
 });

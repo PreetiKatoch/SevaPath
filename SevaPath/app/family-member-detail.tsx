@@ -15,6 +15,7 @@ import {
 } from "react-native";
 import { useTranslation } from "react-i18next";
 import ApiService from "../services/api.service";
+import { goBack } from "@/utils/navigation";
 
 interface FamilyMemberDetail {
   id: string;
@@ -139,7 +140,7 @@ export default function FamilyMemberDetailScreen() {
         [
           {
             text: "OK",
-            onPress: () => router.back(),
+            onPress: () => goBack(router),
           },
         ]
       );
@@ -269,7 +270,7 @@ export default function FamilyMemberDetailScreen() {
           <View style={styles.header}>
             <TouchableOpacity
               style={styles.backButton}
-              onPress={() => router.back()}
+              onPress={() => goBack(router)}
             >
               <MaterialCommunityIcons name="arrow-left" size={24} color="#fff" />
             </TouchableOpacity>
@@ -292,7 +293,7 @@ export default function FamilyMemberDetailScreen() {
           <View style={styles.header}>
             <TouchableOpacity
               style={styles.backButton}
-              onPress={() => router.back()}
+              onPress={() => goBack(router)}
             >
               <MaterialCommunityIcons name="arrow-left" size={24} color="#fff" />
             </TouchableOpacity>
@@ -312,7 +313,7 @@ export default function FamilyMemberDetailScreen() {
         <View style={styles.header}>
           <TouchableOpacity
             style={styles.backButton}
-            onPress={() => router.back()}
+            onPress={() => goBack(router)}
           >
             <MaterialCommunityIcons name="arrow-left" size={24} color="#fff" />
           </TouchableOpacity>

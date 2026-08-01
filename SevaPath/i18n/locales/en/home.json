@@ -1,7 +1,7 @@
 {
   "greeting": "Namaste, {{name}}",
   "guestGreeting": "Namaste! 🙏",
-  "tagline": "Your karmic journey, your Seva",
+  "tagline": "Every act of kindness creates positive karma.",
   "explorePlanet": "Explore Seva by Planet",
   "allPlanets": "All Planets",
   "browseCause": "Browse by Cause",
@@ -10,21 +10,62 @@
   "signIn": "Sign In",
   "logout": "Logout",
   "guestHero": {
-    "title": "Discover personalized Seva guided by your horoscope",
-    "body": "Sign in and add your birth details to see your current Mahadasha and a Seva recommendation made for you.",
-    "cta": "Sign In to Start",
-    "trust": "100% Secure • Private • Trusted"
+    "title": "Discover Your Personalized Seva",
+    "body": "Find your right cause through your horoscope",
+    "cta": "Get Started",
+    "trust": "Private • Secure • Trusted"
   },
   "sevaCircle": {
     "title": "Join Seva Circle",
-    "subtitle": "Monthly giving for continuous impact aligned with your Graha.",
-    "priceFrom": "From ₹50/month",
+    "subtitle": "Make giving a habit.",
+    "priceFrom": "Monthly Seva starting at ₹50.",
     "cta": "Join Now"
   },
+  "featuredNGOs": "Featured NGOs for You",
+  "featuredNGOsSubtitle": "Recommended based on your current planetary influences",
+  "viewAll": "View all",
+  "donateNow": "Donate Now",
   "ngoPromo": {
     "title": "Want to see featured NGOs?",
     "subtitle": "Explore {{count}} verified NGOs making a difference.",
     "subtitleFallback": "Explore verified NGOs making a difference.",
     "cta": "View All NGOs"
+  },
+  "todaysSeva": {
+    "title": "Today's Recommended Seva",
+    "whyThisSeva": "Why this Seva?",
+    "recommendedBy": "Recommended by {{graha}} ({{planet}})",
+    "supports": "Supports",
+    "other": "Other",
+    "donateNow": "Donate Now"
+  },
+  "impactStory": {
+    "badge": "New",
+    "title": "New Impact Story",
+    "subtitle": "See how your Seva reaches real lives.",
+    "watchNow": "Watch Now",
+    "newUserMessage": "See how SevaPath donors are reaching real lives",
+    "watchStory": "Watch Story"
+  },
+  "guestHoroscope": {
+    "headerTitle": "Discover Your Personalized Seva",
+    "subtitle": "Enter your birth details to see your Mahadasha and a Seva recommendation aligned with it.",
+    "nameLabel": "Name",
+    "namePlaceholder": "Your name",
+    "dobLabel": "Date of Birth",
+    "timeLabel": "Time of Birth",
+    "placeLabel": "Place of Birth",
+    "placePlaceholder": "City, State, Country",
+    "submit": "Reveal My Seva",
+    "loading": "Calculating your horoscope...",
+    "resultTitle": "Your Current Mahadasha",
+    "antardasha": "Antardasha",
+    "recommendedCause": "Recommended Cause",
+    "viewNgos": "See Matching NGOs",
+    "startOver": "Try Different Details",
+    "noAccountNote": "No account needed — nothing is saved.",
+    "errorTitle": "Couldn't calculate",
+    "nameRequired": "Please enter your name",
+    "placeRequired": "Please enter your place of birth"
   }
 }

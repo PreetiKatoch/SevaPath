@@ -1,433 +1,319 @@
-import { Ionicons } from "@expo/vector-icons";
-import AsyncStorage from "@react-native-async-storage/async-storage";
-import { useFocusEffect, useRouter } from "expo-router";
-import React, { useCallback, useEffect, useState } from "react";
-import { useTranslation } from "react-i18next";
+import React, { useCallback, useState } from "react";
 import {
   ActivityIndicator,
-  Alert,
-  ScrollView,
+  FlatList,
+  Image,
+  ListRenderItemInfo,
+  RefreshControl,
   StyleSheet,
   Text,
   TouchableOpacity,
   View,
 } from "react-native";
+import { useFocusEffect, useRouter } from "expo-router";
+import { useTranslation } from "react-i18next";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import ApiService from "@/services/api.service";
-import BeneficiarySelector, { Beneficiary } from "@/components/BeneficiarySelector";
-import PremiumCard from "@/components/ui/PremiumCard";
-import GradientButton from "@/components/ui/GradientButton";
-import GuestGate from "@/components/ui/GuestGate";
+import RatingStars from "@/components/ui/RatingStars";
+import VerifiedBadge from "@/components/ui/VerifiedBadge";
 import { colors, radius, spacing } from "@/constants/sevapath-theme";
+import { readNGOCache, writeNGOCache } from "@/utils/ngoCache";
 
-const HERO_GUEST_BG = require("@/assets/images/illustrations/hero-guest-bg.png");
-const HERO_ASPECT_RATIO = 1216 / 855;
+const CARD_COLORS = [colors.cream, colors.purple[100], colors.saffron[100]];
 
-/**
- * "My Seva" tab — personalized dasha/remedy dashboard. This is the redesigned,
- * restyled successor to app/AstroSeva.tsx (that screen is retired once nothing
- * else references it, see Phase 4 of the SevaPath redesign plan).
- */
-export default function MySevaScreen() {
+function getCauseImageSource(cause: string) {
+  const p = cause.toLowerCase().replace(/_/g, " ");
+  if (
+    p.includes("educat") ||
+    p.includes("school") ||
+    p.includes("vidya") ||
+    p.includes("child")
+  )
+    return require("@/assets/images/causes/cause-education.png");
+  if (
+    p.includes("food") ||
+    p.includes("hunger") ||
+    p.includes("anna") ||
+    p.includes("nutrition")
+  )
+    return require("@/assets/images/causes/cause-food.png");
+  if (
+    p.includes("elder") ||
+    p.includes("senior") ||
+    p.includes("health") ||
+    p.includes("medic") ||
+    p.includes("hospital")
+  )
+    return require("@/assets/images/causes/cause-health.png");
+  if (
+    p.includes("animal") ||
+    p.includes("cow") ||
+    p.includes("gau") ||
+    p.includes("pashu") ||
+    p.includes("wildlife")
+  )
+    return require("@/assets/images/causes/cause-animals.png");
+  if (
+    p.includes("environ") ||
+    p.includes("tree") ||
+    p.includes("forest") ||
+    p.includes("climate")
+  )
+    return require("@/assets/images/causes/cause-environment.png");
+  if (
+    p.includes("women") ||
+    p.includes("mahila") ||
+    p.includes("girl") ||
+    p.includes("maternal")
+  )
+    return require("@/assets/images/causes/cause-women-care.png");
+  if (p.includes("blood") || p.includes("rakta"))
+    return require("@/assets/images/causes/cause-blood.png");
+  if (
+    p.includes("veteran") ||
+    p.includes("soldier") ||
+    p.includes("military") ||
+    p.includes("army") ||
+    p.includes("defence") ||
+    p.includes("defense")
+  )
+    return require("@/assets/images/causes/cause-veterans.png");
+  return require("@/assets/images/causes/cause-general.png");
+}
+
+type NGO = {
+  id: string;
+  name: string;
+  primaryCause: string;
+  location: string;
+  blurb: string;
+  rating: number;
+  verified: boolean;
+};
+
+export default function OurNGOsScreen() {
   const router = useRouter();
-  const { t } = useTranslation("mySeva");
-  const [isLoggedIn, setIsLoggedIn] = useState(false);
-  const [userName, setUserName] = useState("");
+  const { t } = useTranslation("ngos");
+  const insets = useSafeAreaInsets();
+  const [ngos, setNgos] = useState<NGO[]>([]);
   const [loading, setLoading] = useState(true);
-  const [hasBirthDetails, setHasBirthDetails] = useState(false);
-  const [birthDetails, setBirthDetails] = useState<any>(null);
-  const [dashaPeriods, setDashaPeriods] = useState<any>(null);
-  const [recommendations, setRecommendations] = useState<any[]>([]);
-  const [loadingData, setLoadingData] = useState(false);
-  const [selectedBeneficiary, setSelectedBeneficiary] = useState<Beneficiary>({
-    name: "Self",
-    type: "self",
-  });
+  const [refreshing, setRefreshing] = useState(false);
+
+  const mapList = (list: any[]): NGO[] =>
+    list.map((ngo: any) => ({
+      id: ngo.id,
+      name: ngo.name,
+      primaryCause: ngo.causes?.[0] ?? t("generalCause"),
+      location:
+        ngo.city && ngo.state
+          ? `${ngo.city}, ${ngo.state}`
+          : (ngo.city ?? ngo.state ?? ""),
+      blurb: ngo.description
+        ? ngo.description.substring(0, 90) + "…"
+        : t("fallbackBlurb"),
+      rating: ngo.rating_overall ?? ngo.rating?.overall ?? 0,
+      verified: !!ngo.verified_at,
+    }));
+
+  const loadNGOs = useCallback(async () => {
+    // 1. Show cached data immediately — no spinner if we already have something
+    const cached = await readNGOCache();
+    if (cached?.length) {
+      setNgos(mapList(cached));
+      setLoading(false);
+    }
+
+    // 2. Always fetch fresh data in the background
+    try {
+      const response: any = await ApiService.getNGOs({ limit: 100 });
+      const list =
+        response.results ??
+        response.ngos ??
+        (Array.isArray(response) ? response : []);
+      if (list.length) {
+        setNgos(mapList(list));
+        writeNGOCache(list); // fire-and-forget
+      }
+    } catch (err) {
+      // Silently ignore if cached data is already showing
+      if (!cached?.length) console.error("Failed to load NGOs:", err);
+    } finally {
+      setLoading(false);
+      setRefreshing(false);
+    }
+  }, []);
 
   useFocusEffect(
     useCallback(() => {
-      checkAuthAndLoadData();
-      return () => {};
-    }, [])
+      loadNGOs();
+    }, [loadNGOs]),
   );
 
-  const checkAuthAndLoadData = async () => {
-    try {
-      setLoading(true);
-      const token = await AsyncStorage.getItem("userToken");
-      const name = await AsyncStorage.getItem("userName");
-
-      if (!token) {
-        setIsLoggedIn(false);
-        setLoading(false);
-        return;
-      }
-
-      setIsLoggedIn(true);
-      setUserName(name || "Sevak");
-
-      const birthUpdated = await AsyncStorage.getItem("birthDetailsUpdated");
-      if (birthUpdated === "true") {
-        await AsyncStorage.removeItem("birthDetailsUpdated");
-        setDashaPeriods(null);
-        setRecommendations([]);
-      }
-
-      await loadBirthDetails();
-    } catch (error: any) {
-      console.error("Error checking auth:", error);
-      setIsLoggedIn(false);
-    } finally {
-      setLoading(false);
-    }
+  const onRefresh = () => {
+    setRefreshing(true);
+    loadNGOs();
   };
 
-  const loadBirthDetails = async () => {
-    try {
-      const details = await ApiService.getBirthDetails();
-      setBirthDetails(details);
-      setHasBirthDetails(true);
-      await loadDashaData();
-    } catch (error: any) {
-      console.error("Birth details error:", error);
-      if (error.message?.includes("not found") || error.message?.includes("404")) {
-        setHasBirthDetails(false);
-        setBirthDetails(null);
-      }
-    }
-  };
-
-  const loadDashaData = async () => {
-    try {
-      setLoadingData(true);
-
-      let periods;
-      let recs;
-
-      if (selectedBeneficiary.type === "family_member" && selectedBeneficiary.id) {
-        const [familyMemberDetails, familyMemberRecs] = await Promise.all([
-          ApiService.getFamilyMemberById(selectedBeneficiary.id),
-          ApiService.getFamilyMemberRemedies(selectedBeneficiary.id),
-        ]);
-
-        periods = {
-          mahadasha: {
-            planet: (familyMemberDetails as any).current_mahadasha || "Unknown",
-            start_date: (familyMemberDetails as any).mahadasha_start_date || "",
-            end_date: (familyMemberDetails as any).mahadasha_end_date || "",
-          },
-          antardasha: {
-            planet: (familyMemberDetails as any).current_antardasha || "Unknown",
-            start_date: (familyMemberDetails as any).antardasha_start_date || "",
-            end_date: (familyMemberDetails as any).antardasha_end_date || "",
-          },
-        };
-
-        recs = familyMemberRecs;
-      } else {
-        [periods, recs] = await Promise.all([
-          ApiService.getDashaPeriods(),
-          ApiService.getRecommendations(),
-        ]);
-      }
-
-      setDashaPeriods(periods);
-
-      const mappedRecs = (recs as any).recommendations?.map((rec: any) => ({
-        id: rec.id,
-        planet: rec.antardasha_planet || rec.mahadasha_planet,
-        description: rec.description,
-        amount: rec.remedy_item?.equivalent_amount || 101,
-        remedyItem: rec.remedy_item?.name || "",
-        cause: rec.recommended_cause,
-        priority: rec.priority,
-        matchingNgos: rec.matching_ngos || [],
-      })) || [];
-
-      setRecommendations(mappedRecs);
-    } catch (error: any) {
-      console.error("Failed to load dasha data:", error);
-      Alert.alert("Error", "Failed to load astrology data. Please try again.");
-    } finally {
-      setLoadingData(false);
-    }
-  };
-
-  const handleAddBirthDetails = () => {
-    AsyncStorage.setItem("showBirthDetailsPrompt", "true");
-    router.push("/(tabs)/profile");
-  };
-
-  const handleBeneficiaryChange = (beneficiary: Beneficiary) => {
-    setSelectedBeneficiary(beneficiary);
-  };
-
-  useEffect(() => {
-    if (hasBirthDetails) {
-      loadDashaData();
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [selectedBeneficiary]);
-
-  const handleFindNGOs = (planet: string) => {
-    router.push({
-      pathname: "/ngos",
-      params: {
-        planet,
-        beneficiaryId: selectedBeneficiary.type === "family_member" ? selectedBeneficiary.id : undefined,
-        beneficiaryName: selectedBeneficiary.name,
-        beneficiaryType: selectedBeneficiary.type,
-      },
-    });
-  };
-
-  if (loading) {
-    return (
-      <View style={[styles.container, styles.center]}>
-        <ActivityIndicator size="large" color={colors.saffron[600]} />
-      </View>
-    );
-  }
-
-  if (!isLoggedIn) {
-    return (
-      <GuestGate
-        image={HERO_GUEST_BG}
-        imageAspectRatio={HERO_ASPECT_RATIO}
-        icon="star-four-points"
-        title={t("guest.title")}
-        description={t("guest.description")}
+  const renderNGO = ({ item, index }: ListRenderItemInfo<NGO>) => (
+    <TouchableOpacity
+      style={[styles.card, { backgroundColor: CARD_COLORS[index % 3] }]}
+      activeOpacity={0.85}
+      onPress={() => router.push(`/ngos/${item.id}`)}
+    >
+      <Image
+        source={getCauseImageSource(item.primaryCause)}
+        style={styles.cardImage}
+        resizeMode="cover"
       />
-    );
-  }
 
-  if (!hasBirthDetails) {
-    return (
-      <ScrollView style={styles.container} contentContainerStyle={styles.scroll}>
-        <View style={styles.headerRow}>
-          <View>
-            <Text style={styles.greeting}>{t("greeting", { name: userName })}</Text>
-            <Text style={styles.subGreeting}>{t("noBirthDetails.subGreeting")}</Text>
-          </View>
-          <View style={styles.avatar}>
-            <Text style={{ fontSize: 16 }}>🕉️</Text>
-          </View>
+      <View style={styles.info}>
+        <View style={styles.nameRow}>
+          <Text style={styles.name} numberOfLines={1}>
+            {item.name}
+          </Text>
+          {item.verified && <VerifiedBadge />}
         </View>
+        <Text style={styles.cause} numberOfLines={1}>
+          {item.primaryCause}
+        </Text>
+        <Text style={styles.location} numberOfLines={1}>
+          {item.location}
+        </Text>
+        {item.rating > 0 && <RatingStars value={item.rating} size={11} />}
+      </View>
 
-        <PremiumCard style={[styles.card, styles.warningCard]}>
-          <Ionicons name="information-circle" size={48} color={colors.warning} />
-          <Text style={styles.warningTitle}>{t("noBirthDetails.title")}</Text>
-          <Text style={styles.warningText}>{t("noBirthDetails.body")}</Text>
-          <GradientButton label={t("noBirthDetails.cta")} onPress={handleAddBirthDetails} />
-        </PremiumCard>
-
-        <PremiumCard style={styles.card}>
-          <Text style={styles.cardHeader}>{t("noBirthDetails.whatYouGetTitle")}</Text>
-          {[
-            t("noBirthDetails.point1"),
-            t("noBirthDetails.point2"),
-            t("noBirthDetails.point3"),
-            t("noBirthDetails.point4"),
-          ].map((line, i) => (
-            <View key={i} style={styles.bulletRow}>
-              <Ionicons name="star" size={14} color={colors.saffron[600]} />
-              <Text style={styles.bulletText}>{line}</Text>
-            </View>
-          ))}
-        </PremiumCard>
-      </ScrollView>
-    );
-  }
+      <TouchableOpacity
+        style={styles.donateBtn}
+        activeOpacity={0.85}
+        onPress={() =>
+          router.push(
+            `/donate?ngo_id=${item.id}&ngo_name=${encodeURIComponent(item.name)}`,
+          )
+        }
+      >
+        <Text style={styles.donateBtnText}>
+          {t("donateNow", { ns: "common" })}
+        </Text>
+      </TouchableOpacity>
+    </TouchableOpacity>
+  );
 
   return (
-    <ScrollView style={styles.container} contentContainerStyle={styles.scroll}>
-      <View style={styles.headerRow}>
-        <View>
-          <Text style={styles.greeting}>{t("greeting", { name: userName })}</Text>
-          <Text style={styles.subGreeting}>{t("dashboard.subGreeting")}</Text>
-        </View>
-        <View style={styles.avatar}>
-          <Text style={{ fontSize: 16 }}>🕉️</Text>
-        </View>
+    <View style={styles.container}>
+      <View style={[styles.header, { paddingTop: insets.top + spacing.md }]}>
+        <Text style={styles.title}>{t("titleDefault")}</Text>
+        <Text style={styles.subtitle}>{t("suggestBody")}</Text>
       </View>
 
-      {birthDetails && (
-        <PremiumCard style={styles.card}>
-          <View style={styles.infoRow}>
-            <Ionicons name="calendar" size={16} color={colors.ink[500]} />
-            <Text style={styles.infoText}>
-              {t("dashboard.birthLine", {
-                date: birthDetails.date_of_birth,
-                time: birthDetails.time_of_birth,
-              })}
-            </Text>
-          </View>
-          <View style={styles.infoRow}>
-            <Ionicons name="location" size={16} color={colors.ink[500]} />
-            <Text style={styles.infoText}>
-              {t("dashboard.placeLine", { place: birthDetails.place_of_birth })}
-            </Text>
-          </View>
-        </PremiumCard>
-      )}
-
-      <View style={styles.card}>
-        <BeneficiarySelector
-          selectedBeneficiary={selectedBeneficiary}
-          onBeneficiaryChange={handleBeneficiaryChange}
-        />
-      </View>
-
-      {loadingData ? (
-        <View style={styles.loadingContainer}>
-          <ActivityIndicator size="large" color={colors.saffron[600]} />
-          <Text style={styles.loadingText}>{t("dashboard.calculating")}</Text>
+      {loading ? (
+        <View style={styles.center}>
+          <ActivityIndicator size="large" color={colors.purple[600]} />
         </View>
-      ) : dashaPeriods ? (
-        <>
-          <Text style={styles.sectionTitle}>{t("dashboard.periodsTitle")}</Text>
-
-          <PremiumCard style={styles.card}>
-            <View style={styles.dashaHeader}>
-              <Text style={styles.dashaLabel}>{t("dashboard.mahadasha")}</Text>
-              <View style={styles.dashaBadge}>
-                <Text style={styles.dashaBadgeText}>{t("dashboard.majorPeriod")}</Text>
-              </View>
-            </View>
-            <Text style={styles.dashaPlanet}>{dashaPeriods.mahadasha.planet}</Text>
-            <Text style={styles.dashaDate}>
-              {dashaPeriods.mahadasha.start_date} to {dashaPeriods.mahadasha.end_date}
-            </Text>
-          </PremiumCard>
-
-          <PremiumCard style={styles.card}>
-            <View style={styles.dashaHeader}>
-              <Text style={styles.dashaLabel}>{t("dashboard.antardasha")}</Text>
-              <View style={[styles.dashaBadge, { backgroundColor: colors.purple[100] }]}>
-                <Text style={[styles.dashaBadgeText, { color: colors.purple[700] }]}>
-                  {t("dashboard.subPeriod")}
-                </Text>
-              </View>
-            </View>
-            <Text style={styles.dashaPlanet}>{dashaPeriods.antardasha.planet}</Text>
-            <Text style={styles.dashaDate}>
-              {dashaPeriods.antardasha.start_date} to {dashaPeriods.antardasha.end_date}
-            </Text>
-          </PremiumCard>
-
-          {recommendations.length > 0 && (
-            <>
-              <Text style={styles.sectionTitle}>{t("dashboard.recommendationsTitle")}</Text>
-              {recommendations.map((rec) => (
-                <PremiumCard key={rec.id} style={styles.card}>
-                  <View style={styles.remedyHeader}>
-                    <View style={{ flex: 1 }}>
-                      <Text style={styles.remedyPlanet}>
-                        {t("dashboard.planetRemedy", { planet: rec.planet })}
-                      </Text>
-                      <Text style={styles.remedyItem}>{rec.remedyItem}</Text>
-                    </View>
-                    <View style={styles.remedyAmount}>
-                      <Text style={styles.amountText}>₹{rec.amount}</Text>
-                    </View>
-                  </View>
-
-                  <Text style={styles.remedyDesc}>{rec.description}</Text>
-
-                  <View style={styles.remedyFooter}>
-                    <View style={styles.causeBadge}>
-                      <Text style={styles.causeText}>{rec.cause}</Text>
-                    </View>
-                    <TouchableOpacity
-                      style={styles.actionBtn}
-                      onPress={() => handleFindNGOs(rec.planet)}
-                    >
-                      <Text style={styles.actionBtnText}>{t("dashboard.findNGOs")}</Text>
-                      <Ionicons name="arrow-forward" size={14} color={colors.white} />
-                    </TouchableOpacity>
-                  </View>
-                </PremiumCard>
-              ))}
-            </>
-          )}
-        </>
       ) : (
-        <PremiumCard style={styles.card}>
-          <Text style={styles.cardHeader}>{t("dashboard.unableToLoadTitle")}</Text>
-          <Text style={styles.bulletText}>{t("dashboard.unableToLoadBody")}</Text>
-          <GradientButton
-            label={t("dashboard.retry")}
-            onPress={loadDashaData}
-            style={{ marginTop: spacing.md }}
-          />
-        </PremiumCard>
+        <FlatList
+          data={ngos}
+          keyExtractor={(item) => item.id}
+          renderItem={renderNGO}
+          contentContainerStyle={styles.list}
+          showsVerticalScrollIndicator={false}
+          refreshControl={
+            <RefreshControl
+              refreshing={refreshing}
+              onRefresh={onRefresh}
+              tintColor={colors.purple[600]}
+            />
+          }
+          ItemSeparatorComponent={() => <View style={styles.separator} />}
+          ListEmptyComponent={
+            <View style={styles.center}>
+              <Text style={styles.emptyText}>{t("empty")}</Text>
+            </View>
+          }
+        />
       )}
-    </ScrollView>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: colors.cream },
-  center: { justifyContent: "center", alignItems: "center" },
-  scroll: { padding: spacing.lg, paddingBottom: spacing.xxxl },
-
-  card: { marginBottom: spacing.lg },
-  cardHeader: { fontSize: 16, fontWeight: "700", marginBottom: spacing.md, color: colors.ink[900] },
-  bulletRow: { flexDirection: "row", alignItems: "center", marginBottom: spacing.sm },
-  bulletText: { marginLeft: spacing.sm, color: colors.ink[700], fontSize: 14, flex: 1 },
-
-  warningCard: { alignItems: "center", gap: spacing.sm },
-  warningTitle: { fontSize: 18, fontWeight: "700", color: colors.ink[900] },
-  warningText: { fontSize: 14, color: colors.ink[500], textAlign: "center", lineHeight: 20, marginBottom: spacing.sm },
-
-  headerRow: {
-    flexDirection: "row",
-    justifyContent: "space-between",
-    alignItems: "center",
-    marginBottom: spacing.xl,
-  },
-  greeting: { fontSize: 20, fontWeight: "700", color: colors.ink[900] },
-  subGreeting: { fontSize: 13, color: colors.ink[500] },
-  avatar: {
-    width: 40,
-    height: 40,
-    borderRadius: 20,
-    backgroundColor: colors.surfaceMuted,
-    alignItems: "center",
+  center: {
+    flex: 1,
     justifyContent: "center",
+    alignItems: "center",
+    paddingTop: 48,
   },
-
-  infoRow: { flexDirection: "row", alignItems: "center", marginBottom: spacing.xs },
-  infoText: { fontSize: 13, color: colors.ink[500], marginLeft: spacing.sm },
-
-  sectionTitle: { fontSize: 15, fontWeight: "700", color: colors.ink[900], marginBottom: spacing.md, marginTop: spacing.xs },
-  loadingContainer: { padding: spacing.xxxl, alignItems: "center" },
-  loadingText: { marginTop: spacing.sm, color: colors.ink[500], fontSize: 13 },
-
-  dashaHeader: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", marginBottom: spacing.sm },
-  dashaLabel: { fontSize: 12, color: colors.ink[500], textTransform: "uppercase", fontWeight: "700" },
-  dashaBadge: { backgroundColor: colors.saffron[100], paddingHorizontal: spacing.sm, paddingVertical: 4, borderRadius: radius.sm },
-  dashaBadgeText: { fontSize: 10, color: colors.saffron[700], fontWeight: "700" },
-  dashaPlanet: { fontSize: 20, fontWeight: "800", color: colors.ink[900], marginBottom: 4 },
-  dashaDate: { fontSize: 13, color: colors.ink[500] },
-
-  remedyHeader: { flexDirection: "row", justifyContent: "space-between", alignItems: "flex-start", marginBottom: spacing.md },
-  remedyPlanet: { fontSize: 16, fontWeight: "700", color: colors.ink[900] },
-  remedyItem: { fontSize: 12, color: colors.ink[500], marginTop: 2 },
-  remedyAmount: { backgroundColor: colors.saffron[100], paddingHorizontal: spacing.md, paddingVertical: spacing.xs, borderRadius: radius.sm },
-  amountText: { fontSize: 14, fontWeight: "700", color: colors.saffron[700] },
-  remedyDesc: { fontSize: 14, color: colors.ink[700], lineHeight: 20, marginBottom: spacing.md },
-  remedyFooter: { flexDirection: "row", justifyContent: "space-between", alignItems: "center" },
-  causeBadge: { backgroundColor: colors.purple[100], paddingHorizontal: spacing.sm + 2, paddingVertical: spacing.xs, borderRadius: radius.sm },
-  causeText: { fontSize: 11, color: colors.purple[700], fontWeight: "700" },
-  actionBtn: {
-    backgroundColor: colors.saffron[600],
-    paddingVertical: spacing.sm,
-    paddingHorizontal: spacing.md,
-    borderRadius: radius.sm,
+  header: {
+    paddingHorizontal: spacing.lg,
+    paddingBottom: spacing.md,
+    backgroundColor: colors.cream,
+  },
+  title: {
+    fontSize: 22,
+    fontWeight: "800",
+    color: colors.ink[900],
+  },
+  subtitle: {
+    fontSize: 13,
+    color: colors.ink[500],
+    marginTop: 2,
+  },
+  list: {
+    paddingHorizontal: spacing.lg,
+    paddingBottom: spacing.xxxl,
+  },
+  separator: { height: 6 },
+  card: {
     flexDirection: "row",
     alignItems: "center",
-    gap: 6,
+    borderRadius: radius.xl,
+    padding: spacing.md,
+    gap: spacing.md,
   },
-  actionBtnText: { color: colors.white, fontWeight: "700", fontSize: 13 },
+  cardImage: {
+    width: 72,
+    height: 72,
+    borderRadius: 36,
+  },
+  info: {
+    flex: 1,
+    gap: 3,
+  },
+  nameRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 4,
+  },
+  name: {
+    fontSize: 18,
+    fontWeight: "700",
+    color: colors.ink[900],
+    flex: 1,
+  },
+  cause: {
+    fontSize: 14,
+    color: colors.purple[600],
+    fontWeight: "600",
+    textTransform: "capitalize",
+  },
+  location: {
+    fontSize: 13,
+    color: colors.ink[500],
+  },
+  donateBtn: {
+    backgroundColor: colors.purple[600],
+    paddingVertical: 10,
+    paddingHorizontal: 16,
+    borderRadius: radius.lg,
+  },
+  donateBtnText: {
+    color: colors.white,
+    fontSize: 13,
+    fontWeight: "700",
+  },
+  emptyText: {
+    color: colors.ink[500],
+    fontSize: 14,
+  },
 });

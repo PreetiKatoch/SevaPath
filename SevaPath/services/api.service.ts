@@ -524,9 +524,32 @@ class ApiService {
     return this.request(API_ENDPOINTS.RECOMMENDATIONS);
   }
 
+  // Stateless, no-account horoscope calculation -- nothing is saved server-side.
+  async calculateGuestDasha(birthData: {
+    name: string;
+    date_of_birth: string;  // YYYY-MM-DD format
+    time_of_birth: string;  // HH:MM:SS format
+    place_of_birth: string;
+  }) {
+    return this.request(
+      API_ENDPOINTS.GUEST_DASHA_CALCULATE,
+      { method: 'POST', body: JSON.stringify(birthData) },
+      false,
+    );
+  }
+
   async getNavagrahaNGOs(planet?: string) {
     const params = planet ? `?planet=${planet}` : '';
     return this.request(`${API_ENDPOINTS.NAVGRAHA_NGOS}${params}`);
+  }
+
+  // Place-of-birth autocomplete -- public, no auth needed.
+  async searchPlaces(query: string) {
+    return this.request(
+      `${API_ENDPOINTS.SEARCH_PLACES}?q=${encodeURIComponent(query)}`,
+      {},
+      false,
+    );
   }
 
   // ==================== CALENDAR ====================

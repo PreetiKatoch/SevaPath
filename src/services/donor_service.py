@@ -51,19 +51,31 @@ class DonorService:
             
         Requirements: 10.1, 10.2, 10.3, 4.1
         """
-        # Check if donor already exists with same PAN or Aadhaar
-        # Note: Fernet encryption is non-deterministic, so we need to decrypt and compare
+        # Check if donor already exists with same PAN, Aadhaar, or phone number.
+        # Note: Fernet encryption is non-deterministic, so we need to decrypt and compare.
+        # Decryption happens in its own try/except (skip unreadable/corrupted records) --
+        # the duplicate check itself must stay outside that try, or its raise gets
+        # silently swallowed by the except.
         all_donors = db.query(Donor).all()
-        
+
         for existing_donor in all_donors:
             try:
-                if existing_donor.pan == pan or existing_donor.aadhaar == aadhaar:
-                    raise HTTPException(
-                        status_code=status.HTTP_400_BAD_REQUEST,
-                        detail="Donor with this PAN or Aadhaar already exists"
-                    )
+                existing_pan = existing_donor.pan
+                existing_aadhaar = existing_donor.aadhaar
+                existing_phone = existing_donor.phone_number
             except Exception:
                 continue
+
+            if existing_pan == pan or existing_aadhaar == aadhaar:
+                raise HTTPException(
+                    status_code=status.HTTP_400_BAD_REQUEST,
+                    detail="Donor with this PAN or Aadhaar already exists"
+                )
+            if existing_phone == phone_number:
+                raise HTTPException(
+                    status_code=status.HTTP_400_BAD_REQUEST,
+                    detail="An account with this phone number already exists"
+                )
         
         # Create donor
         donor = Donor(
@@ -72,8 +84,11 @@ class DonorService:
             address=address,
             password_hash=hash_password(password),
             preferred_language=preferred_language,
-            is_active=True,  # Active but not verified
-            is_verified=False  # Will be verified after OTP
+            is_active=True,
+            # Auto-verified at signup: there's no SMS provider wired up yet to deliver
+            # a real OTP, so requiring phone verification would lock every donor out.
+            # Swap back to False once send_registration_otp actually sends an SMS.
+            is_verified=True
         )
         
         # Set encrypted fields using properties

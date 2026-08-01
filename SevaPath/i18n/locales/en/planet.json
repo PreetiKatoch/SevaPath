@@ -3,10 +3,15 @@
   "about": "About {{planet}}",
   "strongWhen": "{{planet}} is strong when you:",
   "recommendedSeva": "Recommended Seva",
+  "causesAlignWith": "Causes that align with {{planet}}",
   "viewNGOsAndDonate": "View NGOs & Donate",
+  "viewNGOsForCauses": "View NGOs Supporting These Causes",
+  "trustLine": "100% secure payments · 100% transparency in impact",
   "remediesGuidance": "Remedies & Guidance",
   "remediesGuidanceBody": "Charity, humility, and consistent good deeds are the best remedies for {{planet}}.",
   "learnMore": "Learn more about {{planet}} ›",
   "mantraFor": "Mantra for {{planet}}",
-  "matchingNGOs": "{{count}} NGOs supporting {{cause}}"
+  "matchingNGOs": "{{count}} NGOs supporting {{cause}}",
+  "ngoCount": "{{count}} NGOs",
+  "closingBanner": "Every act of Seva done with sincerity brings light to your soul."
 }

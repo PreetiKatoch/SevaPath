@@ -1,5 +1,11 @@
 import React from "react";
-import { ScrollView, StyleSheet, Text, TouchableOpacity, View } from "react-native";
+import {
+  ScrollView,
+  StyleSheet,
+  Text,
+  TouchableOpacity,
+  View,
+} from "react-native";
 import { useRouter } from "expo-router";
 import { useTranslation } from "react-i18next";
 import { MaterialCommunityIcons } from "@expo/vector-icons";
@@ -7,8 +13,9 @@ import { LinearGradient } from "expo-linear-gradient";
 
 import PlanetAvatar from "@/components/ui/PlanetAvatar";
 import SectionHeader from "@/components/ui/SectionHeader";
+import PremiumCard from "@/components/ui/PremiumCard";
 import { GRAHAS } from "@/app/staticdata/aboutgrahas";
-import { colors, spacing, type } from "@/constants/sevapath-theme";
+import { colors, radius, spacing, type } from "@/constants/sevapath-theme";
 import { useHomeScale } from "@/utils/useHomeScale";
 
 type Props = {
@@ -26,23 +33,32 @@ type Props = {
  */
 export default function PlanetRow({ activeGraha, title }: Props) {
   const router = useRouter();
-  const { t } = useTranslation("home");
+  const { t, i18n } = useTranslation("home");
   const scale = useHomeScale();
-  const avatarSize = 44 * scale;
+  const isHindi = i18n.language === "hi";
+  const avatarSize = 50 * scale;
 
   return (
     <View>
-      <SectionHeader title={title} />
-      <View>
+      <PremiumCard padded={false} style={[styles.card, { padding: spacing.sm * scale }]}>
+        <SectionHeader
+          title={title}
+          actionLabel={t("viewAll") + " ›"}
+          onPressAction={() => router.push("/all-planets")}
+        />
         <ScrollView
           horizontal
           showsHorizontalScrollIndicator={false}
-          contentContainerStyle={[styles.row, { gap: (spacing.sm + 10) * scale }]}
+          contentContainerStyle={[
+            styles.row,
+            { gap: (spacing.sm + 10) * scale },
+          ]}
         >
           {GRAHAS.map((g) => (
             <PlanetAvatar
               key={g.key}
               grahaKey={g.key}
+              label={isHindi ? g.hindi : g.key}
               icon={g.icon}
               chipColor={g.chipColor}
               active={activeGraha === g.key}
@@ -59,13 +75,24 @@ export default function PlanetRow({ activeGraha, title }: Props) {
             <View
               style={[
                 styles.allCircle,
-                { width: avatarSize, height: avatarSize, borderRadius: avatarSize / 2 },
+                {
+                  width: avatarSize,
+                  height: avatarSize,
+                  borderRadius: avatarSize / 2,
+                },
               ]}
             >
-              <MaterialCommunityIcons name="dots-grid" size={24 * scale} color={colors.purple[600]} />
+              <MaterialCommunityIcons
+                name="dots-grid"
+                size={24 * scale}
+                color={colors.purple[600]}
+              />
             </View>
             <Text
-              style={[styles.allLabel, { fontSize: (type.caption.fontSize - 1) * scale }]}
+              style={[
+                styles.allLabel,
+                { fontSize: (type.caption.fontSize - 1) * scale },
+              ]}
               numberOfLines={1}
             >
               {t("allPlanets")}
@@ -75,20 +102,28 @@ export default function PlanetRow({ activeGraha, title }: Props) {
 
         {/* Fade + chevron hint that this row scrolls -- it's wider than the screen. */}
         <LinearGradient
-          colors={["transparent", colors.cream]}
+          colors={["transparent", colors.surface]}
           start={{ x: 0, y: 0 }}
           end={{ x: 1, y: 0 }}
           style={styles.edgeFade}
           pointerEvents="none"
         >
-          <MaterialCommunityIcons name="chevron-right" size={18} color={colors.ink[500]} />
+          <MaterialCommunityIcons
+            name="chevron-right"
+            size={18}
+            color={colors.ink[500]}
+          />
         </LinearGradient>
-      </View>
+      </PremiumCard>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
+  card: {
+    borderRadius: radius.lg,
+    borderColor: colors.purple[100],
+  },
   row: {
     paddingRight: spacing.xxl,
   },

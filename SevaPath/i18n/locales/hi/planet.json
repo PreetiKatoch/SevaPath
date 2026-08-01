@@ -3,10 +3,15 @@
   "about": "{{planet}} के बारे में",
   "strongWhen": "{{planet}} तब मजबूत होता है जब आप:",
   "recommendedSeva": "अनुशंसित सेवा",
+  "causesAlignWith": "{{planet}} के अनुरूप कारण",
   "viewNGOsAndDonate": "एनजीओ देखें और दान करें",
+  "viewNGOsForCauses": "इन कारणों का समर्थन करने वाले एनजीओ देखें",
+  "trustLine": "100% सुरक्षित भुगतान · 100% प्रभाव में पारदर्शिता",
   "remediesGuidance": "उपाय और मार्गदर्शन",
   "remediesGuidanceBody": "दान, विनम्रता और निरंतर अच्छे कर्म {{planet}} के लिए सर्वोत्तम उपाय हैं।",
   "learnMore": "{{planet}} के बारे में और जानें ›",
   "mantraFor": "{{planet}} के लिए मंत्र",
-  "matchingNGOs": "{{cause}} का समर्थन करने वाले {{count}} एनजीओ"
+  "matchingNGOs": "{{cause}} का समर्थन करने वाले {{count}} एनजीओ",
+  "ngoCount": "{{count}} एनजीओ",
+  "closingBanner": "सच्चे मन से किया गया हर सेवा कार्य आपकी आत्मा में प्रकाश लाता है।"
 }

@@ -15,9 +15,12 @@ import {
   TouchableOpacity,
   View,
 } from "react-native";
-import DateTimePicker from "@react-native-community/datetimepicker";
 import { useTranslation } from "react-i18next";
 import ApiService from "../services/api.service";
+import SimpleDatePicker from "@/components/ui/SimpleDatePicker";
+import SimpleTimePicker from "@/components/ui/SimpleTimePicker";
+import PlaceAutocompleteInput from "@/components/ui/PlaceAutocompleteInput";
+import { goBack } from "@/utils/navigation";
 
 type RelationshipType = "Child" | "Spouse" | "Parent" | "Sibling" | "Grandparent" | "Grandchild" | "Other";
 
@@ -86,7 +89,7 @@ export default function FamilyMemberFormScreen() {
     } catch (err: any) {
       console.error("Failed to load family member:", err);
       Alert.alert(t("detail.errorTitle"), err.message || t("form.loadFailedBody"));
-      router.back();
+      goBack(router);
     } finally {
       setLoading(false);
     }
@@ -160,14 +163,14 @@ export default function FamilyMemberFormScreen() {
         Alert.alert(
           t("detail.deleteSuccessTitle"),
           t("form.updateSuccessBody"),
-          [{ text: "OK", onPress: () => router.back() }]
+          [{ text: "OK", onPress: () => goBack(router) }]
         );
       } else {
         await ApiService.createFamilyMember(payload);
         Alert.alert(
           t("detail.deleteSuccessTitle"),
           t("form.addSuccessBody"),
-          [{ text: "OK", onPress: () => router.back() }]
+          [{ text: "OK", onPress: () => goBack(router) }]
         );
       }
     } catch (err: any) {
@@ -178,22 +181,16 @@ export default function FamilyMemberFormScreen() {
     }
   };
 
-  const handleDateChange = (event: any, selectedDate?: Date) => {
-    setShowDatePicker(false);
-    if (selectedDate) {
-      setFormData({ ...formData, birth_date: selectedDate });
-      // Clear date error when user selects a date
-      if (errors.birth_date) {
-        setErrors({ ...errors, birth_date: undefined });
-      }
+  const handleDateChange = (selectedDate: Date) => {
+    setFormData({ ...formData, birth_date: selectedDate });
+    // Clear date error when user selects a date
+    if (errors.birth_date) {
+      setErrors({ ...errors, birth_date: undefined });
     }
   };
 
-  const handleTimeChange = (event: any, selectedTime?: Date) => {
-    setShowTimePicker(false);
-    if (selectedTime) {
-      setFormData({ ...formData, birth_time: selectedTime });
-    }
+  const handleTimeChange = (selectedTime: Date) => {
+    setFormData({ ...formData, birth_time: selectedTime });
   };
 
   const formatDate = (date: Date) => {
@@ -242,7 +239,7 @@ export default function FamilyMemberFormScreen() {
           <View style={styles.header}>
             <TouchableOpacity
               style={styles.backButton}
-              onPress={() => router.back()}
+              onPress={() => goBack(router)}
             >
               <MaterialCommunityIcons name="arrow-left" size={24} color="#fff" />
             </TouchableOpacity>
@@ -271,7 +268,7 @@ export default function FamilyMemberFormScreen() {
           <View style={styles.header}>
             <TouchableOpacity
               style={styles.backButton}
-              onPress={() => router.back()}
+              onPress={() => goBack(router)}
             >
               <MaterialCommunityIcons name="arrow-left" size={24} color="#fff" />
             </TouchableOpacity>
@@ -409,19 +406,21 @@ export default function FamilyMemberFormScreen() {
                     color={errors.birth_place ? "#ef4444" : "#9ca3af"}
                     style={styles.inputIcon}
                   />
-                  <TextInput
-                    style={styles.input}
-                    placeholder={t("form.placePlaceholder")}
-                    placeholderTextColor="#9ca3af"
-                    value={formData.birth_place}
-                    onChangeText={(text) => {
-                      setFormData({ ...formData, birth_place: text });
-                      if (errors.birth_place) {
-                        setErrors({ ...errors, birth_place: undefined });
-                      }
-                    }}
-                    maxLength={200}
-                  />
+                  <View style={{ flex: 1 }}>
+                    <PlaceAutocompleteInput
+                      style={styles.input}
+                      placeholder={t("form.placePlaceholder")}
+                      placeholderTextColor="#9ca3af"
+                      value={formData.birth_place}
+                      onChangeText={(text) => {
+                        setFormData({ ...formData, birth_place: text });
+                        if (errors.birth_place) {
+                          setErrors({ ...errors, birth_place: undefined });
+                        }
+                      }}
+                      maxLength={200}
+                    />
+                  </View>
                 </View>
                 {errors.birth_place && (
                   <Text style={styles.errorText}>{errors.birth_place}</Text>
@@ -443,7 +442,7 @@ export default function FamilyMemberFormScreen() {
             <View style={styles.actionButtons}>
               <TouchableOpacity
                 style={styles.cancelButton}
-                onPress={() => router.back()}
+                onPress={() => goBack(router)}
                 disabled={submitting}
               >
                 <Text style={styles.cancelButtonText}>{t("form.cancel")}</Text>
@@ -478,26 +477,24 @@ export default function FamilyMemberFormScreen() {
           </ScrollView>
 
           {/* Date Picker */}
-          {showDatePicker && (
-            <DateTimePicker
-              value={formData.birth_date}
-              mode="date"
-              display={Platform.OS === "ios" ? "spinner" : "default"}
-              onChange={handleDateChange}
-              maximumDate={new Date()}
-              minimumDate={new Date(1900, 0, 1)}
-            />
-          )}
+          <SimpleDatePicker
+            visible={showDatePicker}
+            value={formData.birth_date}
+            maximumDate={new Date()}
+            minimumDate={new Date(1900, 0, 1)}
+            title={t("form.dateOfBirthLabel")}
+            onClose={() => setShowDatePicker(false)}
+            onChange={handleDateChange}
+          />
 
           {/* Time Picker */}
-          {showTimePicker && (
-            <DateTimePicker
-              value={formData.birth_time}
-              mode="time"
-              display={Platform.OS === "ios" ? "spinner" : "default"}
-              onChange={handleTimeChange}
-            />
-          )}
+          <SimpleTimePicker
+            visible={showTimePicker}
+            value={formData.birth_time}
+            title={t("form.timeOfBirthLabel")}
+            onClose={() => setShowTimePicker(false)}
+            onChange={handleTimeChange}
+          />
 
           {/* Relationship Picker Modal */}
           <Modal

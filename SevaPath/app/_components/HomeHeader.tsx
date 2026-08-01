@@ -1,21 +1,20 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
-import { useFocusEffect, useRouter } from "expo-router"; // ✅ ADD useFocusEffect
+import { useFocusEffect, useRouter } from "expo-router";
 import React, { useCallback, useEffect, useState } from "react";
-import { StyleSheet, TouchableOpacity, View } from "react-native";
-import { Button, Text } from "react-native-paper";
+import { StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import { useTranslation } from "react-i18next";
 
-const COLORS = {
-  primary: "#fa820bff",
-};
+import { setAppLanguage } from "@/i18n/language";
+
+const COLORS = { primary: "#fa820bff" };
 
 export default function HomeHeader() {
+  "use no memo";
   const router = useRouter();
-  const { t } = useTranslation("home");
+  const { i18n } = useTranslation("home");
   const [userName, setUserName] = useState("");
   const [isLoggedIn, setIsLoggedIn] = useState(false);
 
-  // ✅ FIXED: Check auth on focus (when returning from login)
   useFocusEffect(
     useCallback(() => {
       checkAuthStatus();
@@ -30,7 +29,6 @@ export default function HomeHeader() {
     try {
       const token = await AsyncStorage.getItem("userToken");
       const name = await AsyncStorage.getItem("userName");
-
       if (token && name) {
         setIsLoggedIn(true);
         setUserName(name);
@@ -44,55 +42,44 @@ export default function HomeHeader() {
     }
   };
 
-  const handleLogout = async () => {
-    await AsyncStorage.multiRemove([
-      "userToken",
-      "userPhone",
-      "userId",
-      "userName",
-      "userWants80G",
-      "userPanName",
-      "userPanNumber",
-    ]);
-    setIsLoggedIn(false);
-    setUserName("");
+  const toggleLanguage = () => {
+    const next = i18n.language === "en" ? "hi" : "en";
+    setAppLanguage(next as "en" | "hi");
   };
 
-  // Display user's name (no formatting needed)
+  const isHindi = i18n.language === "hi";
   const displayName = userName || "";
+
+  const LangToggle = (
+    <TouchableOpacity onPress={toggleLanguage} style={styles.langToggle}>
+      <Text style={[styles.langOption, !isHindi && styles.langActive]}>English</Text>
+      <Text style={styles.langSep}>|</Text>
+      <Text style={[styles.langOption, isHindi && styles.langActive]}>हिंदी</Text>
+    </TouchableOpacity>
+  );
 
   return (
     <View style={styles.header}>
       <View style={styles.titleBlock}>
         <TouchableOpacity onPress={() => router.push("/about-sevapath")} style={styles.brandRow}>
-          <Text variant="titleLarge" style={styles.appName}>
-            SevaPath
-          </Text>
+          <Text style={styles.appName}>SevaPath</Text>
         </TouchableOpacity>
       </View>
 
       {isLoggedIn ? (
-        <View style={styles.userButtonContainer}>
+        <View style={[styles.rightGroup, styles.rightShift]}>
+          {LangToggle}
           <TouchableOpacity
             onPress={() => router.push("/(tabs)/profile")}
-            style={styles.profileButton}
+            style={styles.avatarCircle}
           >
-            <Text style={styles.profileName}>{displayName}</Text>
-          </TouchableOpacity>
-          <TouchableOpacity onPress={handleLogout} style={styles.logoutButton}>
-            <Text style={styles.logoutText}>{t("logout")}</Text>
+            <Text style={styles.avatarInitial}>
+              {(displayName || "S").charAt(0).toUpperCase()}
+            </Text>
           </TouchableOpacity>
         </View>
       ) : (
-        <Button
-          mode="outlined"
-          textColor={COLORS.primary}
-          style={styles.signInButton}
-          compact
-          onPress={() => router.push("/(tabs)/profile")} // ✅ FIXED: Go to Profile tab
-        >
-          {t("signIn")}
-        </Button>
+        <View style={styles.rightShift}>{LangToggle}</View>
       )}
     </View>
   );
@@ -102,9 +89,9 @@ const styles = StyleSheet.create({
   header: {
     flexDirection: "row",
     justifyContent: "space-between",
-    alignItems: "center",
-    paddingTop: 25,
-    paddingBottom: 10,
+    alignItems: "flex-end",
+    paddingTop: 6,
+    paddingBottom: 0,
   },
   titleBlock: {
     flexDirection: "column",
@@ -117,37 +104,50 @@ const styles = StyleSheet.create({
   appName: {
     color: COLORS.primary,
     fontWeight: "700",
+    fontSize: 22,
   },
-  signInButton: {
-    borderColor: COLORS.primary,
-    borderRadius: 999,
-  },
-  userButtonContainer: {
+  rightGroup: {
     flexDirection: "row",
     alignItems: "center",
-    gap: 12,
+    gap: 10,
   },
-  profileButton: {
-    paddingHorizontal: 12,
-    paddingVertical: 6,
-    backgroundColor: COLORS.primary + "20", // Light primary color
+  langToggle: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 6,
+    backgroundColor: COLORS.primary,
     borderRadius: 20,
+    paddingHorizontal: 14,
+    paddingVertical: 7,
   },
-  profileName: {
-    color: COLORS.primary,
+  langOption: {
+    color: "rgba(255,255,255,0.45)",
+    fontSize: 13,
     fontWeight: "600",
+  },
+  langActive: {
+    color: "#fff",
+    fontWeight: "800",
+    opacity: 1,
+  },
+  langSep: {
+    color: "rgba(255,255,255,0.35)",
+    fontSize: 12,
+  },
+  avatarCircle: {
+    width: 34,
+    height: 34,
+    borderRadius: 17,
+    backgroundColor: COLORS.primary,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  avatarInitial: {
+    color: "#fff",
+    fontWeight: "700",
     fontSize: 14,
   },
-  logoutButton: {
-    paddingHorizontal: 8,
-    paddingVertical: 6,
-    borderColor: COLORS.primary,
-    borderRadius: 999,
-    borderWidth: 0.5,
-  },
-  logoutText: {
-    color: "#666",
-    fontSize: 14,
-    fontWeight: "500",
+  rightShift: {
+    marginBottom: 2,
   },
 });

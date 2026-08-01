@@ -4,14 +4,15 @@ import { useFocusEffect, useRouter } from "expo-router";
 import React, { useCallback, useState } from "react";
 import { ActivityIndicator, Alert, ScrollView, StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import { useTranslation } from "react-i18next";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import ApiService from "../../services/api.service";
 import PremiumCard from "@/components/ui/PremiumCard";
 import GuestGate from "@/components/ui/GuestGate";
 import { colors, radius, spacing } from "@/constants/sevapath-theme";
 
-const PROFILE_GUEST_BG = require("@/assets/images/illustrations/profile-guest-bg.png");
-const PROFILE_GUEST_ASPECT_RATIO = 675 / 855;
+const PROFILE_GUEST_BG = require("@/assets/images/illustrations/man-meditation.png");
+const PROFILE_GUEST_ASPECT_RATIO = 1.78;
 
 type MenuItem = {
   key: string;
@@ -22,6 +23,7 @@ type MenuItem = {
 export default function ProfileScreen() {
   const router = useRouter();
   const { t } = useTranslation("profile");
+  const insets = useSafeAreaInsets();
 
   const [loading, setLoading] = useState(true);
   const [hasToken, setHasToken] = useState(false);
@@ -105,7 +107,7 @@ export default function ProfileScreen() {
   ];
 
   return (
-    <ScrollView style={styles.container} contentContainerStyle={styles.content}>
+    <ScrollView style={styles.container} contentContainerStyle={[styles.content, { paddingTop: insets.top + spacing.lg }]}>
       <Text style={styles.headerTitle}>{t("title")}</Text>
 
       <PremiumCard style={styles.userCard}>
@@ -150,7 +152,7 @@ export default function ProfileScreen() {
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: colors.cream },
   center: { flex: 1, justifyContent: "center", alignItems: "center", backgroundColor: colors.cream },
-  content: { padding: spacing.lg, paddingTop: 60, paddingBottom: spacing.xxxl },
+  content: { padding: spacing.lg, paddingBottom: spacing.xxxl },
 
   headerTitle: { fontSize: 24, fontWeight: "800", color: colors.ink[900], marginBottom: spacing.lg },
 

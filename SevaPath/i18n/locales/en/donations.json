@@ -1,6 +1,6 @@
 {
-  "title": "My Donations",
-  "subtitle": "Track your impact & tax benefits",
+  "title": "My Seva",
+  "subtitle": "Your Journey of Giving",
   "guest": {
     "title": "Donations",
     "description": "View your donations, track impact, download receipts and see the change you've created."
@@ -16,5 +16,42 @@
   "emailStatement": "Email 80G Statement",
   "downloadSuccessTitle": "Success",
   "downloadSuccessBody": "Receipt downloaded successfully",
-  "downloadFailedTitle": "Download Failed"
+  "downloadFailedTitle": "Download Failed",
+  "journey": {
+    "title": "Your Seva Journey",
+    "donations": "Donations",
+    "totalDonated": "Donated",
+    "ngosSupported": "NGOs Supported",
+    "impactStories": "Impact Stories"
+  },
+  "badges": {
+    "title": "My Badges",
+    "viewAll": "View All",
+    "inProgress": "Badges in progress",
+    "childChampion": { "label": "Child Champion", "description": "Supported a child-focused cause" },
+    "animalGuardian": { "label": "Animal Guardian", "description": "Supported animal welfare" },
+    "earthProtector": { "label": "Earth Protector", "description": "Supported an environmental cause" },
+    "womenEmpowerer": { "label": "Women Empowerer", "description": "Supported a women's cause" },
+    "gurusGiver": { "label": "Guru's Giver", "description": "Unlocked after 5 Jupiter-aligned donations" },
+    "moonOfCompassion": { "label": "Moon of Compassion", "description": "Supported healthcare and children" },
+    "suryaSupporter": { "label": "Surya Supporter", "description": "Consistent monthly donor for 6 months" }
+  },
+  "impactStory": {
+    "sectionTitle": "Latest Impact Story",
+    "viewAll": "View All",
+    "storyReady": "📩 Your Seva Story is ready.",
+    "genericMessage": "Your donation is making a real difference.",
+    "watchStory": "Watch Story",
+    "placeholderTitle": "Thank you, {{name}}!",
+    "placeholderBody": "NGOs share photo and video updates here once your donation has been put to use. This is a preview of how that will look."
+  },
+  "timeline": {
+    "title": "Donation Timeline",
+    "storyAvailable": "Impact Story Available",
+    "watch": "Watch"
+  },
+  "receipts": {
+    "title": "80G Receipts",
+    "subtitle": "Download your tax receipts"
+  }
 }

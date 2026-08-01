@@ -115,9 +115,11 @@ async function loadDonations() {
 
 async function loadCampaigns() {
     try {
-        const response = await fetchWithAuth(`${API_BASE_URL}/api/campaigns/ngo/me`);
-        const campaigns = await response.json();
-        
+        const ngoId = localStorage.getItem('ngo_id');
+        const response = await fetchWithAuth(`${API_BASE_URL}/api/campaigns?ngo_id=${ngoId}`);
+        const data = await response.json();
+        const campaigns = data.campaigns || [];
+
         // Update active campaigns count
         const activeCampaigns = campaigns.filter(c => c.status === 'active').length;
         document.getElementById('activeCampaigns').textContent = activeCampaigns;

@@ -74,9 +74,13 @@ export const API_ENDPOINTS = {
   DASHA_INFO: `${API_BASE_URL}/api/donors/me/dasha`,
   RECOMMENDATIONS: `${API_BASE_URL}/api/dasha/recommendations`,
   NAVGRAHA_NGOS: `${API_BASE_URL}/api/dasha/ngos`,
+  GUEST_DASHA_CALCULATE: `${API_BASE_URL}/api/dasha/guest-calculate`,
   
   // Calendar
   HINDU_DATES: `${API_BASE_URL}/api/calendar/hindu-dates`,
+
+  // Geocoding
+  SEARCH_PLACES: `${API_BASE_URL}/api/geo/search-places`,
   
   // Health Check
   HEALTH: `${API_BASE_URL}/health`,

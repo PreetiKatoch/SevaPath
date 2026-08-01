@@ -17,12 +17,11 @@ import {
 import ApiService from "@/services/api.service";
 import PremiumCard from "@/components/ui/PremiumCard";
 import GradientButton from "@/components/ui/GradientButton";
+import SimpleDatePicker from "@/components/ui/SimpleDatePicker";
+import SimpleTimePicker from "@/components/ui/SimpleTimePicker";
+import PlaceAutocompleteInput from "@/components/ui/PlaceAutocompleteInput";
 import { colors, radius, spacing } from "@/constants/sevapath-theme";
-
-let DateTimePicker: any = null;
-if (Platform.OS !== "web") {
-  DateTimePicker = require("@react-native-community/datetimepicker").default;
-}
+import { goBack } from "@/utils/navigation";
 
 export default function BirthDetailsScreen() {
   const router = useRouter();
@@ -89,7 +88,7 @@ export default function BirthDetailsScreen() {
       await loadBirthDetails();
       setEditing(false);
       Alert.alert(t("birthDetails.successTitle"), t("birthDetails.successBody"), [
-        { text: "OK", onPress: () => router.back() },
+        { text: "OK", onPress: () => goBack(router) },
       ]);
     } catch (error: any) {
       Alert.alert("Error", error.message || "Failed to save birth details");
@@ -153,18 +152,14 @@ export default function BirthDetailsScreen() {
                 <TouchableOpacity style={styles.input} onPress={() => setShowDatePicker(true)}>
                   <Text style={styles.value}>{birthDate.toDateString()}</Text>
                 </TouchableOpacity>
-                {showDatePicker && DateTimePicker && (
-                  <DateTimePicker
-                    value={birthDate}
-                    mode="date"
-                    display="default"
-                    onChange={(_: any, selectedDate?: Date) => {
-                      setShowDatePicker(Platform.OS === "ios");
-                      if (selectedDate) setBirthDate(selectedDate);
-                    }}
-                    maximumDate={new Date()}
-                  />
-                )}
+                <SimpleDatePicker
+                  visible={showDatePicker}
+                  value={birthDate}
+                  maximumDate={new Date()}
+                  title={t("birthDetails.dateLabel")}
+                  onClose={() => setShowDatePicker(false)}
+                  onChange={setBirthDate}
+                />
               </>
             )}
 
@@ -192,22 +187,18 @@ export default function BirthDetailsScreen() {
                     {birthTime.toLocaleTimeString("en-US", { hour: "2-digit", minute: "2-digit" })}
                   </Text>
                 </TouchableOpacity>
-                {showTimePicker && DateTimePicker && (
-                  <DateTimePicker
-                    value={birthTime}
-                    mode="time"
-                    display="default"
-                    onChange={(_: any, selectedTime?: Date) => {
-                      setShowTimePicker(Platform.OS === "ios");
-                      if (selectedTime) setBirthTime(selectedTime);
-                    }}
-                  />
-                )}
+                <SimpleTimePicker
+                  visible={showTimePicker}
+                  value={birthTime}
+                  title={t("birthDetails.timeLabel")}
+                  onClose={() => setShowTimePicker(false)}
+                  onChange={setBirthTime}
+                />
               </>
             )}
 
             <Text style={styles.formLabel}>{t("birthDetails.placeLabel")}</Text>
-            <TextInput
+            <PlaceAutocompleteInput
               style={styles.textInput}
               value={birthPlace}
               onChangeText={setBirthPlace}

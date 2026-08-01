@@ -142,7 +142,12 @@ class DashaCalculationService:
         
         # Geocode place of birth to coordinates
         latitude, longitude = self._geocode_place(birth_details.place_of_birth)
-        
+        if latitude is None or longitude is None:
+            raise DashaCalculationError(
+                f"Could not determine coordinates for '{birth_details.place_of_birth}'. "
+                "Please try a more specific place name (e.g. 'Panaji, Goa, India')."
+            )
+
         # Update donor with encrypted birth details
         # The Donor model properties handle encryption automatically
         donor.date_of_birth = birth_details.date_of_birth
@@ -171,18 +176,12 @@ class DashaCalculationService:
             logger.error(f"Failed to update birth details: {str(e)}")
             raise DashaCalculationError(f"Failed to update birth details: {str(e)}")
         
-        # Trigger dasha calculation if coordinates are available
-        if latitude is not None and longitude is not None:
-            try:
-                self.calculate_and_store_dasha(donor_id)
-            except Exception as e:
-                # Log error but don't fail the birth details update
-                logger.error(f"Failed to calculate dasha after birth details update: {str(e)}")
-        else:
-            logger.warning(
-                f"Cannot calculate dasha for donor {donor_id}: "
-                f"geocoding failed for '{birth_details.place_of_birth}'"
-            )
+        # Trigger dasha calculation now that coordinates are confirmed available
+        try:
+            self.calculate_and_store_dasha(donor_id)
+        except Exception as e:
+            # Log error but don't fail the birth details update
+            logger.error(f"Failed to calculate dasha after birth details update: {str(e)}")
         
         return donor
 

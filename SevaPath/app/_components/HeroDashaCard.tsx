@@ -1,5 +1,11 @@
 import React from "react";
-import { Image, StyleSheet, Text, TouchableOpacity, useWindowDimensions, View } from "react-native";
+import {
+  Image,
+  StyleSheet,
+  Text,
+  useWindowDimensions,
+  View,
+} from "react-native";
 import { LinearGradient } from "expo-linear-gradient";
 import { useRouter } from "expo-router";
 import { useTranslation } from "react-i18next";
@@ -9,9 +15,9 @@ import GradientButton from "@/components/ui/GradientButton";
 import { colors, gradients, radius, spacing } from "@/constants/sevapath-theme";
 import { useHomeScale } from "@/utils/useHomeScale";
 
-const HERO_GUEST_BG = require("@/assets/images/illustrations/hero-guest-bg.png");
-const GUEST_CARD_HEIGHT = 210;
-const GUEST_CARD_WIDTH = 420;
+const HERO_GUEST_BG = require("@/assets/images/illustrations/man-meditation.png");
+const GUEST_CARD_HEIGHT = 160;
+const GUEST_CARD_WIDTH = 430;
 
 export type DashaSummary = {
   mahadashaPlanet: string;
@@ -37,51 +43,75 @@ export default function HeroDashaCard(props: Props) {
   const scale = useHomeScale();
 
   if (props.status === "loading") {
-    return <LinearGradient colors={gradients.hero} style={[styles.card, styles.loadingCard]} />;
+    return (
+      <LinearGradient
+        colors={gradients.hero}
+        style={[styles.card, styles.loadingCard]}
+      />
+    );
   }
 
   if (props.status === "guest") {
     // Explicit pixel dimensions (rather than percentage/aspectRatio) avoid a
     // react-native-web quirk where a locally-required image's intrinsic size
     // overrides layout-based sizing (position:absolute + inset:0).
-    const cardWidth = Math.min(GUEST_CARD_WIDTH * scale, windowWidth - spacing.lg * 2);
+    const cardWidth = Math.min(
+      GUEST_CARD_WIDTH * scale,
+      windowWidth - spacing.lg * 2,
+    );
     const cardHeight = GUEST_CARD_HEIGHT * scale;
 
     return (
-      <View style={[styles.guestCard, { width: cardWidth, height: cardHeight }]}>
+      <View
+        style={[styles.guestCard, { width: cardWidth, height: cardHeight }]}
+      >
         <Image
           source={HERO_GUEST_BG}
-          style={[styles.guestCardImage, { width: cardWidth, height: cardHeight }]}
-          resizeMode="contain"
+          style={[
+            styles.guestCardImage,
+            { width: cardWidth, height: cardHeight },
+          ]}
+          resizeMode="cover"
         />
         <LinearGradient
-          colors={["rgba(21,17,42,0.82)", "rgba(21,17,42,0.5)", "rgba(21,17,42,0.05)"]}
+          colors={[
+            "rgba(21,17,42,0.82)",
+            "rgba(21,17,42,0.5)",
+            "rgba(21,17,42,0.05)",
+          ]}
           start={{ x: 0, y: 0 }}
           end={{ x: 1, y: 0 }}
           style={[styles.guestOverlay, { padding: spacing.lg * scale }]}
         >
-          <Text style={[styles.guestTitle, { fontSize: 17 * scale, lineHeight: 21 * scale }]}>
+          <Text
+            style={[
+              styles.guestTitle,
+              { fontSize: 14 * scale, lineHeight: 18 * scale },
+            ]}
+          >
             {t("guestHero.title")}
           </Text>
-          <Text style={[styles.guestSubtitle, { fontSize: 12.5 * scale, lineHeight: 17 * scale }]}>
+          <Text
+            style={[
+              styles.guestSubtitle,
+              { fontSize: 12.5 * scale, lineHeight: 17 * scale },
+            ]}
+          >
             {t("guestHero.body")}
           </Text>
-          <TouchableOpacity
-            activeOpacity={0.85}
-            style={[
-              styles.guestCtaButton,
-              {
-                paddingVertical: 10 * scale,
-                paddingHorizontal: spacing.xl * scale,
-                marginTop: spacing.md * scale,
-              },
-            ]}
-            onPress={() => router.push("/SignInContent")}
+          <GradientButton
+            label={t("guestHero.cta")}
+            onPress={() => router.push("/guest-horoscope")}
+            style={{ marginTop: spacing.md * scale, alignSelf: "flex-start" }}
+          />
+          <View
+            style={[styles.guestTrustRow, { marginTop: spacing.sm * scale }]}
           >
-            <Text style={[styles.guestCtaText, { fontSize: 14 * scale }]}>{t("guestHero.cta")}</Text>
-          </TouchableOpacity>
-          <View style={[styles.guestTrustRow, { marginTop: spacing.sm * scale }]}>
-            <Ionicons name="lock-closed" size={12 * scale} color="rgba(255,255,255,0.75)" />
+            <Ionicons
+              name="lock-closed"
+              size={12 * scale}
+              color="rgba(255,255,255,0.75)"
+            />
             <Text style={[styles.guestTrustText, { fontSize: 11 * scale }]}>
               {t("guestHero.trust")}
             </Text>
@@ -93,17 +123,17 @@ export default function HeroDashaCard(props: Props) {
 
   if (props.status === "needsBirthDetails") {
     return (
-      <LinearGradient colors={gradients.hero} style={styles.card}>
-        <Text style={styles.eyebrow}>One step left</Text>
-        <Text style={styles.title}>Add your birth details</Text>
-        <Text style={styles.subtitle}>
-          We use your date, time, and place of birth to calculate your Mahadasha and
-          recommend a Seva aligned with it.
+      <LinearGradient colors={gradients.hero} style={[styles.card, { padding: spacing.xl * scale }]}>
+        <Text style={[styles.eyebrow, { fontSize: 12 * scale }]}>One step left</Text>
+        <Text style={[styles.title, { fontSize: 14 * scale }]}>Add your birth details</Text>
+        <Text style={[styles.subtitle, { fontSize: 14 * scale }]}>
+          We use your date, time, and place of birth to calculate your Mahadasha
+          and recommend a Seva aligned with it.
         </Text>
         <GradientButton
           label="Add Birth Details"
           onPress={() => router.push("/(tabs)/profile")}
-          style={{ marginTop: spacing.lg, alignSelf: "flex-start" }}
+          style={{ marginTop: spacing.lg * scale, alignSelf: "flex-start" }}
         />
       </LinearGradient>
     );
@@ -112,18 +142,20 @@ export default function HeroDashaCard(props: Props) {
   const { data } = props;
 
   return (
-    <LinearGradient colors={gradients.hero} style={styles.card}>
-      <Text style={styles.eyebrow}>Your Current Mahadasha</Text>
-      <Text style={styles.planet}>{data.mahadashaPlanet}</Text>
-      <Text style={styles.antardasha}>
+    <LinearGradient colors={gradients.hero} style={[styles.card, { padding: spacing.xl * scale }]}>
+      <Text style={[styles.eyebrow, { fontSize: 12 * scale }]}>Your Current Mahadasha</Text>
+      <Text style={[styles.planet, { fontSize: 30 * scale }]}>{data.mahadashaPlanet}</Text>
+      <Text style={[styles.antardasha, { fontSize: 13 * scale }]}>
         Antardasha: {data.mahadashaPlanet} / {data.antardashaPlanet}
         {data.antardashaEndDate ? ` · until ${data.antardashaEndDate}` : ""}
       </Text>
 
       {data.recommendation && (
-        <View style={styles.recommendationBox}>
-          <Text style={styles.recommendationLabel}>Today's Recommended Seva</Text>
-          <Text style={styles.recommendationText} numberOfLines={2}>
+        <View style={[styles.recommendationBox, { padding: spacing.md * scale, marginTop: spacing.lg * scale }]}>
+          <Text style={[styles.recommendationLabel, { fontSize: 12 * scale }]}>
+            Today's Recommended Seva
+          </Text>
+          <Text style={[styles.recommendationText, { fontSize: 13 * scale, lineHeight: 18 * scale }]} numberOfLines={2}>
             {data.recommendation.description}
           </Text>
         </View>
@@ -132,7 +164,7 @@ export default function HeroDashaCard(props: Props) {
       <GradientButton
         label="Donate Now"
         onPress={() => router.push(`/ngos?planet=${data.mahadashaPlanet}`)}
-        style={{ marginTop: spacing.lg, alignSelf: "flex-start" }}
+        style={{ marginTop: spacing.lg * scale, alignSelf: "flex-start" }}
       />
     </LinearGradient>
   );
@@ -166,7 +198,7 @@ const styles = StyleSheet.create({
     fontSize: 17,
     fontWeight: "800",
     color: colors.white,
-    marginBottom: spacing.xs,
+    marginBottom: 2,
     maxWidth: "78%",
     lineHeight: 21,
   },
@@ -175,19 +207,6 @@ const styles = StyleSheet.create({
     color: "rgba(255,255,255,0.85)",
     lineHeight: 17,
     maxWidth: "78%",
-  },
-  guestCtaButton: {
-    backgroundColor: colors.saffron[600],
-    borderRadius: radius.pill,
-    paddingVertical: 10,
-    paddingHorizontal: spacing.xl,
-    alignSelf: "flex-start",
-    marginTop: spacing.md,
-  },
-  guestCtaText: {
-    color: colors.white,
-    fontWeight: "700",
-    fontSize: 14,
   },
   guestTrustRow: {
     flexDirection: "row",

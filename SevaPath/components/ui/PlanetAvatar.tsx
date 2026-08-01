@@ -5,6 +5,7 @@ import type { GrahaKey } from "@/app/staticdata/aboutgrahas";
 
 type Props = {
   grahaKey: GrahaKey;
+  label?: string;
   icon: any;
   chipColor: string;
   active?: boolean;
@@ -13,9 +14,9 @@ type Props = {
 };
 
 /** Circular planet icon used in Home's "Explore by Planet" row and Planet Detail's chip row. */
-export default function PlanetAvatar({ grahaKey, icon, chipColor, active, size = 60, onPress }: Props) {
+export default function PlanetAvatar({ grahaKey, label, icon, chipColor, active, size = 60, onPress }: Props) {
   return (
-    <TouchableOpacity activeOpacity={0.8} onPress={onPress} style={styles.item}>
+    <TouchableOpacity activeOpacity={0.8} onPress={onPress} style={[styles.item, { width: Math.max(size + 8, 64) }]}>
       <View
         style={[
           styles.circle,
@@ -31,7 +32,7 @@ export default function PlanetAvatar({ grahaKey, icon, chipColor, active, size =
         <Image source={icon} style={styles.image} resizeMode="cover" />
       </View>
       <Text style={styles.label} numberOfLines={1}>
-        {grahaKey}
+        {label ?? grahaKey}
       </Text>
     </TouchableOpacity>
   );
@@ -40,7 +41,6 @@ export default function PlanetAvatar({ grahaKey, icon, chipColor, active, size =
 const styles = StyleSheet.create({
   item: {
     alignItems: "center",
-    width: 72,
   },
   circle: {
     overflow: "hidden",
