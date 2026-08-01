@@ -64,3 +64,6 @@ alembic/versions/*.pyc
 # Frontend Backup
 frontend_backup/
 frontend_backup_*.zip
+
+# Large star catalog data files
+*.dat
